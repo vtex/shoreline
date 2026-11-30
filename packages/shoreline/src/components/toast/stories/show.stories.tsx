@@ -75,7 +75,7 @@ export function Show() {
 
 const variants = ['informational', 'success', 'warning', 'critical'] as const
 
-export function Options() {
+export function ShowOptions() {
   return (
     <Stack>
       {variants.map((variant) => (

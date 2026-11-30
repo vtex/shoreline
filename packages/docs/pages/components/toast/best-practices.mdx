@@ -13,7 +13,7 @@
 
 ### Icon
 
-Each Alert variant includes a specific semantic icon that should not be customized.
+Each Toast variant includes a specific semantic icon. Keep it for feedback on an action. Use the `icon` option only when the toast is about an object that has its own status icon, such as a task, so the toast shows the same icon as the object.
 
 ### Message
 
@@ -32,7 +32,13 @@ Keep the message brief by including an action that complements it, such as to:
 - Focus on the first error in a form with issues.
 - Refresh outdated information on the page.
 
+Use at most one action, through the `action` option, and prefer the default `secondary` variant; reserve `primary` for the single next step of a flow. The action closes the toast when clicked. Pass a longer `duration` when the toast has an action, so there is time to read and act.
+
 Read the Button documentation for more details.
+
+### Description
+
+Use the `description` option for the detail or the consequence of the message, in one short sentence. Keep the message itself as the headline.
 
 ### Dismissible
 
