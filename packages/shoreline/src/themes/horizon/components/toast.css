@@ -45,6 +45,15 @@
     }
   }
 
+  /* The message is 14/20 medium whether it is a string or JSX; the
+   * description and the action set their own type below. */
+  & [data-sl-toast-container],
+  & [data-sl-toast-message] {
+    font: var(--sl-font-weight-medium) var(--sl-font-size-2) /
+      var(--sl-line-height-2) var(--sl-font-family-sans);
+    letter-spacing: var(--sl-letter-spacing-1);
+  }
+
   & [data-sl-toast-container] {
     min-width: 0;
     gap: var(--sl-space-05);
@@ -54,12 +63,6 @@
   /* The toast places its buttons itself; the Sunrise bleeds do not apply. */
   & [data-sl-bleed] > [data-sl-bleed-content] {
     margin: var(--sl-space-0);
-  }
-
-  & [data-sl-toast-message] {
-    font: var(--sl-font-weight-medium) var(--sl-font-size-2) /
-      var(--sl-line-height-2) var(--sl-font-family-sans);
-    letter-spacing: var(--sl-letter-spacing-1);
   }
 
   & [data-sl-toast-description] {
@@ -145,6 +148,11 @@
     &:active {
       background: none;
       color: var(--sl-fg-base);
+    }
+
+    /* Keeps the focus ring of the button, without its background. */
+    &:focus-visible {
+      background: none;
     }
   }
 }

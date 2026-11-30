@@ -44,8 +44,8 @@ export const toast = {
   ) {
     return toastFactory.promise(promise, messages, {
       loading: buildOptions('informational', options?.loading),
-      success: buildOptions('success', options?.success),
-      error: buildOptions('critical', options?.error),
+      success: buildSettledOptions('success', options?.success),
+      error: buildSettledOptions('critical', options?.error),
     })
   },
   /** Dismisses a toast by id, or all toasts if no id is provided */
@@ -53,8 +53,9 @@ export const toast = {
 }
 
 /**
- * Builds the options handed to react-hot-toast. The parts are always written,
- * so dispatching again with the same id clears the ones left out.
+ * Builds the options handed to react-hot-toast. Every part is always written,
+ * so dispatching again with the same id clears the ones left out, duration
+ * included (an undefined duration falls back to the stack defaults).
  */
 function buildOptions(variant: ToastVariant, options: ToastOptions = {}): any {
   const { description, icon, action, duration, id } = options
@@ -64,9 +65,22 @@ function buildOptions(variant: ToastVariant, options: ToastOptions = {}): any {
     description,
     icon,
     action,
-    ...(duration === undefined ? {} : { duration }),
+    duration,
     ...(id === undefined ? {} : { id }),
   }
+}
+
+/**
+ * Options of a settled promise state. The settled toast must replace the
+ * loading one, so it never carries an id of its own.
+ */
+function buildSettledOptions(
+  variant: ToastVariant,
+  options: ToastOptions = {}
+): any {
+  const { id: _id, ...settled } = options
+
+  return buildOptions(variant, settled)
 }
 
 interface ToastPromiseMessages {

@@ -51,11 +51,13 @@ export interface ToastPromiseOptions {
    */
   loading?: ToastOptions
   /**
-   * Options of the toast shown when the promise resolves
+   * Options of the toast shown when the promise resolves. It replaces the
+   * loading toast, so it takes no id
    */
-  success?: ToastOptions
+  success?: Omit<ToastOptions, 'id'>
   /**
-   * Options of the toast shown when the promise rejects
+   * Options of the toast shown when the promise rejects. It replaces the
+   * loading toast, so it takes no id
    */
-  error?: ToastOptions
+  error?: Omit<ToastOptions, 'id'>
 }

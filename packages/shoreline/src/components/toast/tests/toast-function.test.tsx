@@ -94,6 +94,22 @@ describe('toast options', () => {
   })
 })
 
+describe('toast options on id reuse', () => {
+  it('restores the default duration when the new call omits it', () => {
+    const toasts = renderStore()
+
+    act(() => {
+      toast.critical('Failed', { id: 'job', duration: 8000 })
+    })
+    act(() => {
+      toast.success('Saved', { id: 'job' })
+    })
+
+    expect(toasts()).toHaveLength(1)
+    expect(toasts()[0].duration).toBe(2000)
+  })
+})
+
 describe('toast.promise', () => {
   it('uses the success variant when the promise resolves', async () => {
     const { container } = render(<ToastStack />)
@@ -181,5 +197,19 @@ describe('toast.promise', () => {
       expect(toastElement(container)).toHaveAttribute('data-variant', 'success')
     )
     expect(container.querySelector('[data-sl-toast-description]')).toBeNull()
+  })
+
+  it('replaces the loading toast even when a settled state carries an id', async () => {
+    const toasts = renderStore()
+
+    await act(async () => {
+      await toast.promise(Promise.resolve(), messages, {
+        success: { id: 'done', description: 'All set' } as any,
+      })
+    })
+
+    await waitFor(() => expect(toasts()[0].type).toBe('success'))
+    expect(toasts()).toHaveLength(1)
+    expect(toasts()[0].description).toBe('All set')
   })
 })

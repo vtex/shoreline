@@ -100,6 +100,19 @@ export function ShowOptions() {
           <Toast variant={variant} icon={<IconSparkle />}>
             Custom icon
           </Toast>
+          <Toast
+            variant={variant}
+            icon={<IconSparkle />}
+            description="Support text for the message"
+            action={{ label: 'Label', onClick: () => {} }}
+          >
+            Custom icon, description and action
+          </Toast>
+          <Toast variant={variant}>
+            <span>
+              Message with <strong>markup</strong>
+            </span>
+          </Toast>
           <Toast variant={variant} icon={<IconSparkle />} loading>
             Loading with a custom icon
           </Toast>
