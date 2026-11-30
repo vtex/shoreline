@@ -6,10 +6,14 @@ import {
   fireEvent,
   it,
   render,
+  renderHook,
   vi,
   waitFor,
 } from '@vtex/shoreline-test-utils'
-import { toast as toastFactory } from 'react-hot-toast/headless'
+import {
+  toast as toastFactory,
+  useToasterStore,
+} from 'react-hot-toast/headless'
 
 import { Button } from '../../button'
 import { ToastStack, toast } from '../index'
@@ -43,6 +47,12 @@ describe('toast parts', () => {
     expect(part(container, 'description')).toHaveTextContent(
       'Check the connection'
     )
+  })
+
+  it('renders a description of 0', () => {
+    const { container } = render(<Toast description={0}>Items left</Toast>)
+
+    expect(part(container, 'description')).toHaveTextContent('0')
   })
 
   it('replaces the variant icon with the custom icon', () => {
@@ -96,10 +106,32 @@ describe('toast parts', () => {
       </Toast>
     )
 
+    const child = container.querySelector(
+      '[data-sl-toast-container] [data-sl-button]:not([data-sl-toast-action])'
+    )
+
     expect(container.querySelectorAll('[data-sl-toast-action]')).toHaveLength(1)
+    expect(child).toHaveTextContent('Child')
+    expect(child?.closest('[data-sl-bleed]')).not.toBeNull()
+    expect(part(container, 'action')?.closest('[data-sl-bleed]')).toBeNull()
+  })
+
+  it('does not dismiss other toasts when it has no id', () => {
+    const stack = render(<ToastStack />)
+
+    act(() => {
+      toast.success('Stays')
+    })
+    const alone = render(
+      <Toast action={{ label: 'Review', onClick: () => {} }}>Alone</Toast>
+    )
+
+    fireEvent.click(part(alone.container, 'action') as Element)
+    fireEvent.click(part(alone.container, 'dismiss') as Element)
+
     expect(
-      container.querySelectorAll('[data-sl-toast-container] [data-sl-button]')
-    ).toHaveLength(2)
+      stack.container.querySelector('[data-sl-toast-appear]')
+    ).toHaveAttribute('data-visible', 'true')
   })
 })
 
@@ -138,11 +170,14 @@ describe('toast action', () => {
       toast.success('Done', { action: { label: 'Review', onClick } })
     })
 
-    fireEvent.click(part(container, 'action') as Element)
+    try {
+      fireEvent.click(part(container, 'action') as Element)
 
-    expect(onClick).toHaveBeenCalledTimes(1)
-    await waitFor(() => expect(isVisible(container)).not.toBe('true'))
-    window.removeEventListener('error', swallow)
+      expect(onClick).toHaveBeenCalledTimes(1)
+      await waitFor(() => expect(isVisible(container)).not.toBe('true'))
+    } finally {
+      window.removeEventListener('error', swallow)
+    }
   })
 
   it('renders the options dispatched through the stack', () => {
@@ -161,5 +196,85 @@ describe('toast action', () => {
     expect(
       part(container, 'icon-container')?.querySelector('[data-testid="custom"]')
     ).not.toBeNull()
+  })
+})
+
+describe('toast stack', () => {
+  it('uses the icon of toastOptions when the toast has none', () => {
+    const { container } = render(
+      <ToastStack toastOptions={{ icon: <i data-testid="stack-icon" /> }} />
+    )
+
+    act(() => {
+      toast.success('Saved')
+    })
+
+    expect(
+      part(container, 'icon-container')?.querySelector(
+        '[data-testid="stack-icon"]'
+      )
+    ).not.toBeNull()
+  })
+
+  it('prefers the icon of the toast over the icon of toastOptions', () => {
+    const { container } = render(
+      <ToastStack toastOptions={{ icon: <i data-testid="stack-icon" /> }} />
+    )
+
+    act(() => {
+      toast.success('Saved', { icon: <i data-testid="own-icon" /> })
+    })
+
+    const box = part(container, 'icon-container')
+
+    expect(box?.querySelector('[data-testid="own-icon"]')).not.toBeNull()
+    expect(box?.querySelector('[data-testid="stack-icon"]')).toBeNull()
+  })
+
+  it('pauses the timers while focus is inside the stack', () => {
+    const { result } = renderHook(() => useToasterStore())
+    const { container } = render(
+      <>
+        <button type="button">Outside</button>
+        <ToastStack />
+      </>
+    )
+    const outside = container.querySelector('button') as HTMLElement
+
+    act(() => {
+      toast.success('Done', { action: { label: 'Review', onClick: () => {} } })
+    })
+    expect(result.current.pausedAt).toBeUndefined()
+
+    act(() => (part(container, 'action') as HTMLElement).focus())
+    expect(result.current.pausedAt).toBeDefined()
+
+    act(() => (part(container, 'dismiss') as HTMLElement).focus())
+    expect(result.current.pausedAt).toBeDefined()
+
+    act(() => outside.focus())
+    expect(result.current.pausedAt).toBeUndefined()
+  })
+
+  it('returns focus to where it was after the action is clicked', () => {
+    const { result } = renderHook(() => useToasterStore())
+    const { container } = render(
+      <>
+        <button type="button">Outside</button>
+        <ToastStack />
+      </>
+    )
+    const outside = container.querySelector('button') as HTMLElement
+
+    act(() => outside.focus())
+    act(() => {
+      toast.success('Done', { action: { label: 'Review', onClick: () => {} } })
+    })
+    act(() => (part(container, 'action') as HTMLElement).focus())
+
+    fireEvent.click(part(container, 'action') as Element)
+
+    expect(document.activeElement).toBe(outside)
+    expect(result.current.pausedAt).toBeUndefined()
   })
 })

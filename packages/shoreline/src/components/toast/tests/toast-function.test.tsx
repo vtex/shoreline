@@ -81,7 +81,12 @@ describe('toast options', () => {
     const toasts = renderStore()
 
     act(() => {
-      toast.loading('Running', { id: 'job', description: 'Step 1', icon: 'I' })
+      toast.loading('Running', {
+        id: 'job',
+        description: 'Step 1',
+        icon: 'I',
+        action: { label: 'Stop', onClick: () => {} },
+      })
     })
     act(() => {
       toast.success('Done', { id: 'job' })
@@ -91,6 +96,7 @@ describe('toast options', () => {
     expect(toasts()[0]).toMatchObject({ id: 'job', variant: 'success' })
     expect(toasts()[0].description).toBeUndefined()
     expect(toasts()[0].icon).toBeUndefined()
+    expect(toasts()[0].action).toBeUndefined()
   })
 })
 

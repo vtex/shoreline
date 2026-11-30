@@ -36,7 +36,7 @@ The `toast` object exposes the following methods to dispatch toasts imperatively
 | Option | Type | Description |
 | --- | --- | --- |
 | `description` | `ReactNode` | Support text under the message |
-| `icon` | `ReactNode` | Replaces the icon of the variant. While the toast is loading, the spinner is always shown |
+| `icon` | `ReactNode` | Replaces the icon of the variant. Falls back to the `icon` of the `ToastStack` `toastOptions`, when set. While the toast is loading, the spinner is always shown |
 | `action` | `ToastAction` | One action, rendered under the text. Clicking it calls `onClick` and dismisses the toast |
 | `duration` | `number` | How long this toast stays visible, in milliseconds. Without it, success toasts close after 2000 and the others after 4000; loading toasts stay until dismissed |
 | `id` | `string` | Toast id. Dispatching with an id already on screen updates that toast instead of adding another. Each call describes the whole toast: options left out are cleared |
@@ -50,6 +50,8 @@ The `toast` object exposes the following methods to dispatch toasts imperatively
 | `variant` | `'primary' \| 'secondary' \| 'tertiary' \| 'critical' \| 'criticalTertiary'` | Same variants as Button. Defaults to `secondary` |
 
 A toast with an action keeps the default lifetime. Pass `duration` when people need more time to act on it.
+
+The timers pause while the pointer is over the stack or the keyboard focus is inside it, so there is time to reach an action. When a toast is closed from the keyboard, the focus returns to the element that had it before.
 
 > **Note:** A [`ToastStack`](/components/toast/toast-stack) must be rendered in your application for toasts to appear.
 

@@ -36,8 +36,15 @@ export function Toast(props: ToastProps) {
     description,
     icon: customIcon,
     action,
+    onClose,
     ...restProps
   } = props
+
+  // Without an id, react-hot-toast would dismiss every toast on screen
+  const close = () => {
+    if (id !== undefined) hotToast.dismiss(id)
+    onClose?.()
+  }
 
   const icon = loading ? <Spinner /> : (customIcon ?? variantIcons[variant])
 
@@ -51,7 +58,7 @@ export function Toast(props: ToastProps) {
       <div data-sl-toast-icon-container>{icon}</div>
       <div data-sl-toast-container>
         {renderChildren(children)}
-        {description ? (
+        {hasContent(description) ? (
           <Text data-sl-toast-description variant="body">
             {description}
           </Text>
@@ -64,7 +71,7 @@ export function Toast(props: ToastProps) {
               try {
                 action.onClick()
               } finally {
-                hotToast.dismiss(id)
+                close()
               }
             }}
           >
@@ -77,7 +84,7 @@ export function Toast(props: ToastProps) {
           data-sl-toast-dismiss
           onClick={(e) => {
             onDismiss?.(e)
-            hotToast.dismiss(id)
+            close()
           }}
           label="dismiss"
           variant="tertiary"
@@ -112,6 +119,11 @@ function renderChildren(children: ReactNode) {
 
     return child
   })
+}
+
+/** True for anything React would render, 0 included */
+function hasContent(node: ReactNode) {
+  return node !== undefined && node !== null && node !== false && node !== ''
 }
 
 const variantIcons: Record<ToastVariant, ReactNode> = {
@@ -160,4 +172,8 @@ interface ToastProps extends ComponentPropsWithoutRef<'div'> {
    * One action, rendered under the text. Clicking it dismisses the toast
    */
   action?: ToastAction
+  /**
+   * Called after the toast is closed by its action or its dismiss button
+   */
+  onClose?: () => void
 }
