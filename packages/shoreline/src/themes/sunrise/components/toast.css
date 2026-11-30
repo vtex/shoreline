@@ -30,6 +30,15 @@
     color: var(--sl-fg-base-soft);
   }
 
+  /* Buttons without a background line their label up with the text. */
+  &
+    [data-sl-toast-action]:is(
+      [data-variant="tertiary"],
+      [data-variant="criticalTertiary"]
+    ) {
+    margin: calc(var(--sl-space-2) * -1);
+  }
+
   & [data-sl-toast-actions] {
     margin-top: calc(var(--sl-space-2) * -1);
     margin-bottom: calc(var(--sl-space-2) * -1);

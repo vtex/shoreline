@@ -57,26 +57,19 @@ export function Toast(props: ToastProps) {
           </Text>
         ) : null}
         {action ? (
-          <Bleed
-            top="$space-2"
-            bottom="$space-2"
-            start="$space-2"
-            end="$space-2"
+          <Button
+            data-sl-toast-action
+            variant={action.variant ?? 'secondary'}
+            onClick={() => {
+              try {
+                action.onClick()
+              } finally {
+                hotToast.dismiss(id)
+              }
+            }}
           >
-            <Button
-              data-sl-toast-action
-              variant={action.variant ?? 'secondary'}
-              onClick={() => {
-                try {
-                  action.onClick()
-                } finally {
-                  hotToast.dismiss(id)
-                }
-              }}
-            >
-              {action.label}
-            </Button>
-          </Bleed>
+            {action.label}
+          </Button>
         ) : null}
       </div>
       <Bleed top="$space-2" end="$space-2" bottom="$space-2">
