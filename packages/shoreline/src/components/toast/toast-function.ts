@@ -1,5 +1,10 @@
 import { toast as toastFactory } from 'react-hot-toast/headless'
-import type { ToastMessage, ToastOptions, ToastVariant } from './toast-types'
+import type {
+  ToastMessage,
+  ToastOptions,
+  ToastPromiseOptions,
+  ToastVariant,
+} from './toast-types'
 
 /**
  * Toast dispatcher function
@@ -32,11 +37,15 @@ export const toast = {
     return toastFactory.loading(message, buildOptions('informational', options))
   },
   /** Tracks a promise and dispatches loading, success, or error toasts accordingly */
-  promise(promise: Promise<any>, messages: ToastPromiseMessages) {
+  promise(
+    promise: Promise<any>,
+    messages: ToastPromiseMessages,
+    options?: ToastPromiseOptions
+  ) {
     return toastFactory.promise(promise, messages, {
-      loading: buildOptions('informational'),
-      success: buildOptions('success'),
-      error: buildOptions('critical'),
+      loading: buildOptions('informational', options?.loading),
+      success: buildOptions('success', options?.success),
+      error: buildOptions('critical', options?.error),
     })
   },
   /** Dismisses a toast by id, or all toasts if no id is provided */

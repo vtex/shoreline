@@ -123,4 +123,63 @@ describe('toast.promise', () => {
       )
     )
   })
+
+  it('applies the options of the error state only', async () => {
+    const { container } = render(<ToastStack />)
+
+    await act(async () => {
+      await toast
+        .promise(Promise.reject(new Error('failed')), messages, {
+          error: {
+            description: 'Try again later',
+            action: { label: 'Retry', onClick: () => {} },
+          },
+        })
+        .catch(() => {})
+    })
+
+    await waitFor(() =>
+      expect(
+        container.querySelector('[data-sl-toast-description]')
+      ).toHaveTextContent('Try again later')
+    )
+    expect(container.querySelector('[data-sl-toast-action]')).toHaveTextContent(
+      'Retry'
+    )
+    expect(toastElement(container)).toHaveAttribute('data-variant', 'critical')
+  })
+
+  it('shows the spinner on the loading state even with a custom icon', () => {
+    const { container } = render(<ToastStack />)
+
+    act(() => {
+      toast.promise(new Promise(() => {}), messages, {
+        loading: {
+          icon: <i data-testid="custom" />,
+          description: 'Step 1',
+        },
+      })
+    })
+
+    expect(
+      container.querySelector('[data-sl-toast-description]')
+    ).toHaveTextContent('Step 1')
+    expect(container.querySelector('[data-sl-spinner]')).not.toBeNull()
+    expect(container.querySelector('[data-testid="custom"]')).toBeNull()
+  })
+
+  it('does not carry loading options into the settled toast', async () => {
+    const { container } = render(<ToastStack />)
+
+    await act(async () => {
+      await toast.promise(Promise.resolve(), messages, {
+        loading: { description: 'Step 1' },
+      })
+    })
+
+    await waitFor(() =>
+      expect(toastElement(container)).toHaveAttribute('data-variant', 'success')
+    )
+    expect(container.querySelector('[data-sl-toast-description]')).toBeNull()
+  })
 })

@@ -44,3 +44,18 @@ export interface ToastOptions {
    */
   id?: string
 }
+
+export interface ToastPromiseOptions {
+  /**
+   * Options of the toast shown while the promise is pending
+   */
+  loading?: ToastOptions
+  /**
+   * Options of the toast shown when the promise resolves
+   */
+  success?: ToastOptions
+  /**
+   * Options of the toast shown when the promise rejects
+   */
+  error?: ToastOptions
+}
