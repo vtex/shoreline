@@ -53,6 +53,9 @@ export function ToastStack(props: ToastStackProps) {
               id={t.id}
               loading={t.type === 'loading'}
               variant={(t as any).variant as any}
+              icon={t.icon}
+              description={(t as any).description}
+              action={(t as any).action}
               {...t.ariaProps}
               {...toastOptions?.ariaProps}
             >

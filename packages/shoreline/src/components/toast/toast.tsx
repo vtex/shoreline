@@ -18,7 +18,7 @@ import { Button } from '../button'
 import { IconButton } from '../icon-button'
 import { Spinner } from '../spinner'
 import { Text } from '../text'
-import type { ToastVariant } from './toast-types'
+import type { ToastAction, ToastVariant } from './toast-types'
 
 /**
  * Toasts can appear at any time to provide instant feedback on actions. They are usually temporary, but can also require the user to dismiss.
@@ -33,10 +33,13 @@ export function Toast(props: ToastProps) {
     children,
     loading,
     onDismiss,
+    description,
+    icon: customIcon,
+    action,
     ...restProps
   } = props
 
-  const icon = loading ? <Spinner /> : getIcon(variant)
+  const icon = loading ? <Spinner /> : (customIcon ?? variantIcons[variant])
 
   return (
     <div
@@ -46,9 +49,39 @@ export function Toast(props: ToastProps) {
       {...restProps}
     >
       <div data-sl-toast-icon-container>{icon}</div>
-      <div data-sl-toast-container>{renderChildren(children)}</div>
+      <div data-sl-toast-container>
+        {renderChildren(children)}
+        {description ? (
+          <Text data-sl-toast-description variant="body">
+            {description}
+          </Text>
+        ) : null}
+        {action ? (
+          <Bleed
+            top="$space-2"
+            bottom="$space-2"
+            start="$space-2"
+            end="$space-2"
+          >
+            <Button
+              data-sl-toast-action
+              variant={action.variant ?? 'secondary'}
+              onClick={() => {
+                try {
+                  action.onClick()
+                } finally {
+                  hotToast.dismiss(id)
+                }
+              }}
+            >
+              {action.label}
+            </Button>
+          </Bleed>
+        ) : null}
+      </div>
       <Bleed top="$space-2" end="$space-2" bottom="$space-2">
         <IconButton
+          data-sl-toast-dismiss
           onClick={(e) => {
             onDismiss?.(e)
             hotToast.dismiss(id)
@@ -66,7 +99,11 @@ export function Toast(props: ToastProps) {
 function renderChildren(children: ReactNode) {
   return Children.map(children, (child) => {
     if (typeof child === 'string') {
-      return <Text variant="emphasis">{child}</Text>
+      return (
+        <Text data-sl-toast-message variant="emphasis">
+          {child}
+        </Text>
+      )
     }
 
     if (
@@ -84,24 +121,11 @@ function renderChildren(children: ReactNode) {
   })
 }
 
-function getIcon(variant: ToastVariant = 'informational') {
-  switch (variant) {
-    case 'informational': {
-      return <IconInfoFill />
-    }
-
-    case 'success': {
-      return <IconCheckCircleFill />
-    }
-
-    case 'critical': {
-      return <IconXCircleFill />
-    }
-
-    case 'warning': {
-      return <IconWarningCircleFill />
-    }
-  }
+const variantIcons: Record<ToastVariant, ReactNode> = {
+  informational: <IconInfoFill />,
+  success: <IconCheckCircleFill />,
+  critical: <IconXCircleFill />,
+  warning: <IconWarningCircleFill />,
 }
 
 interface ToastProps extends ComponentPropsWithoutRef<'div'> {
@@ -123,9 +147,24 @@ interface ToastProps extends ComponentPropsWithoutRef<'div'> {
    */
   id?: string
   /**
-   * How long the toast should be visible for in milliseconds
-   * @default 5000
+   * How long the toast should be visible for in milliseconds.
+   * Without it, success toasts close after 2000 and the others after 4000
    */
   duration?: number
+  /**
+   * Shows a spinner in place of the icon
+   */
   loading?: boolean
+  /**
+   * Support text under the message
+   */
+  description?: ReactNode
+  /**
+   * Replaces the icon of the variant. Ignored while loading
+   */
+  icon?: ReactNode
+  /**
+   * One action, rendered under the text. Clicking it dismisses the toast
+   */
+  action?: ToastAction
 }
