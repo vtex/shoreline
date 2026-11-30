@@ -29,7 +29,11 @@ export const toast = {
   },
   /** Tracks a promise and dispatches loading, success, or error toasts accordingly */
   promise(promise: Promise<any>, messages: ToastPromiseMessages) {
-    return toastFactory.promise(promise, messages)
+    return toastFactory.promise(promise, messages, {
+      loading: getOptions('informational'),
+      success: getOptions('success'),
+      error: getOptions('critical'),
+    })
   },
   /** Dismisses a toast by id, or all toasts if no id is provided */
   dismiss: toastFactory.dismiss,
