@@ -68,6 +68,7 @@ the states it needs (hover, focus, visited) instead of relying on order alone.
 | Page | full width inside flex shells | `app/globals.css` |
 | Search | placeholder in `--sl-color-gray-6`; hidden on focus as in Sunrise | `app/globals.css` |
 | Tag | inline-flex with a gap for icons, pill radius by default | `components/shoreline/tag/tag.css` (wrapper default `shape="rounded"`) |
+| Toast | white box (`20rem`) with an inner outline, the variant only in the icon colour; `24px` action (secondary and primary restyled, other Button variants keep their colours); `20px` dismiss button; description clamped to two lines | Toast tab of the component gallery, `vtex/admin-platform` pull request #1170 |
 
 Pending with their component PRs, because Shoreline does not render these
 attributes or variants yet: Button `shape`/`tone`, IconButton `shape`, Tag
