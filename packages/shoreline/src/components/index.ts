@@ -269,7 +269,7 @@ export type { TextProps, TextOptions } from './text'
 export { Textarea } from './textarea'
 export type { TextareaProps } from './textarea'
 export { ToastStack, toast } from './toast'
-export type { ToastStackProps } from './toast'
+export type { ToastAction, ToastOptions, ToastStackProps } from './toast'
 export {
   Tooltip,
   TooltipArrow,
