@@ -1,11 +1,9 @@
-import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
-import { Text, forwardRef } from '@vtex/shoreline'
-import type { Components } from 'react-markdown'
+import { Text } from '@vtex/shoreline'
 
-import type { AIMarkdownProps } from './types'
+import type { AIMarkdownComponents } from './types'
 
-const markdownComponents: Components = {
+/** The default element map. A module constant; never mutate it. */
+export const aiMarkdownComponents: AIMarkdownComponents = {
   p: ({ children }) => (
     <Text as="p" variant="body" data-sl-ai-markdown-text>
       {children}
@@ -39,25 +37,3 @@ const markdownComponents: Components = {
     </a>
   ),
 }
-
-/**
- * Generic markdown renderer for Shoreline AI surfaces.
- *
- * @status experimental
- */
-export const AIMarkdown = forwardRef<HTMLDivElement, AIMarkdownProps>(
-  function AIMarkdown(props, ref) {
-    const { children, ...divProps } = props
-
-    return (
-      <div ref={ref} data-sl-ai-markdown {...divProps}>
-        <ReactMarkdown
-          remarkPlugins={[remarkGfm]}
-          components={markdownComponents}
-        >
-          {children}
-        </ReactMarkdown>
-      </div>
-    )
-  }
-)

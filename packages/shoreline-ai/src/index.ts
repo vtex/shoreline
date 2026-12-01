@@ -150,7 +150,6 @@ export {
   AIMessageRoot,
   AIMessageParts,
   AIMessageText,
-  AIMarkdown,
   useAIMessage,
   AIMessagesI18nProvider,
   AIMessageActions,
@@ -177,8 +176,6 @@ export type {
   AIMessagePartsProps,
   AIMessagePartsOptions,
   AIMessageTextProps,
-  AIMarkdownProps,
-  AIMarkdownOptions,
   AIMessageActionsProps,
   AIMessageActionsOptions,
   AIMessageActionProps,
@@ -208,6 +205,20 @@ export type {
   AIMessageResourceFileProps,
   AIMessageResourceImageProps,
 } from './components/messages/ai-message-resource'
+
+// Markdown
+export {
+  AIMarkdown,
+  AIMarkdownProvider,
+  aiMarkdownComponents,
+} from './components/markdown'
+export type {
+  AIMarkdownComponents,
+  AIMarkdownOptions,
+  AIMarkdownProps,
+  AIMarkdownProviderOptions,
+  AIMarkdownProviderProps,
+} from './components/markdown'
 
 // Reasoning
 export {
