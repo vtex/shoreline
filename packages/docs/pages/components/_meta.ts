@@ -65,6 +65,7 @@ export default {
 
   ShorelineAI: { type: 'separator', title: 'Shoreline AI' },
   'ai-composer': 'AIComposer',
+  'ai-markdown': 'AIMarkdown',
   'ai-messages': 'AIMessages',
   'ai-reasoning': 'AIReasoning',
   'ai-thinking-indicator': 'AIThinkingIndicator',

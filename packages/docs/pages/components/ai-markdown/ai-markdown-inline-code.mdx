@@ -1,0 +1,25 @@
+# AIMarkdownInlineCode
+
+<ComponentDescription>Inline code of markdown. The code inside a code block renders as a plain code element, because the block styles it.</ComponentDescription>
+
+```tsx
+<AIMarkdownInlineCode>pnpm build</AIMarkdownInlineCode>
+```
+
+Inline code uses the `caption2` font, the code font family (`--sl-ai-markdown-code-font-family`) and the background `--sl-ai-markdown-code-bg`.
+
+Inside an `AIMarkdownCodeBlock` it has no `data-sl-ai-markdown-inline-code` attribute. A `code` inside any `pre`, including the `pre` of a custom component, also has the inline look reset by the stylesheet.
+
+## Optional props
+
+<PropsDocs name="ai-markdown-inline-code" />
+
+`AIMarkdownInlineCode` accepts the props of `code` and forwards its `ref` to it. It also accepts `node`, the syntax tree node that the renderer passes. It is never put in the DOM.
+
+## Styling
+
+| Attribute | Region |
+|-----------|--------|
+| `[data-sl-ai-markdown-inline-code]` | The inline code |
+
+The variables that change it are in [AIMarkdown](/components/ai-markdown#css-variables).

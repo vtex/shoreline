@@ -1,0 +1,27 @@
+# AIMarkdownLink
+
+<ComponentDescription>A link of markdown, drawn with the Shoreline Link. An absolute http or https address opens in a new tab.</ComponentDescription>
+
+```tsx
+<AIMarkdownLink href="https://vtex.com">VTEX</AIMarkdownLink>
+```
+
+An absolute `http` or `https` URL gets `target="_blank"` and `rel="noopener noreferrer"`. A relative URL does not. After the first client render, an absolute URL with the origin of the page counts as internal and gets neither. Server rendering and the first client render treat every absolute URL as external, so the markup matches and there is no hydration mismatch.
+
+An unsafe URL, such as `javascript:`, arrives empty and the link renders with no `href`.
+
+The link takes the size of the text around it (`font-size`, `line-height` and `letter-spacing` are inherited) and keeps the weight of the Shoreline `Link`.
+
+## Optional props
+
+<PropsDocs name="ai-markdown-link" />
+
+`AIMarkdownLink` accepts the props of the Shoreline `Link` and forwards its `ref` to the `a`. It also accepts `node`, the syntax tree node that the renderer passes. It is never put in the DOM.
+
+## Styling
+
+| Attribute | Region |
+|-----------|--------|
+| `[data-sl-ai-markdown-link]` | The link. It also has the Shoreline `data-sl-link` attribute |
+
+The variables that change it are in [AIMarkdown](/components/ai-markdown#css-variables).

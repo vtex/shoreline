@@ -1,0 +1,25 @@
+# AIMarkdownUnorderedList
+
+<ComponentDescription>A bulleted list of markdown. A list of task items has no bullets.</ComponentDescription>
+
+```tsx
+<AIMarkdownUnorderedList>
+  <AIMarkdownListItem>Item</AIMarkdownListItem>
+</AIMarkdownUnorderedList>
+```
+
+The markers change with the depth: `disc`, then `circle`, then `square` for every deeper level. A list that holds task items (the `contains-task-list` class that `remark-gfm` adds) has `data-task-list`, no markers and no padding at the start.
+
+## Optional props
+
+<PropsDocs name="ai-markdown-unordered-list" />
+
+`AIMarkdownUnorderedList` accepts the props of `ul` and forwards its `ref` to it. It also accepts `node`, the syntax tree node that the renderer passes. It is never put in the DOM.
+
+## Styling
+
+| Attribute | Region |
+|-----------|--------|
+| `[data-sl-ai-markdown-list][data-type="unordered"]` | The list. It has `data-task-list` when it holds task items |
+
+The variables that change it are in [AIMarkdown](/components/ai-markdown#css-variables).

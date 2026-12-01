@@ -1,0 +1,26 @@
+# AIMarkdownTableHeaderCell
+
+<ComponentDescription>A header cell of a markdown table, drawn with the Shoreline TableHeaderCell. It reads the column alignment of the source.</ComponentDescription>
+
+```tsx
+<AIMarkdownTableHeaderCell align="right">Total</AIMarkdownTableHeaderCell>
+```
+
+The alignment of a GFM column (`:---`, `:---:`, `---:`) arrives as a `text-align` style. The cell reads it and does not forward that style: `left` becomes `align="start"`, `right` becomes `align="end"`, and `center` sets `data-align="center"`, because the Shoreline cell has no center value. The `align` prop takes the `th` values too and uses them when there is no style.
+
+The children go in one `span` that carries the width limit of the text. Header cells use the `emphasis` font.
+
+## Optional props
+
+<PropsDocs name="ai-markdown-table-header-cell" />
+
+`AIMarkdownTableHeaderCell` also accepts the props of the Shoreline `TableHeaderCell`, except `align`, which is its own prop. It forwards its `ref` to the cell. It also accepts `node`, the syntax tree node that the renderer passes. It is never put in the DOM.
+
+## Styling
+
+| Attribute | Region |
+|-----------|--------|
+| `[data-sl-ai-markdown-table-header-cell]` | The header cell. A centered column has `data-align="center"` |
+| `[data-sl-ai-markdown-table-cell-content]` | The `span` around the content |
+
+The variables that change it are in [AIMarkdown](/components/ai-markdown#css-variables).
