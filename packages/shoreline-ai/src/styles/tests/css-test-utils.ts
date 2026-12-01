@@ -49,8 +49,10 @@ export function loadCss(name: string): CssSource {
 }
 
 /**
- * Class-level specificity: attributes and pseudo-classes. `:where` counts 0
- * and `:not(x)` counts as `x`. For a selector list, the heaviest entry.
+ * Class-level specificity: it counts attributes, classes and pseudo-classes
+ * only. It ignores type selectors and ids, so do not trust it for rules that
+ * differ by a type selector. `:where` counts 0 and `:not(x)` counts as `x`.
+ * For a selector list, the heaviest entry.
  */
 export const weight = (selector: string) =>
   selector

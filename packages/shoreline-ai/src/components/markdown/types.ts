@@ -9,7 +9,9 @@ import type { Components, ExtraProps, Options } from 'react-markdown'
 /**
  * Element map. Keys are HTML tag names; keys outside the default set are
  * allowed, for elements that a plugin emits. Any component is accepted for a
- * key, and it receives that tag's props.
+ * key, and it receives that tag's props. A value must be a component: the
+ * type rejects a tag name such as `h1: 'h2'` under every key, known or not
+ * (`pre: 'pre'` included).
  */
 export type AIMarkdownComponents = Omit<Partial<Components>, 'pre'> & {
   /**

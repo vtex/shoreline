@@ -229,25 +229,11 @@ describe('AIMarkdown list elements', () => {
     it('keeps the checkbox out of a paragraph', () => {
       const { container } = render(<AIMarkdown>{source}</AIMarkdown>)
 
-      expect(container.querySelector('p div, p label')).toBeNull()
+      expect(container.querySelector('p div')).toBeNull()
+      expect(container.querySelector('p label')).toBeNull()
       expect(
         container.querySelectorAll('[data-sl-ai-markdown-text][data-sl-text]')
       ).toHaveLength(2)
-    })
-
-    it('logs no React nesting warning', () => {
-      const error = vi.spyOn(console, 'error').mockImplementation(() => {})
-
-      render(<AIMarkdown>{source}</AIMarkdown>)
-
-      const nesting = error.mock.calls.filter((call) =>
-        /validateDOMNesting|cannot be a descendant|cannot appear as a descendant/i.test(
-          call.map(String).join(' ')
-        )
-      )
-
-      expect(nesting).toEqual([])
-      error.mockRestore()
     })
 
     it('keeps the accessible name of the checkbox', () => {

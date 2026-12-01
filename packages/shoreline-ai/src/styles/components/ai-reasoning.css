@@ -303,7 +303,11 @@
     );
   }
 
-  /* Bold text takes the caption-1 weight and size of a reasoning step. */
+  /*
+   * Bold text takes the caption-1 weight and size of a reasoning step. The
+   * letter spacing is the caption-1 token on purpose: there is no strong
+   * letter-spacing variable, so it does not follow an overridden strong font.
+   */
   [data-sl-ai-reasoning-content]
     [data-sl-ai-markdown]
     [data-sl-ai-markdown-strong] {
