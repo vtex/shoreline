@@ -62,6 +62,7 @@ import { AIMarkdownDelete, AIMarkdownEmphasis, AIMarkdownStrong } from '${join(d
 import { AIMarkdownLink } from '${join(dir, 'ai-markdown-link')}'
 import { AIMarkdownListItem, AIMarkdownOrderedList, AIMarkdownTaskCheckbox, AIMarkdownUnorderedList } from '${join(dir, 'ai-markdown-list')}'
 import { AIMarkdownTable, AIMarkdownTableBody, AIMarkdownTableCell, AIMarkdownTableHeader, AIMarkdownTableHeaderCell, AIMarkdownTableRow } from '${join(dir, 'ai-markdown-table')}'
+import type { AIMarkdownCodeBlockProps } from '${join(dir, 'ai-markdown-code-block')}'
 import type { AIMarkdownHeadingProps } from '${join(dir, 'ai-markdown-heading')}'
 import type { AIMarkdownTextProps } from '${join(dir, 'ai-markdown-text')}'
 import type { AIMarkdownDividerProps } from '${join(dir, 'ai-markdown-divider')}'
@@ -149,6 +150,23 @@ const Vertical = forwardRef<HTMLHRElement, AIMarkdownDividerProps>(
 export const map: AIMarkdownComponents = { h1: BigHeading, p: Lead, a: Out, hr: Vertical }
 // @ts-expect-error variant is a Shoreline Heading variant
 export const bad = <AIMarkdownHeading level={1} variant="nope" />
+`)
+
+    expect(errors).toEqual([])
+  })
+
+  it('accepts the code block and a wrapper of it under the pre key, ref on the div', () => {
+    const errors = diagnose(`${PRELUDE}
+const Wrapped = forwardRef<HTMLDivElement, AIMarkdownCodeBlockProps>(
+  (props, ref) => <AIMarkdownCodeBlock ref={ref} {...props} />
+)
+export const map: AIMarkdownComponents = { pre: Wrapped }
+export const direct: AIMarkdownComponents = { pre: AIMarkdownCodeBlock }
+export const withActions = <AIMarkdownCodeBlock actions={null}><code /></AIMarkdownCodeBlock>
+const divRef = { current: null as HTMLDivElement | null }
+export const withRef = <AIMarkdownCodeBlock ref={divRef} />
+// @ts-expect-error the ref is the root div, not a pre
+export const badRef = <AIMarkdownCodeBlock ref={{ current: null as HTMLPreElement | null }} />
 `)
 
     expect(errors).toEqual([])
