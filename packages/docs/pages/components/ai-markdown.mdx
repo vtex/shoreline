@@ -25,38 +25,107 @@ Raw HTML in the source is not rendered: it shows as text. Links to an absolute `
 
 ## Components
 
-Every element of the markdown has its own component. Each element component forwards its props and its `ref`, so a wrapper can add behavior and keep the default look. Each one also accepts the `node` prop that the renderer passes, and never puts it in the DOM.
+Every element of the markdown has its own component, and each one has a page with its props and selectors. Each element component forwards its props and its `ref`, so a wrapper can add behavior and keep the default look. The name in code after each title is the key of that element in `components`.
 
-| Markdown | Tag key | Component | Renders |
-|----------|---------|-----------|---------|
-| Paragraph | `p` | [AIMarkdownText](/components/ai-markdown/ai-markdown-text) | Shoreline `Text` |
-| Heading 1 to 6 | `h1` to `h6` | [AIMarkdownHeading](/components/ai-markdown/ai-markdown-heading) | Shoreline `Heading` |
-| Bold | `strong` | [AIMarkdownStrong](/components/ai-markdown/ai-markdown-strong) | `strong` |
-| Italic | `em` | [AIMarkdownEmphasis](/components/ai-markdown/ai-markdown-emphasis) | `em` |
-| Strikethrough | `del` | [AIMarkdownDelete](/components/ai-markdown/ai-markdown-delete) | `del` |
-| Link | `a` | [AIMarkdownLink](/components/ai-markdown/ai-markdown-link) | Shoreline `Link` |
-| Numbered list | `ol` | [AIMarkdownOrderedList](/components/ai-markdown/ai-markdown-ordered-list) | `ol` |
-| Bulleted list | `ul` | [AIMarkdownUnorderedList](/components/ai-markdown/ai-markdown-unordered-list) | `ul` |
-| List item | `li` | [AIMarkdownListItem](/components/ai-markdown/ai-markdown-list-item) | `li` with a Shoreline `Text` inside |
-| Task checkbox | `input` | [AIMarkdownTaskCheckbox](/components/ai-markdown/ai-markdown-task-checkbox) | Shoreline `Checkbox`, disabled |
-| Table | `table` | [AIMarkdownTable](/components/ai-markdown/ai-markdown-table) | A scroll wrapper around Shoreline `Table` |
-| Table head | `thead` | [AIMarkdownTableHeader](/components/ai-markdown/ai-markdown-table-header) | Shoreline `TableHeader` |
-| Table body | `tbody` | [AIMarkdownTableBody](/components/ai-markdown/ai-markdown-table-body) | Shoreline `TableBody` |
-| Table row | `tr` | [AIMarkdownTableRow](/components/ai-markdown/ai-markdown-table-row) | Shoreline `TableRow` |
-| Header cell | `th` | [AIMarkdownTableHeaderCell](/components/ai-markdown/ai-markdown-table-header-cell) | Shoreline `TableHeaderCell` |
-| Cell | `td` | [AIMarkdownTableCell](/components/ai-markdown/ai-markdown-table-cell) | Shoreline `TableCell` |
-| Quote | `blockquote` | [AIMarkdownBlockquote](/components/ai-markdown/ai-markdown-blockquote) | `blockquote` |
-| Inline code | `code` | [AIMarkdownInlineCode](/components/ai-markdown/ai-markdown-inline-code) | `code` |
-| Code block | `pre` | [AIMarkdownCodeBlock](/components/ai-markdown/ai-markdown-code-block) | A `div` with a copy button and a `pre` |
-| Copy button of a code block | none | [AIMarkdownCodeBlockCopy](/components/ai-markdown/ai-markdown-code-block-copy) | Shoreline `IconButton` |
-| Divider | `hr` | [AIMarkdownDivider](/components/ai-markdown/ai-markdown-divider) | Shoreline `Divider` |
-| Image | `img` | [AIMarkdownImage](/components/ai-markdown/ai-markdown-image) | `img` with `loading="lazy"` and `decoding="async"` |
+### Paragraph
 
-A line break (`br`) renders the native element, with no component. [AIMarkdownProvider](/components/ai-markdown/ai-markdown-provider) sets the elements and plugins for a whole tree.
+`p` · [AIMarkdownText](/components/ai-markdown/ai-markdown-text). A Shoreline `Text` in the `body` style. `--sl-ai-markdown-block-gap` sets the space between paragraphs.
+
+<Preview name="ai-markdown-text" />
+
+### Headings
+
+`h1` to `h6` · [AIMarkdownHeading](/components/ai-markdown/ai-markdown-heading). A Shoreline `Heading`. All six levels look the same, in `display3`; the level only picks the element.
+
+<Preview name="ai-markdown-headings" />
+
+### Bold, italic and strikethrough
+
+`strong` · [AIMarkdownStrong](/components/ai-markdown/ai-markdown-strong), `em` · [AIMarkdownEmphasis](/components/ai-markdown/ai-markdown-emphasis), `del` · [AIMarkdownDelete](/components/ai-markdown/ai-markdown-delete). Only two tildes strike text through, so a single `~` in an answer stays as text.
+
+<Preview name="ai-markdown-emphasis" />
+
+### Link
+
+`a` · [AIMarkdownLink](/components/ai-markdown/ai-markdown-link). A Shoreline `Link`. A link to another origin opens in a new tab.
+
+<Preview name="ai-markdown-link" />
+
+### List
+
+`ul` · [AIMarkdownUnorderedList](/components/ai-markdown/ai-markdown-unordered-list), `li` · [AIMarkdownListItem](/components/ai-markdown/ai-markdown-list-item). The marker changes with the depth: disc, circle, then square.
+
+<Preview name="ai-markdown-list" />
+
+### Numbered list
+
+`ol` · [AIMarkdownOrderedList](/components/ai-markdown/ai-markdown-ordered-list). The numbers continue when a paragraph or a code block sits between two items.
+
+<Preview name="ai-markdown-ordered-list" />
+
+### Task list
+
+`input` · [AIMarkdownTaskCheckbox](/components/ai-markdown/ai-markdown-task-checkbox). A Shoreline `Checkbox`, disabled, with no bullet.
+
+<Preview name="ai-markdown-task-list" />
+
+### Table
+
+`table` · [AIMarkdownTable](/components/ai-markdown/ai-markdown-table), over the Shoreline `Table`. The first column uses the `action` text style. A table wider than its container scrolls inside its own wrapper. Its parts are [AIMarkdownTableHeader](/components/ai-markdown/ai-markdown-table-header), [AIMarkdownTableBody](/components/ai-markdown/ai-markdown-table-body), [AIMarkdownTableRow](/components/ai-markdown/ai-markdown-table-row), [AIMarkdownTableHeaderCell](/components/ai-markdown/ai-markdown-table-header-cell) and [AIMarkdownTableCell](/components/ai-markdown/ai-markdown-table-cell).
+
+<Preview name="ai-markdown-table" />
+
+### Quote
+
+`blockquote` · [AIMarkdownBlockquote](/components/ai-markdown/ai-markdown-blockquote). A bar at the start and text in the soft color.
+
+<Preview name="ai-markdown-blockquote" />
+
+### Inline code
+
+`code` · [AIMarkdownInlineCode](/components/ai-markdown/ai-markdown-inline-code).
+
+```md
+Use `order.status` to filter the list.
+```
+
+<Preview name="ai-markdown-inline-code" />
+
+### Code block
+
+`pre` · [AIMarkdownCodeBlock](/components/ai-markdown/ai-markdown-code-block). The copy button, [AIMarkdownCodeBlockCopy](/components/ai-markdown/ai-markdown-code-block-copy), shows when you hover the block or move the keyboard focus into it. The package has no syntax colors; see [Syntax highlighting for a whole thread](#syntax-highlighting-for-a-whole-thread).
+
+````md
+```ts
+const late = orders.filter((order) => order.status === 'late')
+
+console.log(late.length)
+```
+````
+
+<Preview name="ai-markdown-code-block" />
+
+### Divider
+
+`hr` · [AIMarkdownDivider](/components/ai-markdown/ai-markdown-divider). A Shoreline `Divider`.
+
+<Preview name="ai-markdown-divider" />
+
+### Image
+
+`img` · [AIMarkdownImage](/components/ai-markdown/ai-markdown-image). It is never wider than its container, and it loads lazily. The address must be `http`, `https` or relative: a `data:` address is removed.
+
+```md
+![Late orders per day](/assets/markdown-placeholder.svg)
+```
+
+<Preview name="ai-markdown-image" />
+
+A line break (`br`) renders the native element, with no component.
 
 ## Replace an element
 
-Pass `components` to change the element for one `AIMarkdown`, or to `AIMarkdownProvider` to change it for every `AIMarkdown` below. The keys are tag names. The default map is exported as `aiMarkdownComponents`; it is a constant, so do not change it.
+Pass `components` to change the element for one `AIMarkdown`, or to [AIMarkdownProvider](/components/ai-markdown/ai-markdown-provider) to change it for every `AIMarkdown` below. Your app mounts the provider; nothing in the package mounts one. To change the markdown of a chat, see [Markdown in messages](/components/ai-messages#markdown). The keys are tag names. The default map is exported as `aiMarkdownComponents`; it is a constant, so do not change it.
 
 The order, from the lowest priority to the highest, is: the defaults, the provider, the `components` prop. A nested provider wins over the one outside it, one element at a time.
 
@@ -171,45 +240,6 @@ The class names of the highlighter land on the inner `code` element, which the c
 
 See [Replace an element](#replace-an-element). A wrapper that spreads its props and forwards the `ref` keeps the attribute and the look of the default element.
 
-## Inside messages and reasoning
-
-[AIMessageText](/components/ai-messages/ai-message-text) and `AIReasoningText` render through `AIMarkdown`, so a provider above `AIMessages` changes the elements and the plugins of every message and every reasoning step.
-
-Inside a reasoning step (`[data-sl-ai-reasoning-content]`) the markdown is smaller and softer. These defaults still read the variables of the table first, so a value on an ancestor wins:
-
-- Text and list items use `caption2`, and the list markers follow. The color is `--sl-fg-base-soft`.
-- Headings of all levels use `caption1`.
-- Bold text uses `caption1` through `--sl-ai-markdown-strong-font`.
-- The whole table shrinks: header cells and the first cell of each row use `caption1`, the other cells use `caption2`, all in the soft color.
-- Code blocks use `caption2`. Inline code already uses `caption2`.
-- The space between paragraphs and around headings is `--sl-space-2`.
-
-A text font set on an ancestor of the thread also changes reasoning steps, because the reasoning rules read the same variable before their own default. To give reasoning steps their own value, set it on `[data-sl-ai-reasoning-content]`, which is closer to the text:
-
-```css
-[data-thread] {
-  --sl-ai-markdown-text-font: var(--sl-text-body-font); /* messages and reasoning */
-}
-
-[data-sl-ai-reasoning-content] {
-  --sl-ai-markdown-text-font: var(--sl-text-caption-1-font); /* reasoning only */
-}
-```
-
-## Labels and languages
-
-The copy button of a code block reads three keys from the messages catalog: `copyCode`, `copied` and `codeCopied`. They have texts in `en-US` and `pt-BR`; see [Labels and languages](/components/ai-messages#labels-and-languages). Inside `AIMessages` they follow its `messages` prop. Outside of it, with no provider, the default catalog of the `LocaleProvider` locale is used, and nothing throws. To change them for a standalone `AIMarkdown`, wrap it in [AIMessagesI18nProvider](/components/ai-messages/ai-messages-i18n-provider).
-
-## Footnotes
-
-Footnotes are not handled. `remark-gfm` parses them, so a source with `[^1]` still renders, but with no styles:
-
-- The reference is an unstyled `sup` with a default link.
-- The notes are a `section` at the end. Its label is a heading with the English text "Footnotes", and it is visible.
-- The ids are fixed, such as `user-content-fn-1`. Two messages that have a footnote share ids, and a reference can jump to the other message.
-
-If you need footnotes, give the `sup` and `section` tags a component with `components`.
-
 ## Required props
 
 <PropsDocs name="ai-markdown" required />
@@ -246,31 +276,6 @@ The attributes below are stable. Prefer the variables for visual changes.
 | `[data-sl-ai-markdown-code-block-copy-status]` | The hidden live region of the copy button |
 | `[data-sl-ai-markdown-divider]` | A divider |
 | `[data-sl-ai-markdown-image]` | An image |
-
-## Migrate from @vtex/agentic-ui
-
-| `@vtex/agentic-ui` | Shoreline AI |
-|--------------------|--------------|
-| `Markdown` | `AIMarkdown` |
-| `components` prop | `components` prop, or `AIMarkdownProvider` |
-| `createDefaultComponents()` | `aiMarkdownComponents` |
-| `createDefaultComponents({ codeProps })`, `isCopied`, `onCopy`, `copyLabel` | Built into `AIMarkdownCodeBlockCopy`. Use `onCopied` for tracking |
-| `hasCanvas` | Removed. The container sets the width |
-| `MarkdownText` | `AIMarkdownText` |
-| `MarkdownHeading` | `AIMarkdownHeading` |
-| `MarkdownList ordered` and `MarkdownList` | `AIMarkdownOrderedList` and `AIMarkdownUnorderedList` |
-| `MarkdownListItem` | `AIMarkdownListItem` |
-| `MarkdownCode` (inline) and `MarkdownPre` with `MarkdownCode` | `AIMarkdownInlineCode` and `AIMarkdownCodeBlock` |
-| `MarkdownLink`, `MarkdownBlockquote`, `MarkdownStrong`, `MarkdownEmphasis` | The same names with the `AI` prefix |
-| `MarkdownDel`, `MarkdownHr`, `MarkdownImg`, `MarkdownInput` | `AIMarkdownDelete`, `AIMarkdownDivider`, `AIMarkdownImage`, `AIMarkdownTaskCheckbox` |
-| `MarkdownTable*` | `AIMarkdownTable*` |
-| `MarkdownBr`, `MarkdownDetails`, `MarkdownSummary` | Not shipped |
-| `[data-sl-markdown-*]` selectors | `[data-sl-ai-markdown-*]`. Prefer the variables |
-| `data-sl-markdown-heading-level` | `data-level` |
-| `data-sl-markdown-text-streaming` | Removed. There is no streaming cursor |
-| Prism highlighting | The [highlighting recipe](#syntax-highlighting-for-a-whole-thread) |
-
-The `data-sl-ai-markdown-code` and `data-sl-ai-markdown-pre` attributes were renamed to `data-sl-ai-markdown-inline-code` and `data-sl-ai-markdown-code-block`. Headings render as `h1` to `h6`, not as a `div`, and the root is no longer a flex column.
 
 ## Related
 

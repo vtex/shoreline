@@ -136,6 +136,52 @@ Register a component for a tool with `makeAIToolUI` and mount the result once un
 
 <Preview name="ai-messages-tool-ui" />
 
+### Markdown
+
+The text of a message and each reasoning step are drawn with [AIMarkdown](/components/ai-markdown). `AIMessages` does not mount a markdown provider, so your app decides. To change an element or add a plugin for every message, wrap the list, or the whole thread, in [AIMarkdownProvider](/components/ai-markdown/ai-markdown-provider):
+
+```tsx
+import rehypeHighlight from 'rehype-highlight'
+import { AIMarkdownProvider, AIMessages } from '@vtex/shoreline-ai'
+
+<AIMarkdownProvider rehypePlugins={[rehypeHighlight]}>
+  <AIMessages />
+</AIMarkdownProvider>
+```
+
+The provider also takes `components`, to replace or wrap an element; see [Replace an element](/components/ai-markdown#replace-an-element).
+
+With no provider, the messages use the default elements. A provider closer to the messages wins over one further up, element by element.
+
+To change how the markdown looks, set the [CSS variables](/components/ai-markdown#css-variables) on a container of the list. Nothing outside that container changes:
+
+```css
+[data-sl-ai-messages] {
+  --sl-ai-markdown-block-gap: var(--sl-space-3);
+}
+```
+
+Inside a reasoning step (`[data-sl-ai-reasoning-content]`) the markdown is smaller and softer. These defaults still read the same variables first, so a value on an ancestor wins:
+
+- Text and list items use `caption2`, and the list markers follow. The color is `--sl-fg-base-soft`.
+- Headings of all levels use `caption1`.
+- Bold text uses `caption1` through `--sl-ai-markdown-strong-font`.
+- The whole table shrinks: header cells and the first cell of each row use `caption1`, the other cells use `caption2`, all in the soft color.
+- Code blocks use `caption2`. Inline code already uses `caption2`.
+- The space between paragraphs and around headings is `--sl-space-2`.
+
+A text font set on an ancestor of the thread also changes reasoning steps. To give reasoning steps their own value, set it on `[data-sl-ai-reasoning-content]`, which is closer to the text:
+
+```css
+[data-thread] {
+  --sl-ai-markdown-text-font: var(--sl-text-body-font); /* messages and reasoning */
+}
+
+[data-sl-ai-reasoning-content] {
+  --sl-ai-markdown-text-font: var(--sl-text-caption-1-font); /* reasoning only */
+}
+```
+
 ### User bubble
 
 The bubble of the user is only CSS. Its width is capped at `33.75rem`. Change the cap with `--sl-ai-message-user-max-width`:
@@ -176,7 +222,7 @@ The labels come from a built-in catalog in `en-US` and `pt-BR`, chosen by the `L
 | `copyMessage` | Copy message | The name of the copy button |
 | `copied` | Copied! | The name of the copy button of a message or a code block, for 2 seconds after a copy |
 | `messageCopied` | Message copied | Announced to screen readers after a copy |
-| `copyCode` | Copy code | The name of the copy button of a code block. See [AIMarkdown](/components/ai-markdown#labels-and-languages) |
+| `copyCode` | Copy code | The name of the copy button of a code block. Outside `AIMessages`, with no [AIMessagesI18nProvider](/components/ai-messages/ai-messages-i18n-provider), the default text is used |
 | `codeCopied` | Code copied | Announced to screen readers after a code block is copied |
 
 To give these labels to message pieces rendered outside `AIMessages`, use [AIMessagesI18nProvider](/components/ai-messages/ai-messages-i18n-provider).
