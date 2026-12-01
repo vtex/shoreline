@@ -53,6 +53,8 @@ import { forwardRef } from 'react'
 import type { ReactNode } from 'react'
 
 import { AIMarkdownBlockquote } from '${join(dir, 'ai-markdown-blockquote')}'
+import { AIMarkdownCodeBlock } from '${join(dir, 'ai-markdown-code-block')}'
+import { AIMarkdownInlineCode } from '${join(dir, 'ai-markdown-inline-code')}'
 import { AIMarkdownDivider } from '${join(dir, 'ai-markdown-divider')}'
 import { AIMarkdownHeading } from '${join(dir, 'ai-markdown-heading')}'
 import { AIMarkdownImage } from '${join(dir, 'ai-markdown-image')}'
@@ -98,6 +100,8 @@ export const map: AIMarkdownComponents = {
   tr: AIMarkdownTableRow,
   th: AIMarkdownTableHeaderCell,
   td: AIMarkdownTableCell,
+  code: AIMarkdownInlineCode,
+  pre: AIMarkdownCodeBlock,
 }
 `)
 

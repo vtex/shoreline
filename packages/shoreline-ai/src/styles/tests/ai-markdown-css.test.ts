@@ -279,6 +279,91 @@ describe('ai-markdown.css contract', () => {
     })
   })
 
+  describe('code', () => {
+    const INLINE = '[data-sl-ai-markdown] [data-sl-ai-markdown-inline-code]'
+    const BLOCK = '[data-sl-ai-markdown] [data-sl-ai-markdown-code-block]'
+    const COPY = '[data-sl-ai-markdown] [data-sl-ai-markdown-code-block-copy]'
+
+    it('reads the code font family, background and max height with their defaults', () => {
+      expect(flat).toContain(
+        '--sl-ai-markdown-code-font-family, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace)'
+      )
+      expect(flat).toContain(
+        '--sl-ai-markdown-code-bg, var(--sl-bg-base-soft))'
+      )
+      expect(flat).toContain('--sl-ai-markdown-code-block-max-height, 40rem)')
+    })
+
+    it('never declares a code variable in the package css', () => {
+      expect(css).not.toMatch(/^\s*--sl-ai-markdown-code[\w-]*\s*:/m)
+    })
+
+    it('styles inline code with caption-2, then the code family', () => {
+      const body = ruleFor(INLINE)
+
+      expect(body).toMatch(/font:\s*var\(--sl-text-caption-2-font\)/)
+      expect(body).toContain('--sl-ai-markdown-code-font-family')
+      expect(body).toContain('--sl-ai-markdown-code-bg')
+      expect(body).toContain('color: var(--sl-fg-base-soft)')
+      expect(body).toContain('padding: var(--sl-space-05) var(--sl-space-1)')
+      expect(body).toContain('border-radius: var(--sl-radius-1)')
+      // the family comes after the size: it must not be overridden by `font`
+      expect(body.indexOf('font-family')).toBeGreaterThan(body.indexOf('font:'))
+    })
+
+    it('styles the block root and its pre', () => {
+      const root = ruleFor(BLOCK)
+      const pre = ruleFor(`${BLOCK} pre`)
+
+      expect(root).toContain('position: relative')
+      expect(root).toContain('max-width: 100%')
+      expect(root).toContain('--sl-ai-markdown-block-gap-tight')
+      expect(pre).toMatch(/font:\s*var\(--sl-text-body-font\)/)
+      expect(pre.indexOf('font-family')).toBeGreaterThan(pre.indexOf('font:'))
+      expect(pre).toContain('color: var(--sl-fg-base)')
+      expect(pre).toContain('padding: var(--sl-space-4)')
+      expect(pre).toContain('border-radius: var(--sl-radius-1)')
+      expect(pre).toContain('overflow: auto')
+      expect(pre).toContain('--sl-ai-markdown-code-block-max-height')
+      expect(pre).toContain('tab-size: 2')
+      expect(pre).toContain('white-space: pre')
+    })
+
+    it('resets the inline look of the code inside a block', () => {
+      const body = ruleFor(`${BLOCK} code`)
+
+      expect(body).toMatch(/background:\s*none|background:\s*transparent/)
+      expect(body).toContain('padding: 0')
+      expect(body).toContain('border-radius: 0')
+    })
+
+    it('shows the copy button on hover, focus and touch devices', () => {
+      expect(ruleFor(COPY)).toContain('opacity: 0')
+      expect(ruleFor(COPY)).toContain('position: absolute')
+      expect(ruleFor(COPY)).toContain('inset-block-start: var(--sl-space-2)')
+      expect(ruleFor(COPY)).toContain('inset-inline-end: var(--sl-space-2)')
+      expect(css).toMatch(
+        /\[data-sl-ai-markdown-code-block\]:hover\s+\[data-sl-ai-markdown-code-block-copy\][^{]*\{[^}]*opacity: 1/
+      )
+      expect(css).toMatch(
+        /\[data-sl-ai-markdown-code-block\]:focus-within\s+\[data-sl-ai-markdown-code-block-copy\][^{]*\{[^}]*opacity: 1/
+      )
+      expect(flat).toMatch(
+        /@media \(hover: none\) \{[^@]*\[data-sl-ai-markdown-code-block-copy\][^{]*\{ opacity: 1/
+      )
+    })
+
+    it('keeps the button visible while it has focus, and removes the transition for reduced motion', () => {
+      expect(flat).toMatch(
+        /\[data-sl-ai-markdown-code-block-copy\]:focus-visible[^{]*\{[^}]*opacity: 1/
+      )
+      expect(ruleFor(COPY)).toContain('transition: opacity')
+      expect(flat).toMatch(
+        /@media \(prefers-reduced-motion: reduce\) \{[^@]*\[data-sl-ai-markdown-code-block-copy\][^{]*\{ transition: none/
+      )
+    })
+  })
+
   describe('edge margin reset', () => {
     const FIRST = '[data-sl-ai-markdown] > :first-child:first-child:first-child'
     const LAST = '[data-sl-ai-markdown] > :last-child:last-child:last-child'
