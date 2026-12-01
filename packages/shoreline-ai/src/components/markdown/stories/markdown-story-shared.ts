@@ -88,6 +88,16 @@ export const taskListWithSublist = `- [ ] Review the late orders, a long item te
   - Check the stock
 - [x] Notify the customers`
 
+export const twoColumnTable = `| Status | Total |
+| :--- | ---: |
+| Late | $120.00 |
+| On time | $89.90 |`
+
+export const oneColumnTable = `| Carrier |
+| --- |
+| Fast Ship |
+| Road Co |`
+
 export const wideTable = `| Order | Customer | Status | Carrier | Region | Items | Total | Updated |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1042 | Ana Souza | Late | Fast Ship | South | 3 | $120.00 | 2026-05-20 |

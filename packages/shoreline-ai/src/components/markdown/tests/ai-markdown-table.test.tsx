@@ -89,6 +89,28 @@ describe('AIMarkdown tables', () => {
     expect(title).not.toHaveAttribute('data-align')
   })
 
+  it('wraps the text of every cell in one content element, keeping the props on the cell', () => {
+    const { container } = render(<AIMarkdown>{source}</AIMarkdown>)
+    const cells = container.querySelectorAll(
+      '[data-sl-ai-markdown-table-cell], [data-sl-ai-markdown-table-header-cell]'
+    )
+
+    expect(cells).toHaveLength(6)
+    for (const cell of cells) {
+      const content = cell.querySelectorAll(
+        ':scope > [data-sl-ai-markdown-table-cell-content]'
+      )
+
+      expect(content, cell.textContent ?? '').toHaveLength(1)
+      expect(content[0].textContent).toBe(cell.textContent)
+    }
+    // alignment stays on the cell
+    const [, count, level] = screen.getAllByRole('cell')
+
+    expect(count).toHaveAttribute('data-align', 'center')
+    expect(level).toHaveAttribute('data-sl-align', 'end')
+  })
+
   it('does not forward the text-align style to the cell', () => {
     render(<AIMarkdown>{source}</AIMarkdown>)
 

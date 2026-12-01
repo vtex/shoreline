@@ -252,7 +252,7 @@ export const AIMarkdownTableHeaderCell: (
   HTMLDivElement,
   AIMarkdownTableHeaderCellProps
 >(function AIMarkdownTableHeaderCell(props, ref) {
-  const { node: _node, style, align, ...otherProps } = props
+  const { node: _node, style, align, children, ...otherProps } = props
   const alignment = cellAlignment(style, align)
 
   return (
@@ -263,7 +263,9 @@ export const AIMarkdownTableHeaderCell: (
       align={alignment.align}
       style={alignment.style}
       {...otherProps}
-    />
+    >
+      <span data-sl-ai-markdown-table-cell-content>{children}</span>
+    </TableHeaderCell>
   )
 })
 
@@ -301,7 +303,7 @@ export const AIMarkdownTableCell: (
   props: AIMarkdownTableCellProps & RefAttributes<HTMLDivElement>
 ) => ReactElement | null = forwardRef<HTMLDivElement, AIMarkdownTableCellProps>(
   function AIMarkdownTableCell(props, ref) {
-    const { node: _node, style, align, ...otherProps } = props
+    const { node: _node, style, align, children, ...otherProps } = props
     const alignment = cellAlignment(style, align)
 
     return (
@@ -312,7 +314,9 @@ export const AIMarkdownTableCell: (
         align={alignment.align}
         style={alignment.style}
         {...otherProps}
-      />
+      >
+        <span data-sl-ai-markdown-table-cell-content>{children}</span>
+      </TableCell>
     )
   }
 )

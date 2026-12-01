@@ -241,15 +241,34 @@ describe('ai-markdown.css contract', () => {
       expect(css).not.toMatch(/minmax\([^)]*max-content\)/)
     })
 
-    it('caps and wraps the cells', () => {
+    it('wraps the cell text and caps its width on the content, not on the cell', () => {
       for (const cell of ['cell', 'header-cell']) {
         const body = ruleFor(
           `${TABLE} [data-sl-ai-markdown-table-${cell}][data-sl-table-${cell}]`
         )
 
-        expect(body, cell).toContain('max-width: 20rem')
         expect(body, cell).toContain('white-space: normal')
       }
+
+      const content = ruleFor(
+        `${TABLE} [data-sl-ai-markdown-table-cell-content]`
+      )
+
+      expect(content).toContain('max-width: 20rem')
+      expect(content).toContain('min-width: 0')
+      expect(content).toContain('white-space: normal')
+    })
+
+    it('never sets max-width on a cell itself, or it would stop short of its stretched track', () => {
+      const offenders = rules.filter(
+        (rule) =>
+          /(^|[\s;])max-width\s*:/.test(rule.body) &&
+          /\[data-sl-ai-markdown-table-(header-)?cell\](?!-)/.test(
+            rule.selector
+          )
+      )
+
+      expect(offenders).toEqual([])
     })
 
     it('uses the emphasis font for header cells', () => {
