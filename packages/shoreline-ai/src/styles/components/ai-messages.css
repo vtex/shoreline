@@ -18,21 +18,23 @@
   }
 
   /*
-   * Skip layout and paint for off-screen messages in long threads.
-   * Override the placeholder block size used before a message is first
-   * rendered with --sl-ai-message-intrinsic-size (default: 5rem, an
-   * estimate of an average message height).
+   * Inside a thread viewport, skip layout and paint for off-screen messages
+   * in long threads. Override the placeholder block size used before a
+   * message is first rendered with --sl-ai-message-intrinsic-size (default:
+   * 5rem, an estimate of an average message height).
    *
    * content-visibility clips painting to the message box, so the padding
-   * gives focus rings (such as the reasoning chevron's) room to paint. Negative margins cancel the padding, and
-   * content-box keeps max-width: 100% applied to the content, so the
-   * content width and position are the same as without the padding.
-   * The row box itself extends by the padding on each side, so a focus
-   * ring at the very edge of the messages container is still clipped by an
-   * ancestor with overflow hidden (such as the thread viewport): give the
-   * messages container about 1rem of horizontal padding.
+   * gives focus rings (such as the reasoning chevron's) room to paint.
+   * Negative margins cancel the padding, and content-box keeps
+   * max-width: 100% applied to the content, so the content width and
+   * position are the same as without the padding.
+   *
+   * The row box extends by the padding on each side. The viewport hides
+   * horizontal overflow and pads the list, so the extra width never shows
+   * there. Outside a viewport a row has no containment and is exactly as
+   * wide as its content.
    */
-  [data-sl-ai-message] {
+  [data-sl-ai-thread-viewport] [data-sl-ai-message] {
     box-sizing: content-box;
     content-visibility: auto;
     contain-intrinsic-block-size: auto var(--sl-ai-message-intrinsic-size, 5rem);

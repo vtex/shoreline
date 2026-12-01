@@ -99,7 +99,7 @@ The viewport follows new messages by itself; the props that turn each behavior o
 
 ### Long conversations
 
-Each message row uses `content-visibility: auto`, so the browser skips the layout and the paint of rows that are off screen. Long threads stay fast. Before a row is rendered for the first time the browser does not know its height, so it uses a placeholder, set by `--sl-ai-message-intrinsic-size` (default `5rem`). After the row has been seen, the browser remembers the real height. If your messages are usually much taller, raise the variable to make the scroll bar jump less:
+Inside the viewport, each message row uses `content-visibility: auto`, so the browser skips the layout and the paint of rows that are off screen. Long threads stay fast. Before a row is rendered for the first time the browser does not know its height, so it uses a placeholder, set by `--sl-ai-message-intrinsic-size` (default `5rem`). After the row has been seen, the browser remembers the real height. If your messages are usually much taller, raise the variable to make the scroll bar jump less:
 
 ```css
 [data-sl-ai-messages] {
