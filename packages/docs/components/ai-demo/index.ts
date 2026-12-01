@@ -5,3 +5,4 @@ export {
   demoAnswer,
   demoConversation,
 } from './ai-demo-messages'
+export { demoMarkdown } from './ai-demo-markdown'

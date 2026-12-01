@@ -91,7 +91,7 @@ The reasoning panel that `AIMessageParts` draws is its own family, [AIReasoning]
 | [AIMessageRoot](/components/ai-messages/ai-message-root) | The container of one message |
 | [AIMessageParts](/components/ai-messages/ai-message-parts) | Draws each part of the message and groups the reasoning steps |
 | [AIMessageText](/components/ai-messages/ai-message-text) | A text part, as markdown |
-| [AIMarkdown](/components/ai-messages/ai-markdown) | Markdown on its own, with no message around it |
+| [AIMarkdown](/components/ai-markdown) | Markdown on its own, with no message around it |
 | [AIMessageActions](/components/ai-messages/ai-message-actions) | The bar of actions that closes an answer |
 | [AIMessageAction](/components/ai-messages/ai-message-action) | A button of the bar, for thumbs or any action of your app |
 | [AIMessageCopy](/components/ai-messages/ai-message-copy) | The button that copies the text of the message |
@@ -174,9 +174,10 @@ The labels come from a built-in catalog in `en-US` and `pt-BR`, chosen by the `L
 | `reasoningDone` | Done thinking | The label when it is complete and no duration is known |
 | `reasoningDoneIn` | `Thought for {duration}` | The label when the duration is known. `{duration}` comes from `Intl` |
 | `copyMessage` | Copy message | The name of the copy button |
-| `copied` | Copied! | The name of the copy button for 2 seconds after a copy |
+| `copied` | Copied! | The name of the copy button of a message or a code block, for 2 seconds after a copy |
 | `messageCopied` | Message copied | Announced to screen readers after a copy |
-| `copyCode` | Copy code | Not used yet. It is kept for the code blocks |
+| `copyCode` | Copy code | The name of the copy button of a code block. See [AIMarkdown](/components/ai-markdown#labels-and-languages) |
+| `codeCopied` | Code copied | Announced to screen readers after a code block is copied |
 
 To give these labels to message pieces rendered outside `AIMessages`, use [AIMessagesI18nProvider](/components/ai-messages/ai-messages-i18n-provider).
 
