@@ -115,10 +115,14 @@
     );
   }
 
-  /* List markers follow the step scale, like the item text. */
+  /*
+   * List markers follow the step scale, like the item text, and the items
+   * keep the tight gap of a step (the answer default is wider).
+   */
   [data-sl-ai-reasoning-content]
     [data-sl-ai-markdown]
     [data-sl-ai-markdown-list] {
+    gap: var(--sl-ai-markdown-list-gap, var(--sl-space-1));
     font: var(--sl-ai-markdown-text-font, var(--sl-text-caption-2-font));
     letter-spacing: var(
       --sl-ai-markdown-text-letter-spacing,
@@ -316,10 +320,10 @@
   }
 
   /*
-   * The whole table shrinks: header cells and the first cell of each row in
-   * caption-1, the others in caption-2, all in the soft foreground. Each rule
-   * carries the markdown and the Shoreline cell attribute plus the first-cell
-   * pseudo-class, one class more than the matching rule of ai-markdown.css.
+   * The whole table shrinks: every cell, header or not, in caption-2 (through
+   * the text font variable), in the soft foreground. Each rule carries the
+   * markdown and the Shoreline cell attribute, one class more than the
+   * matching rule of ai-markdown.css.
    */
   [data-sl-ai-reasoning-content]
     [data-sl-ai-markdown]
@@ -328,16 +332,7 @@
   [data-sl-ai-reasoning-content]
     [data-sl-ai-markdown]
     [data-sl-ai-markdown-table]
-    [data-sl-ai-markdown-table-cell][data-sl-table-cell]:nth-child(1) {
-    font: var(--sl-text-caption-1-font);
-    letter-spacing: var(--sl-text-caption-1-letter-spacing);
-    color: var(--sl-ai-markdown-color, var(--sl-fg-base-soft));
-  }
-
-  [data-sl-ai-reasoning-content]
-    [data-sl-ai-markdown]
-    [data-sl-ai-markdown-table]
-    [data-sl-ai-markdown-table-cell][data-sl-table-cell]:not(:nth-child(1)) {
+    [data-sl-ai-markdown-table-cell][data-sl-table-cell] {
     font: var(--sl-ai-markdown-text-font, var(--sl-text-caption-2-font));
     letter-spacing: var(
       --sl-ai-markdown-text-letter-spacing,

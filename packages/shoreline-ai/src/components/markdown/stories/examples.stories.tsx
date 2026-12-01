@@ -36,7 +36,11 @@ export const FullAnswer: Story = {
   render: () => <AIMarkdown>{fullAnswer}</AIMarkdown>,
 }
 
-/** The "Document look" recipe: it changes the headings of its own container. */
+/**
+ * The "Document look" recipe: larger display-1 and display-2 headings, a looser
+ * block gap and a looser list gap, on its own container. The heading spaces are
+ * the defaults now, so the recipe does not set them.
+ */
 const documentLook: CSSProperties = {
   '--sl-ai-markdown-heading-1-font': 'var(--sl-text-display-1-font)',
   '--sl-ai-markdown-heading-1-letter-spacing':
@@ -44,9 +48,8 @@ const documentLook: CSSProperties = {
   '--sl-ai-markdown-heading-2-font': 'var(--sl-text-display-2-font)',
   '--sl-ai-markdown-heading-2-letter-spacing':
     'var(--sl-text-display-2-letter-spacing)',
-  '--sl-ai-markdown-heading-1-space-top': 'var(--sl-space-10)',
-  '--sl-ai-markdown-heading-2-space-top': 'var(--sl-space-8)',
-  '--sl-ai-markdown-heading-space-top': 'var(--sl-space-6)',
+  '--sl-ai-markdown-block-gap': 'var(--sl-space-6)',
+  '--sl-ai-markdown-list-gap': 'var(--sl-space-3)',
 } as CSSProperties
 
 const documentSource = `# Delivery report
@@ -57,7 +60,9 @@ Three orders are **past their promised date**.
 
 ### Next steps
 
-Contact the carrier and notify the customers.`
+- Contact the carrier
+- Notify the customers
+- Offer a refund`
 
 /** The same source twice: only the restyled container changes. */
 export const RestyledContainer: Story = {
