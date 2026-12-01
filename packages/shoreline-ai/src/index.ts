@@ -209,15 +209,42 @@ export type {
 // Markdown
 export {
   AIMarkdown,
+  AIMarkdownBlockquote,
+  AIMarkdownDelete,
+  AIMarkdownDivider,
+  AIMarkdownEmphasis,
+  AIMarkdownHeading,
+  AIMarkdownImage,
+  AIMarkdownLink,
   AIMarkdownProvider,
+  AIMarkdownStrong,
+  AIMarkdownText,
   aiMarkdownComponents,
 } from './components/markdown'
 export type {
+  AIMarkdownBlockquoteOptions,
+  AIMarkdownBlockquoteProps,
   AIMarkdownComponents,
+  AIMarkdownDeleteOptions,
+  AIMarkdownDeleteProps,
+  AIMarkdownDividerOptions,
+  AIMarkdownDividerProps,
+  AIMarkdownEmphasisOptions,
+  AIMarkdownEmphasisProps,
+  AIMarkdownHeadingOptions,
+  AIMarkdownHeadingProps,
+  AIMarkdownImageOptions,
+  AIMarkdownImageProps,
+  AIMarkdownLinkOptions,
+  AIMarkdownLinkProps,
   AIMarkdownOptions,
   AIMarkdownProps,
   AIMarkdownProviderOptions,
   AIMarkdownProviderProps,
+  AIMarkdownStrongOptions,
+  AIMarkdownStrongProps,
+  AIMarkdownTextOptions,
+  AIMarkdownTextProps,
 } from './components/markdown'
 
 // Reasoning

@@ -1,29 +1,56 @@
 import { Text } from '@vtex/shoreline'
 
+import { AIMarkdownBlockquote } from './ai-markdown-blockquote'
+import { AIMarkdownDivider } from './ai-markdown-divider'
+import { AIMarkdownHeading } from './ai-markdown-heading'
+import type { AIMarkdownHeadingProps } from './ai-markdown-heading'
+import { AIMarkdownImage } from './ai-markdown-image'
+import {
+  AIMarkdownDelete,
+  AIMarkdownEmphasis,
+  AIMarkdownStrong,
+} from './ai-markdown-inline'
+import { AIMarkdownLink } from './ai-markdown-link'
+import { AIMarkdownText } from './ai-markdown-text'
 import type { AIMarkdownComponents } from './types'
+
+type LevelProps = Omit<AIMarkdownHeadingProps, 'level'>
+
+const AIMarkdownH1 = (props: LevelProps) => (
+  <AIMarkdownHeading {...props} level={1} />
+)
+const AIMarkdownH2 = (props: LevelProps) => (
+  <AIMarkdownHeading {...props} level={2} />
+)
+const AIMarkdownH3 = (props: LevelProps) => (
+  <AIMarkdownHeading {...props} level={3} />
+)
+const AIMarkdownH4 = (props: LevelProps) => (
+  <AIMarkdownHeading {...props} level={4} />
+)
+const AIMarkdownH5 = (props: LevelProps) => (
+  <AIMarkdownHeading {...props} level={5} />
+)
+const AIMarkdownH6 = (props: LevelProps) => (
+  <AIMarkdownHeading {...props} level={6} />
+)
 
 /** The default element map. A module constant; never mutate it. */
 export const aiMarkdownComponents: AIMarkdownComponents = {
-  p: ({ children }) => (
-    <Text as="p" variant="body" data-sl-ai-markdown-text>
-      {children}
-    </Text>
-  ),
-  h1: ({ children }) => (
-    <Text as="div" variant="display3" data-sl-ai-markdown-heading>
-      {children}
-    </Text>
-  ),
-  h2: ({ children }) => (
-    <Text as="div" variant="display4" data-sl-ai-markdown-heading>
-      {children}
-    </Text>
-  ),
-  h3: ({ children }) => (
-    <Text as="div" variant="action" data-sl-ai-markdown-heading>
-      {children}
-    </Text>
-  ),
+  p: AIMarkdownText,
+  h1: AIMarkdownH1,
+  h2: AIMarkdownH2,
+  h3: AIMarkdownH3,
+  h4: AIMarkdownH4,
+  h5: AIMarkdownH5,
+  h6: AIMarkdownH6,
+  strong: AIMarkdownStrong,
+  em: AIMarkdownEmphasis,
+  del: AIMarkdownDelete,
+  a: AIMarkdownLink,
+  blockquote: AIMarkdownBlockquote,
+  hr: AIMarkdownDivider,
+  img: AIMarkdownImage,
   li: ({ children }) => (
     <Text as="li" variant="body" data-sl-ai-markdown-list-item>
       {children}
@@ -31,9 +58,4 @@ export const aiMarkdownComponents: AIMarkdownComponents = {
   ),
   code: ({ children }) => <code data-sl-ai-markdown-code>{children}</code>,
   pre: ({ children }) => <pre data-sl-ai-markdown-pre>{children}</pre>,
-  a: ({ href, children }) => (
-    <a href={href} data-sl-ai-markdown-link>
-      {children}
-    </a>
-  ),
 }
