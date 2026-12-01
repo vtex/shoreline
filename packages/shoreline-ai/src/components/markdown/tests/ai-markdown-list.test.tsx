@@ -223,6 +223,58 @@ describe('AIMarkdown list elements', () => {
     }
   })
 
+  describe('loose task list', () => {
+    const source = '- [x] done\n\n- [ ] todo\n'
+
+    it('keeps the checkbox out of a paragraph', () => {
+      const { container } = render(<AIMarkdown>{source}</AIMarkdown>)
+
+      expect(container.querySelector('p div, p label')).toBeNull()
+      expect(
+        container.querySelectorAll('[data-sl-ai-markdown-text][data-sl-text]')
+      ).toHaveLength(2)
+    })
+
+    it('logs no React nesting warning', () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+      render(<AIMarkdown>{source}</AIMarkdown>)
+
+      const nesting = error.mock.calls.filter((call) =>
+        /validateDOMNesting|cannot be a descendant|cannot appear as a descendant/i.test(
+          call.map(String).join(' ')
+        )
+      )
+
+      expect(nesting).toEqual([])
+      error.mockRestore()
+    })
+
+    it('keeps the accessible name of the checkbox', () => {
+      render(<AIMarkdown>{source}</AIMarkdown>)
+
+      expect(screen.getByRole('checkbox', { name: 'done' })).toBeChecked()
+      expect(screen.getByRole('checkbox', { name: 'todo' })).not.toBeChecked()
+    })
+
+    it('keeps paragraphs of a plain item nested in a task item as p', () => {
+      const { container } = render(
+        <AIMarkdown>
+          {'- [ ] task\n\n  - plain\n\n    second paragraph\n'}
+        </AIMarkdown>
+      )
+      const texts = [
+        ...container.querySelectorAll('[data-sl-ai-markdown-text]'),
+      ].map((node) => [node.tagName, node.textContent?.trim()])
+
+      expect(texts).toEqual([
+        ['DIV', 'task'],
+        ['P', 'plain'],
+        ['P', 'second paragraph'],
+      ])
+    })
+  })
+
   it('marks the task items, and only them', () => {
     const { container } = render(
       <AIMarkdown>{'- [x] done\n- plain\n\n- [ ] loose\n'}</AIMarkdown>
