@@ -1,4 +1,4 @@
-import { createRef, type ReactElement } from 'react'
+import { createRef, StrictMode, type ReactElement } from 'react'
 import {
   act,
   afterEach,
@@ -141,6 +141,48 @@ describe('AIReasoning header parts', () => {
     act(() => vi.advanceTimersByTime(40_000))
     rerender(wrap(<Panel status="complete" />))
     expect(screen.getByText('Thought for 40s')).toBeInTheDocument()
+  })
+
+  test('running again starts a new count', () => {
+    vi.useFakeTimers()
+    const { rerender } = renderPanel(<Panel status="running" />)
+
+    act(() => vi.advanceTimersByTime(40_000))
+    rerender(wrap(<Panel status="complete" />))
+    act(() => vi.advanceTimersByTime(60_000))
+    rerender(wrap(<Panel status="running" />))
+    act(() => vi.advanceTimersByTime(5000))
+    expect(
+      document.querySelector('[data-sl-ai-reasoning-elapsed]')
+    ).toHaveTextContent('5s')
+
+    rerender(wrap(<Panel status="complete" />))
+    expect(screen.getByText('Thought for 5s')).toBeInTheDocument()
+  })
+
+  test('StrictMode: running → complete uses the counted time', () => {
+    vi.useFakeTimers()
+    const strict = (ui: ReactElement) => <StrictMode>{wrap(ui)}</StrictMode>
+    const { rerender } = render(strict(<Panel status="running" />))
+
+    act(() => vi.advanceTimersByTime(40_000))
+    rerender(strict(<Panel status="complete" />))
+    expect(screen.getByText('Thought for 40s')).toBeInTheDocument()
+  })
+
+  test('a locale with no catalog names the label and the chevron in English', () => {
+    render(
+      <LocaleProvider locale="es-AR">
+        <AIMessagesI18nProvider>
+          <Panel status="complete" />
+        </AIMessagesI18nProvider>
+      </LocaleProvider>
+    )
+
+    expect(screen.getByText('Done thinking')).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Done thinking' })
+    ).toBeInTheDocument()
   })
 
   test('unmount while running clears the timer (Review Focus 5)', () => {

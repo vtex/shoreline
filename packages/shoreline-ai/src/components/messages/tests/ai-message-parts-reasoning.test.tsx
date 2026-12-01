@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { Fragment, StrictMode, type ReactNode } from 'react'
 import {
   act,
   afterEach,
@@ -81,15 +81,19 @@ function SendButton() {
 function renderThread(
   transport: StreamTransport,
   children?: ReactNode,
-  props: { workingMark?: ReactNode; locale?: string } = {}
+  props: { workingMark?: ReactNode; locale?: string; strict?: boolean } = {}
 ) {
+  const Mode = props.strict ? StrictMode : Fragment
+
   return render(
-    <LocaleProvider locale={props.locale ?? 'en-US'}>
-      <MockRuntimeProvider transport={transport}>
-        <SendButton />
-        <AIMessages workingMark={props.workingMark}>{children}</AIMessages>
-      </MockRuntimeProvider>
-    </LocaleProvider>
+    <Mode>
+      <LocaleProvider locale={props.locale ?? 'en-US'}>
+        <MockRuntimeProvider transport={transport}>
+          <SendButton />
+          <AIMessages workingMark={props.workingMark}>{children}</AIMessages>
+        </MockRuntimeProvider>
+      </LocaleProvider>
+    </Mode>
   )
 }
 
@@ -195,6 +199,63 @@ describe('AIMessageParts pending header', () => {
     const run = controlledTransport()
 
     renderThread(run.transport)
+    await send()
+    await screen.findByRole('status')
+
+    act(() => vi.advanceTimersByTime(8000))
+    // One snapshot carries the whole answer: the group is complete at once.
+    run.finish([reasoningPart('Hmm', 'complete'), { type: 'text', text: 'Ok' }])
+    await waitFor(() => expect(screen.getByText('Ok')).toBeInTheDocument())
+    expect(screen.queryByRole('status')).toBeNull()
+    expect(screen.getByText('Thought for 8s')).toBeInTheDocument()
+
+    act(() => vi.advanceTimersByTime(5000))
+    expect(screen.getByText('Thought for 8s')).toBeInTheDocument()
+  })
+
+  test('StrictMode: pending → reasoning part keeps counting', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const run = controlledTransport()
+
+    renderThread(run.transport, undefined, { strict: true })
+    await send()
+    await screen.findByRole('status')
+
+    act(() => vi.advanceTimersByTime(5000))
+    expect(
+      document.querySelector('[data-sl-ai-reasoning-elapsed]')
+    ).toHaveTextContent('5s')
+
+    run.push([reasoningPart('Hmm', 'streaming')])
+    await waitFor(() =>
+      expect(
+        document.querySelector('[data-sl-ai-reasoning-trigger]')
+      ).toBeTruthy()
+    )
+    expect(screen.queryByRole('status')).toBeNull()
+    expect(
+      document.querySelector('[data-sl-ai-reasoning-elapsed]')
+    ).toHaveTextContent('5s')
+
+    act(() => vi.advanceTimersByTime(1000))
+    expect(
+      document.querySelector('[data-sl-ai-reasoning-elapsed]')
+    ).toHaveTextContent('6s')
+    // The group that took over from the pending header skips the mark's
+    // enter animation.
+    expect(document.querySelector('[data-sl-ai-reasoning]')).toHaveAttribute(
+      'data-continued'
+    )
+
+    run.finish([reasoningPart('Hmm', 'complete'), { type: 'text', text: 'Ok' }])
+    await waitFor(() => expect(screen.getByText('Ok')).toBeInTheDocument())
+  })
+
+  test('StrictMode: a group that arrives already complete keeps the counted time', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const run = controlledTransport()
+
+    renderThread(run.transport, undefined, { strict: true })
     await send()
     await screen.findByRole('status')
 

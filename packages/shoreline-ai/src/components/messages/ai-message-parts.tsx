@@ -1,6 +1,6 @@
 import { MessagePrimitive, useAuiState } from '@assistant-ui/react'
 import type { EnrichedPartState, PartState } from '@assistant-ui/react'
-import { useRef } from 'react'
+import { useState, type ReactNode } from 'react'
 import { forwardRef } from '@vtex/shoreline'
 
 import { AIMessagePartLeaf } from './ai-message-part-leaf'
@@ -38,6 +38,52 @@ function auiGroupBy(part: PartState) {
 }
 
 const defaultReasoning = <AIReasoning />
+
+type HandOff = {
+  /** When the message started running, in epoch ms. */
+  startedAt: number | undefined
+  /** Whether the pending header was shown. */
+  pendingShown: boolean
+  /** Whether the first reasoning group took over from the pending header. */
+  continued: boolean | undefined
+}
+
+const initialHandOff: HandOff = {
+  startedAt: undefined,
+  pendingShown: false,
+  continued: undefined,
+}
+
+/**
+ * The reasoning group that took the place of the pending header. It keeps
+ * counting from the message start. When it arrives already complete and the
+ * runtime gives no duration, it uses the time counted until it arrived, so
+ * the label keeps the time the pending header was showing.
+ */
+function ContinuedReasoningGroup(props: {
+  status: AIReasoningStatus
+  duration: number | undefined
+  startedAt: number
+  parts: ReactNode
+  children: ReactNode
+}) {
+  const { status, duration, startedAt, parts, children } = props
+  const [countedDuration] = useState(() =>
+    status === 'complete' ? Math.max(0, Date.now() - startedAt) : undefined
+  )
+
+  return (
+    <ReasoningGroupProvider
+      status={status}
+      duration={duration ?? countedDuration}
+      startedAt={startedAt}
+      continued
+      parts={parts}
+    >
+      {children}
+    </ReasoningGroupProvider>
+  )
+}
 
 /**
  * Iterates message parts with grouping and optional per-part overrides.
@@ -81,38 +127,39 @@ export const AIMessageParts = forwardRef<HTMLDivElement, AIMessagePartsProps>(
       )
     )
 
+    const showPending = running && pending
+
+    // Kept in state and adjusted while rendering, so a render React discards
+    // records nothing.
+    const [storedHandOff, setHandOff] = useState<HandOff>(initialHandOff)
+    let handOff = storedHandOff
+
     // Set at the first running render and kept, so the elapsed time of the
     // pending header carries over to the first reasoning group.
-    const startedAt = useRef<number>()
-    const showPending = running && pending
+    if (running && handOff.startedAt === undefined) {
+      handOff = { ...handOff, startedAt: Date.now() }
+    }
+
     // Whether the first reasoning group took the place of the pending header.
     // Decided once, on the render the header goes away. When something else
     // ended it (text, a widget tool, the run stopping), the first group
     // counts from its own start, not from the message start.
-    const pendingShown = useRef(false)
-    const handedOff = useRef<boolean>()
-    // When the first group arrives already complete and the runtime gives no
-    // duration, the time counted since the message started, so the label
-    // keeps the time the pending header was showing.
-    const handOffDuration = useRef<number>()
-    const handOffRendered = useRef(false)
-
-    if (running && startedAt.current === undefined) {
-      startedAt.current = Date.now()
-    }
-
     if (showPending) {
-      pendingShown.current = true
-    } else if (pendingShown.current && handedOff.current === undefined) {
-      handedOff.current = firstGroupIndex !== -1
+      if (!handOff.pendingShown) handOff = { ...handOff, pendingShown: true }
+    } else if (handOff.pendingShown && handOff.continued === undefined) {
+      handOff = { ...handOff, continued: firstGroupIndex !== -1 }
     }
+
+    if (handOff !== storedHandOff) setHandOff(handOff)
+
+    const { startedAt } = handOff
 
     return (
       <div ref={ref} data-sl-ai-message-parts {...divProps}>
         {showPending ? (
           <ReasoningGroupProvider
             status="running"
-            startedAt={startedAt.current}
+            startedAt={startedAt}
             parts={null}
           >
             {reasoning}
@@ -121,37 +168,34 @@ export const AIMessageParts = forwardRef<HTMLDivElement, AIMessagePartsProps>(
         <MessagePrimitive.GroupedParts groupBy={auiGroupBy}>
           {({ part, children }) => {
             if (part.type === 'group-cot') {
-              const status = getGroupStatus(part)
-              const continued =
-                handedOff.current === true &&
+              const parts = (
+                <AIMessagePartPlacementProvider placement="cot">
+                  {children}
+                </AIMessagePartPlacementProvider>
+              )
+
+              if (
+                handOff.continued === true &&
+                startedAt !== undefined &&
                 part.indices[0] === firstGroupIndex
-
-              if (continued && !handOffRendered.current) {
-                handOffRendered.current = true
-
-                if (
-                  status === 'complete' &&
-                  getGroupDuration(part) === undefined &&
-                  startedAt.current !== undefined
-                ) {
-                  handOffDuration.current = Date.now() - startedAt.current
-                }
+              ) {
+                return (
+                  <ContinuedReasoningGroup
+                    status={getGroupStatus(part)}
+                    duration={getGroupDuration(part)}
+                    startedAt={startedAt}
+                    parts={parts}
+                  >
+                    {reasoning}
+                  </ContinuedReasoningGroup>
+                )
               }
 
               return (
                 <ReasoningGroupProvider
-                  status={status}
-                  duration={
-                    getGroupDuration(part) ??
-                    (continued ? handOffDuration.current : undefined)
-                  }
-                  startedAt={continued ? startedAt.current : undefined}
-                  continued={continued}
-                  parts={
-                    <AIMessagePartPlacementProvider placement="cot">
-                      {children}
-                    </AIMessagePartPlacementProvider>
-                  }
+                  status={getGroupStatus(part)}
+                  duration={getGroupDuration(part)}
+                  parts={parts}
                 >
                   {reasoning}
                 </ReasoningGroupProvider>

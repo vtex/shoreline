@@ -2,6 +2,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useId,
   useMemo,
   useRef,
@@ -12,6 +13,7 @@ import { forwardRef } from '@vtex/shoreline'
 import invariant from 'tiny-invariant'
 
 import type { AIReasoningRootProps, AIReasoningStatus } from './types'
+import { useReasoningTimer } from './use-reasoning-timer'
 
 type ReasoningRootContextValue = {
   state: {
@@ -100,41 +102,24 @@ export const AIReasoningRoot = forwardRef<HTMLDivElement, AIReasoningRootProps>(
     const contentId = `${id}-content`
     const labelId = `${id}-label`
 
-    // Time of the first render with status "running". Set once, never reset.
-    const firstRunningAt = useRef<number>()
-
-    if (status === 'running' && firstRunningAt.current === undefined) {
-      firstRunningAt.current = Date.now()
-    }
-
-    const startedAt = startedAtProp ?? firstRunningAt.current
-
-    // Time counted from startedAt until status turns complete.
-    const previousStatus = useRef(status)
-    const countedDuration = useRef<number>()
-
-    if (previousStatus.current !== status) {
-      if (
-        previousStatus.current === 'running' &&
-        status === 'complete' &&
-        startedAt !== undefined
-      ) {
-        countedDuration.current = Date.now() - startedAt
-      }
-
-      previousStatus.current = status
-    }
-
-    const duration = durationProp ?? countedDuration.current
+    const timer = useReasoningTimer(status)
+    const startedAt = startedAtProp ?? timer.startedAt
+    const duration =
+      durationProp ??
+      (timer.endedAt !== undefined && startedAt !== undefined
+        ? Math.max(0, timer.endedAt - startedAt)
+        : undefined)
 
     // Read through a ref so the context value does not change with the callback.
     const handlerRef = useRef<(next: boolean) => void>(() => {})
 
-    handlerRef.current = (next: boolean) => {
-      // In controlled mode the parent owns the state, so we only notify it.
-      if (expanded === undefined) setExpanded(next)
-      onExpandedChange?.(next)
-    }
+    useEffect(() => {
+      handlerRef.current = (next: boolean) => {
+        // In controlled mode the parent owns the state, so we only notify it.
+        if (expanded === undefined) setExpanded(next)
+        onExpandedChange?.(next)
+      }
+    }, [expanded, setExpanded, onExpandedChange])
 
     // Labels mounted in this root. Without one, the trigger names itself.
     const [labelCount, setLabelCount] = useState(0)
