@@ -6,7 +6,13 @@
 <AIMarkdownHeading level={2}>Late orders</AIMarkdownHeading>
 ```
 
-The default `variant` is `display3` for every level, and you can override it. To change the size of a level for all headings, set the variables `--sl-ai-markdown-heading-1-font` to `--sl-ai-markdown-heading-6-font` instead; see [CSS variables](/components/ai-markdown#css-variables). A heading has no top margin when it is the first element of the markdown.
+The variant is fixed at `display3` for every level, and it is not a prop. Change the font through the variables: `--sl-ai-markdown-heading-font` for all headings, or `--sl-ai-markdown-heading-1-font` to `--sl-ai-markdown-heading-6-font` for one level; see [CSS variables](/components/ai-markdown#css-variables).
+
+```css
+[data-document] {
+  --sl-ai-markdown-heading-font: var(--sl-text-display-2-font);
+}
+``` A heading has no top margin when it is the first element of the markdown.
 
 The default map uses six named components that set the level, one for each of `h1` to `h6`.
 
@@ -18,7 +24,7 @@ The default map uses six named components that set the level, one for each of `h
 
 <PropsDocs name="ai-markdown-heading" />
 
-`AIMarkdownHeading` also accepts the props of the Shoreline `Heading`, except `level`, which is its own prop. It forwards its `ref` to the heading. It also accepts `node`, the syntax tree node that the renderer passes. It is never put in the DOM.
+`AIMarkdownHeading` also accepts the props of the Shoreline `Heading`, except `variant`, which is fixed, and `level`, which is its own prop. It forwards its `ref` to the heading. It also accepts `node`, the syntax tree node that the renderer passes. It is never put in the DOM.
 
 ## Styling
 

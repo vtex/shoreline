@@ -309,6 +309,42 @@ describe('ai-markdown.css contract', () => {
       }
     })
 
+    it('lets --sl-ai-markdown-color reach the cells, with the Shoreline color as default', () => {
+      // Shoreline: [data-sl-table-cell] and [data-sl-table-header-cell] set
+      // their own color (fg-base and fg-base-soft), weight 1; the sticky
+      // header rule is [data-sl-table][data-...] [data-sl-table-header-cell],
+      // weight 3.
+      const SHORELINE_STICKY_HEADER_WEIGHT = 3
+      const reasoning = loadCss('ai-reasoning.css')
+      const cases = [
+        ['header-cell', 'var(--sl-ai-markdown-color, var(--sl-fg-base-soft))'],
+        ['cell', 'var(--sl-ai-markdown-color, var(--sl-fg-base))'],
+      ] as const
+
+      for (const [kind, color] of cases) {
+        const selector = `${TABLE} [data-sl-ai-markdown-table-${kind}][data-sl-table-${kind}]`
+
+        expect(ruleFor(selector), kind).toContain(`color: ${color}`)
+        expect(weight(selector), kind).toBeGreaterThan(
+          SHORELINE_STICKY_HEADER_WEIGHT
+        )
+      }
+
+      // The reasoning cell rules re-apply the variable and outweigh the base.
+      const base = weight(
+        `${TABLE} [data-sl-ai-markdown-table-cell][data-sl-table-cell]`
+      )
+      const reasoningCells = reasoning.rules.filter((rule) =>
+        rule.selector.includes('[data-sl-ai-markdown-table-')
+      )
+
+      expect(reasoningCells.length).toBeGreaterThan(0)
+      for (const rule of reasoningCells) {
+        expect(rule.body).toContain('color: var(--sl-ai-markdown-color')
+        expect(weight(rule.selector), rule.selector).toBeGreaterThan(base)
+      }
+    })
+
     it('keeps every table rule that overrides Shoreline more specific than it', () => {
       // Shoreline's most specific own rule for a cell:
       // [data-sl-table-cell][data-sl-align="start"]

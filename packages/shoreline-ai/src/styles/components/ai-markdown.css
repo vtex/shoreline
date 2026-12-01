@@ -300,6 +300,7 @@
     [data-sl-ai-markdown-table]
     [data-sl-ai-markdown-table-header-cell][data-sl-table-header-cell] {
     white-space: normal;
+    color: var(--sl-ai-markdown-color, var(--sl-fg-base-soft));
     font: var(--sl-text-emphasis-font);
     letter-spacing: var(--sl-text-emphasis-letter-spacing);
   }
@@ -308,6 +309,7 @@
     [data-sl-ai-markdown-table]
     [data-sl-ai-markdown-table-cell][data-sl-table-cell] {
     white-space: normal;
+    color: var(--sl-ai-markdown-color, var(--sl-fg-base));
     font: var(--sl-ai-markdown-text-font, var(--sl-text-body-font));
     letter-spacing: var(
       --sl-ai-markdown-text-letter-spacing,
@@ -379,8 +381,8 @@
 
   /*
    * Inline code inside any pre, whoever rendered it (a consumer `pre`
-   * override included), inherits instead of getting the inline look. One
-   * class more specific than the inline rule above.
+   * override included), inherits instead of getting the inline look. The
+   * extra weight over the inline rule above is the `pre` type selector.
    */
   [data-sl-ai-markdown] pre [data-sl-ai-markdown-inline-code] {
     font: inherit;
