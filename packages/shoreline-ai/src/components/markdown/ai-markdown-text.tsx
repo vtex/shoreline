@@ -1,6 +1,7 @@
+import type { ReactElement, RefAttributes } from 'react'
 import type { ExtraProps } from 'react-markdown'
-import type { ComponentPropsWithoutRef } from 'react'
 import { Text, forwardRef } from '@vtex/shoreline'
+import type { TextProps } from '@vtex/shoreline'
 
 /**
  * Paragraph of markdown, rendered with the Shoreline `Text`.
@@ -10,7 +11,9 @@ import { Text, forwardRef } from '@vtex/shoreline'
  * @example
  * <AIMarkdownText>Some text</AIMarkdownText>
  */
-export const AIMarkdownText = forwardRef<
+export const AIMarkdownText: (
+  props: AIMarkdownTextProps & RefAttributes<HTMLParagraphElement>
+) => ReactElement | null = forwardRef<
   HTMLParagraphElement,
   AIMarkdownTextProps
 >(function AIMarkdownText(props, ref) {
@@ -37,4 +40,4 @@ export interface AIMarkdownTextOptions {
 }
 
 export type AIMarkdownTextProps = AIMarkdownTextOptions &
-  Omit<ComponentPropsWithoutRef<'p'>, 'color'>
+  Omit<Extract<TextProps, { as: 'p' }>, 'as'>
