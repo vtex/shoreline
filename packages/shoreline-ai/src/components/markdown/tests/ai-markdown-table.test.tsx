@@ -7,7 +7,7 @@ import {
 } from '@vtex/shoreline-test-utils'
 
 import { AIMarkdown } from '../ai-markdown'
-import { AIMarkdownTableHeader } from '../ai-markdown-table'
+import { AIMarkdownTable, AIMarkdownTableHeader } from '../ai-markdown-table'
 
 /**
  * These tests render the full `AIMarkdown` pipeline: the column count and the
@@ -17,8 +17,15 @@ import { AIMarkdownTableHeader } from '../ai-markdown-table'
 const source =
   '| Problem | Products | Priority |\n|:--|:-:|--:|\n| Long title | 182 | High |'
 
+const WIDTH = 'minmax(min-content, max-content)'
+
+/** The column widths the Shoreline table received, one entry per column. */
 const columnsOf = (table: HTMLElement) =>
-  table.style.getPropertyValue('--sl-table-grid-template-columns').split(' ')
+  table.style
+    .getPropertyValue('--sl-table-grid-template-columns')
+    .split(WIDTH)
+    .slice(1)
+    .map(() => WIDTH)
 
 describe('AIMarkdown tables', () => {
   it('renders a scroll wrapper around the Shoreline table', () => {
@@ -48,14 +55,8 @@ describe('AIMarkdown tables', () => {
     render(<AIMarkdown>{source}</AIMarkdown>)
 
     expect(columnsOf(screen.getByRole('table'))).toEqual(
-      Array(3).fill('minmax(min-content, max-content)').join(' ').split(' ')
+      Array(3).fill('minmax(min-content, max-content)')
     )
-    expect(
-      screen
-        .getByRole('table')
-        .style.getPropertyValue('--sl-table-grid-template-columns')
-        .match(/minmax/g)
-    ).toHaveLength(3)
   })
 
   it('keeps the columns when thead is replaced through components', () => {
@@ -69,12 +70,7 @@ describe('AIMarkdown tables', () => {
       </AIMarkdown>
     )
 
-    expect(
-      screen
-        .getByRole('table')
-        .style.getPropertyValue('--sl-table-grid-template-columns')
-        .match(/minmax/g)
-    ).toHaveLength(3)
+    expect(columnsOf(screen.getByRole('table'))).toHaveLength(3)
     expect(document.getElementById('h')).toHaveAttribute(
       'data-sl-ai-markdown-table-header'
     )
@@ -118,17 +114,46 @@ describe('AIMarkdown tables', () => {
     ).toBe(wrapper)
   })
 
-  it('counts the columns from the body when there is no head', () => {
-    // a table with no header row is not GFM; the count falls back to tbody
-    // only when a plugin removes the head, so this checks the head path
+  it('counts the columns from the head of the source', () => {
     render(<AIMarkdown>{'| a | b |\n|--|--|\n| 1 | 2 |'}</AIMarkdown>)
 
+    expect(columnsOf(screen.getByRole('table'))).toHaveLength(2)
+  })
+
+  it('falls back to the first body row when there is no head', () => {
+    const cell = (name: string) => ({
+      type: 'element' as const,
+      tagName: 'td',
+      properties: {},
+      children: [{ type: 'text' as const, value: name }],
+    })
+    const node = {
+      type: 'element' as const,
+      tagName: 'table',
+      properties: {},
+      children: [
+        {
+          type: 'element' as const,
+          tagName: 'tbody',
+          properties: {},
+          children: [
+            {
+              type: 'element' as const,
+              tagName: 'tr',
+              properties: {},
+              children: [cell('a'), cell('b'), cell('c'), cell('d')],
+            },
+          ],
+        },
+      ],
+    }
+
+    render(<AIMarkdownTable node={node} />)
+
+    expect(columnsOf(screen.getByRole('table'))).toHaveLength(4)
     expect(
-      screen
-        .getByRole('table')
-        .style.getPropertyValue('--sl-table-grid-template-columns')
-        .match(/minmax/g)
-    ).toHaveLength(2)
+      screen.getByRole('region', { name: 'a, b, c, d' })
+    ).toBeInTheDocument()
   })
 
   it('does not leak node to the DOM', () => {
