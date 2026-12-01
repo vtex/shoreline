@@ -337,6 +337,25 @@ describe('ai-markdown.css contract', () => {
       expect(body).toContain('border-radius: 0')
     })
 
+    it('resets the inline look of inline code inside any pre, with more weight than the inline rule', () => {
+      const selector =
+        '[data-sl-ai-markdown] pre [data-sl-ai-markdown-inline-code]'
+      const body = ruleFor(selector)
+
+      expect(body).toContain('font: inherit')
+      expect(body).toMatch(/background:\s*none/)
+      expect(body).toContain('color: inherit')
+      expect(body).toContain('padding: 0')
+      expect(body).toContain('border-radius: 0')
+      // `weight` counts classes only; the `pre` type selector adds (0,0,1), so
+      // this rule is also more specific, and it comes later in the source.
+      expect(weight(selector)).toBeGreaterThanOrEqual(weight(INLINE))
+      expect(selector).toContain(' pre ')
+      expect(
+        rules.findIndex((rule) => rule.selector === selector)
+      ).toBeGreaterThan(rules.findIndex((rule) => rule.selector === INLINE))
+    })
+
     it('shows the copy button on hover, focus and touch devices', () => {
       expect(ruleFor(COPY)).toContain('opacity: 0')
       expect(ruleFor(COPY)).toContain('position: absolute')

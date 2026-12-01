@@ -114,6 +114,9 @@ export const map: AIMarkdownComponents = {
 export const map: AIMarkdownComponents = {
   blockquote: ({ children }) => <div>{children}</div>,
 }
+export const preMap: AIMarkdownComponents = {
+  pre: ({ children, node }) => <pre data-n={node?.tagName}>{children}</pre>,
+}
 export const typed: AIMarkdownComponents = {
   a: ({ href }) => <span>{href.length}</span>,
 }
