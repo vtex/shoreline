@@ -114,7 +114,12 @@ export const AIMarkdownListItem = forwardRef<
   return (
     <li ref={ref} data-sl-ai-markdown-list-item {...otherProps}>
       <TaskLabelContext.Provider value={isTask ? textId : undefined}>
-        <Text as="div" variant="body" id={isTask ? textId : undefined}>
+        <Text
+          as="div"
+          variant="body"
+          id={isTask ? textId : undefined}
+          data-sl-ai-markdown-list-item-content
+        >
           {children}
         </Text>
       </TaskLabelContext.Provider>
