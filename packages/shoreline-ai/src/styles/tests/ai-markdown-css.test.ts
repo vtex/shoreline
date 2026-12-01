@@ -439,18 +439,25 @@ describe('ai-markdown.css contract', () => {
         'color: var(--sl-ai-markdown-link-color, var(--sl-fg-accent))'
 
       expect(ruleFor(LINK)).toContain(accent)
-      expect(ruleFor(LINK)).toContain('text-decoration: none')
+      expect(ruleFor(LINK)).toContain('text-decoration: underline')
       expect(ruleFor(`${LINK}:visited`)).toContain(accent)
     })
 
-    it('underlines and takes the hover accent on hover and focus', () => {
+    it('takes the hover accent on hover and focus and stays underlined', () => {
       const hover =
         'color: var(--sl-ai-markdown-link-color, var(--sl-fg-accent-hover))'
 
       expect(ruleFor(`${LINK}:hover`)).toContain(hover)
-      expect(ruleFor(`${LINK}:hover`)).toContain('text-decoration: underline')
       expect(ruleFor(`${LINK}:focus`)).toContain(hover)
-      expect(ruleFor(`${LINK}:focus`)).not.toContain('text-decoration')
+
+      // No state may take the underline away.
+      const linkRules = rules.filter((rule) =>
+        rule.selector.includes('[data-sl-ai-markdown-link]')
+      )
+
+      for (const rule of linkRules) {
+        expect(rule.body).not.toMatch(/text-decoration:\s*none/)
+      }
     })
 
     it('does not touch the focus ring of the theme', () => {
@@ -494,7 +501,7 @@ describe('ai-markdown.css contract', () => {
         )
       }
       expect(
-        rules.findIndex((r) => r.selector.endsWith(`${LINK}:hover`))
+        rules.findIndex((r) => r.selector.includes(`${LINK}:hover`))
       ).toBeGreaterThan(
         rules.findIndex((r) => r.selector === `${LINK}:visited`)
       )
