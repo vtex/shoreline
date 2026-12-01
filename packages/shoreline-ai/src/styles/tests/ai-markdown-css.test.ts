@@ -180,6 +180,81 @@ describe('ai-markdown.css contract', () => {
     })
   })
 
+  describe('tables', () => {
+    const R = '[data-sl-ai-markdown]'
+    const TABLE = `${R} [data-sl-ai-markdown-table]`
+    const CELLS = `${TABLE} [data-sl-ai-markdown-table-cell]`
+
+    it('scrolls horizontally inside the wrapper', () => {
+      const body = ruleFor(TABLE)
+
+      expect(body).toContain('overflow-x: auto')
+      expect(body).toContain(
+        'margin-block: var(--sl-ai-markdown-block-gap-tight, var(--sl-space-2))'
+      )
+    })
+
+    it('sizes the Shoreline table to its content', () => {
+      const body = ruleFor(`${TABLE} [data-sl-table]`)
+
+      expect(body).toContain('width: max-content')
+      expect(body).toContain('min-width: 100%')
+    })
+
+    it('caps and wraps the cells', () => {
+      for (const cell of ['cell', 'header-cell']) {
+        const body = ruleFor(
+          `${TABLE} [data-sl-ai-markdown-table-${cell}][data-sl-table-${cell}]`
+        )
+
+        expect(body, cell).toContain('max-width: 20rem')
+        expect(body, cell).toContain('white-space: normal')
+      }
+    })
+
+    it('uses the emphasis font for header cells', () => {
+      const body = ruleFor(
+        `${TABLE} [data-sl-ai-markdown-table-header-cell][data-sl-table-header-cell]`
+      )
+
+      expect(body).toContain('font: var(--sl-text-emphasis-font)')
+    })
+
+    it('uses the text font variables for cells', () => {
+      const body = ruleFor(
+        `${TABLE} [data-sl-ai-markdown-table-cell][data-sl-table-cell]`
+      )
+
+      expect(body).toContain(
+        'font: var(--sl-ai-markdown-text-font, var(--sl-text-body-font))'
+      )
+      expect(body).toContain('--sl-ai-markdown-text-letter-spacing')
+    })
+
+    it('uses the action font for the first cell of a row', () => {
+      const body = ruleFor(
+        `${TABLE} [data-sl-ai-markdown-table-cell][data-sl-table-cell]:nth-child(1)`
+      )
+
+      expect(body).toContain('font: var(--sl-text-action-font)')
+    })
+
+    it('centers the cells that the source centers', () => {
+      for (const cell of ['cell', 'header-cell']) {
+        const body = ruleFor(
+          `${TABLE} [data-sl-ai-markdown-table-${cell}][data-align="center"]`
+        )
+
+        expect(body, cell).toContain('justify-content: center')
+        expect(body, cell).toContain('text-align: center')
+      }
+    })
+
+    it('keeps the table rules specific enough to win over Shoreline', () => {
+      expect(CELLS).toContain('[data-sl-ai-markdown-table-cell]')
+    })
+  })
+
   describe('edge margin reset', () => {
     const FIRST = '[data-sl-ai-markdown] > :first-child:first-child:first-child'
     const LAST = '[data-sl-ai-markdown] > :last-child:last-child:last-child'
