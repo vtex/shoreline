@@ -88,6 +88,240 @@
     color: var(--sl-fg-base-soft);
   }
 
+  /*
+   * Markdown inside a reasoning step: smaller and softer than an answer.
+   * Every default reads the consumer variable first. The selectors carry the
+   * markdown root and the Shoreline attribute so they outrank both the
+   * element rules of ai-markdown.css and the Shoreline variant selectors.
+   * Margins skip the first / last child: the edge reset of ai-markdown.css
+   * must keep winning there. Steps are spaced by the flex gap of the content;
+   * paragraphs of one step by the 8px block gap below, with no extra space
+   * after the last block of a step.
+   */
+  [data-sl-ai-reasoning-content] [data-sl-ai-markdown] {
+    color: var(--sl-ai-markdown-color, var(--sl-fg-base-soft));
+  }
+
+  [data-sl-ai-reasoning-content]
+    [data-sl-ai-markdown]
+    [data-sl-ai-markdown-text][data-sl-text],
+  [data-sl-ai-reasoning-content]
+    [data-sl-ai-markdown]
+    [data-sl-ai-markdown-list-item-content][data-sl-text] {
+    font: var(--sl-ai-markdown-text-font, var(--sl-text-caption-2-font));
+    letter-spacing: var(
+      --sl-ai-markdown-text-letter-spacing,
+      var(--sl-text-caption-2-letter-spacing)
+    );
+  }
+
+  [data-sl-ai-reasoning-content]
+    [data-sl-ai-markdown]
+    [data-sl-ai-markdown-text][data-sl-text]:not(:last-child) {
+    margin-block-end: var(--sl-ai-markdown-block-gap, var(--sl-space-2));
+  }
+
+  [data-sl-ai-reasoning-content]
+    [data-sl-ai-markdown]
+    [data-sl-ai-markdown-heading][data-sl-heading][data-level="1"] {
+    font: var(
+      --sl-ai-markdown-heading-1-font,
+      var(--sl-ai-markdown-heading-font, var(--sl-text-caption-1-font))
+    );
+    letter-spacing: var(
+      --sl-ai-markdown-heading-1-letter-spacing,
+      var(
+        --sl-ai-markdown-heading-letter-spacing,
+        var(--sl-text-caption-1-letter-spacing)
+      )
+    );
+  }
+
+  [data-sl-ai-reasoning-content]
+    [data-sl-ai-markdown]
+    [data-sl-ai-markdown-heading][data-sl-heading][data-level="1"]:not(
+      :first-child
+    ) {
+    margin-block-start: var(
+      --sl-ai-markdown-heading-1-space-top,
+      var(--sl-ai-markdown-heading-space-top, var(--sl-space-2))
+    );
+  }
+
+  [data-sl-ai-reasoning-content]
+    [data-sl-ai-markdown]
+    [data-sl-ai-markdown-heading][data-sl-heading][data-level="2"] {
+    font: var(
+      --sl-ai-markdown-heading-2-font,
+      var(--sl-ai-markdown-heading-font, var(--sl-text-caption-1-font))
+    );
+    letter-spacing: var(
+      --sl-ai-markdown-heading-2-letter-spacing,
+      var(
+        --sl-ai-markdown-heading-letter-spacing,
+        var(--sl-text-caption-1-letter-spacing)
+      )
+    );
+  }
+
+  [data-sl-ai-reasoning-content]
+    [data-sl-ai-markdown]
+    [data-sl-ai-markdown-heading][data-sl-heading][data-level="2"]:not(
+      :first-child
+    ) {
+    margin-block-start: var(
+      --sl-ai-markdown-heading-2-space-top,
+      var(--sl-ai-markdown-heading-space-top, var(--sl-space-2))
+    );
+  }
+
+  [data-sl-ai-reasoning-content]
+    [data-sl-ai-markdown]
+    [data-sl-ai-markdown-heading][data-sl-heading][data-level="3"] {
+    font: var(
+      --sl-ai-markdown-heading-3-font,
+      var(--sl-ai-markdown-heading-font, var(--sl-text-caption-1-font))
+    );
+    letter-spacing: var(
+      --sl-ai-markdown-heading-3-letter-spacing,
+      var(
+        --sl-ai-markdown-heading-letter-spacing,
+        var(--sl-text-caption-1-letter-spacing)
+      )
+    );
+  }
+
+  [data-sl-ai-reasoning-content]
+    [data-sl-ai-markdown]
+    [data-sl-ai-markdown-heading][data-sl-heading][data-level="3"]:not(
+      :first-child
+    ) {
+    margin-block-start: var(
+      --sl-ai-markdown-heading-3-space-top,
+      var(--sl-ai-markdown-heading-space-top, var(--sl-space-2))
+    );
+  }
+
+  [data-sl-ai-reasoning-content]
+    [data-sl-ai-markdown]
+    [data-sl-ai-markdown-heading][data-sl-heading][data-level="4"] {
+    font: var(
+      --sl-ai-markdown-heading-4-font,
+      var(--sl-ai-markdown-heading-font, var(--sl-text-caption-1-font))
+    );
+    letter-spacing: var(
+      --sl-ai-markdown-heading-4-letter-spacing,
+      var(
+        --sl-ai-markdown-heading-letter-spacing,
+        var(--sl-text-caption-1-letter-spacing)
+      )
+    );
+  }
+
+  [data-sl-ai-reasoning-content]
+    [data-sl-ai-markdown]
+    [data-sl-ai-markdown-heading][data-sl-heading][data-level="4"]:not(
+      :first-child
+    ) {
+    margin-block-start: var(
+      --sl-ai-markdown-heading-4-space-top,
+      var(--sl-ai-markdown-heading-space-top, var(--sl-space-2))
+    );
+  }
+
+  [data-sl-ai-reasoning-content]
+    [data-sl-ai-markdown]
+    [data-sl-ai-markdown-heading][data-sl-heading][data-level="5"] {
+    font: var(
+      --sl-ai-markdown-heading-5-font,
+      var(--sl-ai-markdown-heading-font, var(--sl-text-caption-1-font))
+    );
+    letter-spacing: var(
+      --sl-ai-markdown-heading-5-letter-spacing,
+      var(
+        --sl-ai-markdown-heading-letter-spacing,
+        var(--sl-text-caption-1-letter-spacing)
+      )
+    );
+  }
+
+  [data-sl-ai-reasoning-content]
+    [data-sl-ai-markdown]
+    [data-sl-ai-markdown-heading][data-sl-heading][data-level="5"]:not(
+      :first-child
+    ) {
+    margin-block-start: var(
+      --sl-ai-markdown-heading-5-space-top,
+      var(--sl-ai-markdown-heading-space-top, var(--sl-space-2))
+    );
+  }
+
+  [data-sl-ai-reasoning-content]
+    [data-sl-ai-markdown]
+    [data-sl-ai-markdown-heading][data-sl-heading][data-level="6"] {
+    font: var(
+      --sl-ai-markdown-heading-6-font,
+      var(--sl-ai-markdown-heading-font, var(--sl-text-caption-1-font))
+    );
+    letter-spacing: var(
+      --sl-ai-markdown-heading-6-letter-spacing,
+      var(
+        --sl-ai-markdown-heading-letter-spacing,
+        var(--sl-text-caption-1-letter-spacing)
+      )
+    );
+  }
+
+  [data-sl-ai-reasoning-content]
+    [data-sl-ai-markdown]
+    [data-sl-ai-markdown-heading][data-sl-heading][data-level="6"]:not(
+      :first-child
+    ) {
+    margin-block-start: var(
+      --sl-ai-markdown-heading-6-space-top,
+      var(--sl-ai-markdown-heading-space-top, var(--sl-space-2))
+    );
+  }
+
+  [data-sl-ai-reasoning-content]
+    [data-sl-ai-markdown]
+    [data-sl-ai-markdown-heading][data-sl-heading]:not(:last-child) {
+    margin-block-end: var(
+      --sl-ai-markdown-heading-space-bottom,
+      var(--sl-space-2)
+    );
+  }
+
+  [data-sl-ai-reasoning-content]
+    [data-sl-ai-markdown]
+    [data-sl-ai-markdown-table]
+    [data-sl-ai-markdown-table-cell][data-sl-table-cell]:not(:nth-child(1)) {
+    font: var(--sl-ai-markdown-text-font, var(--sl-text-caption-2-font));
+    letter-spacing: var(
+      --sl-ai-markdown-text-letter-spacing,
+      var(--sl-text-caption-2-letter-spacing)
+    );
+  }
+
+  /*
+   * Inline code already uses caption-2 in ai-markdown.css, so it needs no rule
+   * here (and a heavier one would undo its reset inside a pre).
+   */
+  [data-sl-ai-reasoning-content]
+    [data-sl-ai-markdown]
+    [data-sl-ai-markdown-code-block]
+    pre {
+    font: var(--sl-text-caption-2-font);
+    font-family: var(
+      --sl-ai-markdown-code-font-family,
+      ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      Consolas,
+      monospace
+    );
+  }
+
   [data-sl-ai-reasoning-tool-step] {
     display: flex;
     align-items: center;
