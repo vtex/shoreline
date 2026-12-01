@@ -328,6 +328,19 @@
     border-radius: var(--sl-radius-1);
   }
 
+  /*
+   * Inline code inside any pre, whoever rendered it (a consumer `pre`
+   * override included), inherits instead of getting the inline look. One
+   * class more specific than the inline rule above.
+   */
+  [data-sl-ai-markdown] pre [data-sl-ai-markdown-inline-code] {
+    font: inherit;
+    background: none;
+    color: inherit;
+    padding: 0;
+    border-radius: 0;
+  }
+
   [data-sl-ai-markdown] [data-sl-ai-markdown-code-block] {
     position: relative;
     margin-block: var(--sl-ai-markdown-block-gap-tight, var(--sl-space-2));

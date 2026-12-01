@@ -85,6 +85,24 @@ describe('AIMarkdownCodeBlock', () => {
     expect(block).not.toHaveAttribute('node')
   })
 
+  it('keeps a consumer pre override free of the inline attribute on its inner code', () => {
+    const { container } = render(
+      <AIMarkdown
+        components={{
+          pre: ({ children }) => <pre data-mine>{children}</pre>,
+        }}
+      >
+        {JS}
+      </AIMarkdown>
+    )
+    const code = container.querySelector('pre[data-mine] > code')
+
+    expect(code).not.toBeNull()
+    expect(container.querySelector(BLOCK)).toBeNull()
+    // the css resets this attribute inside any pre: see ai-markdown-css.test
+    expect(code).toHaveAttribute('data-sl-ai-markdown-inline-code')
+  })
+
   it('renders no button with actions={null}', () => {
     render(
       <AIMarkdownCodeBlock actions={null}>
