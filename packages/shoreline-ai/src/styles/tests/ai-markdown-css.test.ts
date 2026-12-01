@@ -170,13 +170,49 @@ describe('ai-markdown.css contract', () => {
       expect(body).not.toMatch(/margin-block(-end)?\s*:\s*(?!0)/)
     })
 
-    it('spaces the task checkbox', () => {
-      const body = ruleFor(
-        '[data-sl-ai-markdown] [data-sl-ai-markdown-task-checkbox]'
-      )
+    it('gives the list markers the text font, variable first', () => {
+      const body = ruleFor(LIST)
 
-      expect(body).toContain('margin-inline-end: var(--sl-space-2)')
-      expect(body).toContain('vertical-align: middle')
+      expect(body).toContain(
+        'font: var(--sl-ai-markdown-text-font, var(--sl-text-body-font))'
+      )
+      expect(body).toMatch(
+        /letter-spacing:\s*var\(\s*--sl-ai-markdown-text-letter-spacing,\s*var\(--sl-text-body-letter-spacing\)\s*\)/
+      )
+    })
+
+    describe('task checkbox', () => {
+      // The markdown attribute lands on the hidden input; the label is the
+      // Shoreline root, a flex block by default.
+      const TASK =
+        '[data-sl-ai-markdown] [data-sl-ai-markdown-list-item][data-task]'
+      const LABEL = `${TASK} [data-sl-checkbox]`
+      const CONTENT = `${TASK} > [data-sl-ai-markdown-list-item-content]`
+
+      it('sits inline with the text, centered on the line', () => {
+        const body = ruleFor(LABEL)
+
+        expect(body).toMatch(/display:\s*inline-flex/)
+        expect(body).toMatch(/vertical-align:\s*middle/)
+      })
+
+      it('keeps a space-2 gap (less the markup space) and hangs the text column off the checkbox', () => {
+        expect(ruleFor(LABEL)).toMatch(
+          /margin-inline:\s*calc\(-1\.25rem - var\(--sl-space-2\)\)\s*calc\(var\(--sl-space-2\) - 0\.25em\)/
+        )
+        expect(ruleFor(CONTENT)).toMatch(
+          /padding-inline-start:\s*calc\(1\.25rem \+ var\(--sl-space-2\)\)/
+        )
+      })
+
+      it('out-specifies the Shoreline checkbox root', () => {
+        // [data-sl-checkbox] is one attribute
+        expect(weight(LABEL)).toBeGreaterThan(1)
+      })
+
+      it('has no rule on the hidden input', () => {
+        expect(flat).not.toMatch(/\[data-sl-ai-markdown-task-checkbox\]\s*\{/)
+      })
     })
   })
 
@@ -199,6 +235,10 @@ describe('ai-markdown.css contract', () => {
 
       expect(body).toContain('width: max-content')
       expect(body).toContain('min-width: 100%')
+    })
+
+    it('never caps a column at max-content, or min-width could not stretch it', () => {
+      expect(css).not.toMatch(/minmax\([^)]*max-content\)/)
     })
 
     it('caps and wraps the cells', () => {

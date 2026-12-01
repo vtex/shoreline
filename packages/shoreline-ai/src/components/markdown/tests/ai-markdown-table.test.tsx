@@ -17,7 +17,7 @@ import { AIMarkdownTable, AIMarkdownTableHeader } from '../ai-markdown-table'
 const source =
   '| Problem | Products | Priority |\n|:--|:-:|--:|\n| Long title | 182 | High |'
 
-const WIDTH = 'minmax(min-content, max-content)'
+const WIDTH = 'minmax(min-content, auto)'
 
 /** The column widths the Shoreline table received, one entry per column. */
 const columnsOf = (table: HTMLElement) =>
@@ -54,9 +54,7 @@ describe('AIMarkdown tables', () => {
   it('sizes the grid by the source column count', () => {
     render(<AIMarkdown>{source}</AIMarkdown>)
 
-    expect(columnsOf(screen.getByRole('table'))).toEqual(
-      Array(3).fill('minmax(min-content, max-content)')
-    )
+    expect(columnsOf(screen.getByRole('table'))).toEqual(Array(3).fill(WIDTH))
   })
 
   it('keeps the columns when thead is replaced through components', () => {

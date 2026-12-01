@@ -90,6 +90,28 @@ export const TaskList: Story = {
   render: () => <AIMarkdown>{source.taskList}</AIMarkdown>,
 }
 
+export const LooseTaskList: Story = {
+  render: () => <AIMarkdown>{source.looseTaskList}</AIMarkdown>,
+}
+
+/** Long task text wraps next to the checkbox; the sublist stays below. */
+export const TaskListWithSublist: Story = {
+  render: () => (
+    <div style={{ width: 320 }}>
+      <AIMarkdown>{source.taskListWithSublist}</AIMarkdown>
+    </div>
+  ),
+}
+
+/** A narrow table fills the column; a wide one scrolls inside its wrapper. */
+export const NarrowAndWideTables: Story = {
+  render: () => (
+    <div style={{ width: 480 }}>
+      <AIMarkdown>{`${source.table}\n\n${source.wideTable}`}</AIMarkdown>
+    </div>
+  ),
+}
+
 /** The table scrolls inside its wrapper; the page does not. */
 export const WideTable: Story = {
   render: () => (

@@ -201,6 +201,43 @@ describe('AIMarkdown list elements', () => {
     ).toBeTruthy()
   })
 
+  it('renders the Shoreline checkbox label inside the item content of a task list, tight or loose', () => {
+    // The markdown attribute lands on the hidden input, so the stylesheet
+    // reaches the label through [data-sl-checkbox] under [data-task-list].
+    for (const source of [
+      '- [x] tight\n- [ ] tight too\n',
+      '- [x] a\n\n- [ ] b\n',
+    ]) {
+      const { container, unmount } = render(<AIMarkdown>{source}</AIMarkdown>)
+      const labels = container.querySelectorAll(
+        'ul[data-task-list] [data-sl-ai-markdown-list-item-content] label[data-sl-checkbox]'
+      )
+
+      expect(labels, source).toHaveLength(2)
+      for (const label of labels) {
+        expect(
+          label.querySelector('input[data-sl-ai-markdown-task-checkbox]')
+        ).not.toBeNull()
+      }
+      unmount()
+    }
+  })
+
+  it('marks the task items, and only them', () => {
+    const { container } = render(
+      <AIMarkdown>{'- [x] done\n- plain\n\n- [ ] loose\n'}</AIMarkdown>
+    )
+    const items = container.querySelectorAll(
+      'li[data-sl-ai-markdown-list-item]'
+    )
+
+    expect([...items].map((item) => item.hasAttribute('data-task'))).toEqual([
+      true,
+      false,
+      true,
+    ])
+  })
+
   it('renders a task list without bullets and with disabled Shoreline checkboxes', () => {
     const { container } = render(
       <AIMarkdown>{'- [x] done\n- [ ] todo'}</AIMarkdown>
