@@ -1,6 +1,7 @@
 import { Children, createContext, isValidElement, useContext } from 'react'
 import type {
   ComponentPropsWithoutRef,
+  HTMLAttributes,
   MouseEvent,
   ReactElement,
   ReactNode,
@@ -54,15 +55,8 @@ function languageOf(children: ReactNode): string | undefined {
  *   <code className="language-js">const a = 1</code>
  * </AIMarkdownCodeBlock>
  */
-// The element map hands this component the props of a `pre`, while the public
-// props are those of the root `div`. The declared type accepts both, so the
-// component fits the `pre` key without a cast; the runtime is the same.
 export const AIMarkdownCodeBlock: (
-  props:
-    | (AIMarkdownCodeBlockProps & RefAttributes<HTMLDivElement>)
-    | (AIMarkdownCodeBlockOptions &
-        ComponentPropsWithoutRef<'pre'> &
-        RefAttributes<HTMLPreElement>)
+  props: AIMarkdownCodeBlockProps & RefAttributes<HTMLDivElement>
 ) => ReactElement | null = forwardRef<HTMLDivElement, AIMarkdownCodeBlockProps>(
   function AIMarkdownCodeBlock(props, ref) {
     const { node: _node, actions, children, ...otherProps } = props
@@ -101,9 +95,11 @@ export interface AIMarkdownCodeBlockOptions {
 
 // `ref` and every forwarded prop go to the root `div`, which also holds the
 // attribute and `data-language`. The `pre` is internal; `children` (the
-// `code` element) render inside it.
+// `code` element) render inside it. The attributes are element-agnostic
+// (`HTMLElement`), so the component also fits the `pre` key of the element map,
+// whose props carry `HTMLPreElement` event handlers.
 export type AIMarkdownCodeBlockProps = AIMarkdownCodeBlockOptions &
-  ComponentPropsWithoutRef<'div'>
+  HTMLAttributes<HTMLElement>
 
 /**
  * Copies the code of its code block. After a copy it shows a check icon for 2

@@ -1,17 +1,26 @@
 import type {
   ComponentPropsWithoutRef,
+  ComponentType,
   JSXElementConstructor,
   ReactNode,
 } from 'react'
-import type { Components, Options } from 'react-markdown'
+import type { Components, ExtraProps, Options } from 'react-markdown'
 
 /**
  * Element map. Keys are HTML tag names; keys outside the default set are
  * allowed, for elements that a plugin emits. Any component is accepted for a
  * key, and it receives that tag's props.
  */
-export type AIMarkdownComponents = Partial<Components> &
-  Record<string, JSXElementConstructor<never> | undefined>
+export type AIMarkdownComponents = Omit<Partial<Components>, 'pre'> & {
+  /**
+   * react-markdown never passes a `ref`, so the `pre` entry takes the `pre`
+   * props without it. That lets a component whose root is a `div`, such as
+   * `AIMarkdownCodeBlock`, be used here with its own `HTMLDivElement` ref.
+   */
+  pre?:
+    | 'pre'
+    | ComponentType<Omit<ComponentPropsWithoutRef<'pre'>, 'ref'> & ExtraProps>
+} & Record<string, JSXElementConstructor<never> | undefined>
 
 export interface AIMarkdownOptions {
   /** Markdown source string. */
