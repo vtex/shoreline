@@ -132,12 +132,12 @@ export const typed: AIMarkdownComponents = {
     const errors = diagnose(`${PRELUDE}
 const BigHeading = forwardRef<HTMLHeadingElement, Omit<AIMarkdownHeadingProps, 'level'>>(
   function BigHeading(props, ref) {
-    return <AIMarkdownHeading ref={ref} level={1} variant="display1" {...props} />
+    return <AIMarkdownHeading ref={ref} level={1} {...props} />
   }
 )
 const Lead = forwardRef<HTMLParagraphElement, AIMarkdownTextProps>(
   function Lead(props, ref) {
-    return <AIMarkdownText ref={ref} variant="emphasis" color="red" {...props} />
+    return <AIMarkdownText ref={ref} {...props} />
   }
 )
 const Out = forwardRef<HTMLAnchorElement, AIMarkdownLinkProps>(
@@ -151,8 +151,18 @@ const Vertical = forwardRef<HTMLHRElement, AIMarkdownDividerProps>(
   }
 )
 export const map: AIMarkdownComponents = { h1: BigHeading, p: Lead, a: Out, hr: Vertical }
-// @ts-expect-error variant is a Shoreline Heading variant
-export const bad = <AIMarkdownHeading level={1} variant="nope" />
+// @ts-expect-error the variant is fixed: it is not a prop
+export const badHeading = <AIMarkdownHeading level={1} variant="display1" />
+// @ts-expect-error the variant is fixed: it is not a prop
+export const badText = <AIMarkdownText variant="emphasis" />
+// @ts-expect-error the color is not a prop: use --sl-ai-markdown-color
+export const badColor = <AIMarkdownText color="red" />
+const WrapsVariant = forwardRef<HTMLHeadingElement, Omit<AIMarkdownHeadingProps, 'level'>>(
+  function WrapsVariant(props, ref) {
+    // @ts-expect-error a wrapper cannot pass the variant either
+    return <AIMarkdownHeading ref={ref} level={1} variant="display1" {...props} />
+  }
+)
 `)
 
     expect(errors).toEqual([])
@@ -193,6 +203,19 @@ export const b: AIMarkdownComponents = {
   // @ts-expect-error a string is not a component for an unknown tag
   callout: 'div',
 }
+`)
+
+    expect(errors).toEqual([])
+  })
+
+  it('rejects a string value, under a known tag and under an unknown one', () => {
+    const errors = diagnose(`${PRELUDE}
+// @ts-expect-error a tag name is not a component, even under another known tag
+export const a: AIMarkdownComponents = { h1: 'h2' }
+// @ts-expect-error the index signature rejects the string that 'pre' declares
+export const b: AIMarkdownComponents = { pre: 'pre' }
+// @ts-expect-error a tag name is not a component under the tag's own key
+export const c: AIMarkdownComponents = { a: 'a' }
 `)
 
     expect(errors).toEqual([])

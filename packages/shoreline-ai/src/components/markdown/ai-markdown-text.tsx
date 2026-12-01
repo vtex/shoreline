@@ -7,7 +7,9 @@ import type { TextProps } from '@vtex/shoreline'
 import { TaskLabelContext } from './ai-markdown-list'
 
 /**
- * Paragraph of markdown, rendered with the Shoreline `Text`.
+ * Paragraph of markdown, rendered with the Shoreline `Text`. Its variant and
+ * color are fixed; change them through `--sl-ai-markdown-text-font` and
+ * `--sl-ai-markdown-color`.
  *
  * @status experimental
  *
@@ -47,4 +49,4 @@ export interface AIMarkdownTextOptions {
 }
 
 export type AIMarkdownTextProps = AIMarkdownTextOptions &
-  Omit<Extract<TextProps, { as: 'p' }>, 'as'>
+  Omit<Extract<TextProps, { as: 'p' }>, 'as' | 'variant' | 'color'>

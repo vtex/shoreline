@@ -3,7 +3,8 @@ import { Heading, forwardRef } from '@vtex/shoreline'
 import type { HeadingProps } from '@vtex/shoreline'
 
 /**
- * Heading of markdown, rendered with the Shoreline `Heading`.
+ * Heading of markdown, rendered with the Shoreline `Heading`. Its variant is
+ * fixed; change the font through `--sl-ai-markdown-heading-font`.
  *
  * @status experimental
  *
@@ -42,4 +43,4 @@ export interface AIMarkdownHeadingOptions {
 }
 
 export type AIMarkdownHeadingProps = AIMarkdownHeadingOptions &
-  Omit<HeadingProps, 'level'>
+  Omit<HeadingProps, 'level' | 'variant'>
