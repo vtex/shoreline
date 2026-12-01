@@ -4,6 +4,14 @@ import { loadCss } from './css-test-utils'
 
 const { css, flat, rules, ruleFor } = loadCss('ai-markdown.css')
 
+/** Class-level specificity: attributes and pseudo-classes (`:where` is 0). */
+const weight = (selector: string) =>
+  selector
+    .replace(/:where\([^)]*\)/g, '')
+    .split(',')
+    .map((part) => (part.match(/\[[^\]]*\]|(?<!:):[a-z-]+/g) ?? []).length)
+    .reduce((max, n) => Math.max(max, n), 0)
+
 const levels = [1, 2, 3, 4, 5, 6]
 
 const TEXT_VARIABLES: Array<[string, string]> = [
@@ -250,22 +258,30 @@ describe('ai-markdown.css contract', () => {
       }
     })
 
-    it('keeps the table rules specific enough to win over Shoreline', () => {
-      expect(CELLS).toContain('[data-sl-ai-markdown-table-cell]')
+    it('keeps every table rule that overrides Shoreline more specific than it', () => {
+      // Shoreline's most specific own rule for a cell:
+      // [data-sl-table-cell][data-sl-align="start"]
+      const SHORELINE_WEIGHT = 2
+      const overrides = rules.filter(
+        (rule) =>
+          rule.selector.includes('[data-sl-ai-markdown-table-') &&
+          /(^|[\s;])(font|letter-spacing|white-space|max-width|justify-content|text-align)\s*:/.test(
+            rule.body
+          )
+      )
+
+      expect(overrides.length).toBeGreaterThanOrEqual(4)
+      for (const rule of overrides) {
+        expect(weight(rule.selector), rule.selector).toBeGreaterThan(
+          SHORELINE_WEIGHT
+        )
+      }
     })
   })
 
   describe('edge margin reset', () => {
     const FIRST = '[data-sl-ai-markdown] > :first-child:first-child:first-child'
     const LAST = '[data-sl-ai-markdown] > :last-child:last-child:last-child'
-
-    /** Class-level specificity: attributes and pseudo-classes (`:where` is 0). */
-    const weight = (selector: string) =>
-      selector
-        .replace(/:where\([^)]*\)/g, '')
-        .split(',')
-        .map((part) => (part.match(/\[[^\]]*\]|(?<!:):[a-z-]+/g) ?? []).length)
-        .reduce((max, n) => Math.max(max, n), 0)
 
     const marginRules = rules.filter(
       (rule) =>
