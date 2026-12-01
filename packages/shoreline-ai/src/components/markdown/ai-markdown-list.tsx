@@ -112,7 +112,12 @@ export const AIMarkdownListItem = forwardRef<
   const isTask = hasClass(otherProps.className, 'task-list-item')
 
   return (
-    <li ref={ref} data-sl-ai-markdown-list-item {...otherProps}>
+    <li
+      ref={ref}
+      data-sl-ai-markdown-list-item
+      data-task={isTask ? '' : undefined}
+      {...otherProps}
+    >
       <TaskLabelContext.Provider value={isTask ? textId : undefined}>
         <Text
           as="div"

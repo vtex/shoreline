@@ -195,6 +195,12 @@
     margin-block: var(--sl-ai-markdown-block-gap-tight, var(--sl-space-2));
     padding-inline-start: var(--sl-ai-markdown-list-indent, var(--sl-space-6));
     max-width: var(--sl-ai-markdown-max-width, none);
+    /* ::marker inherits the list font; the item text gets its own from Text. */
+    font: var(--sl-ai-markdown-text-font, var(--sl-text-body-font));
+    letter-spacing: var(
+      --sl-ai-markdown-text-letter-spacing,
+      var(--sl-text-body-letter-spacing)
+    );
   }
 
   [data-sl-ai-markdown] [data-sl-ai-markdown-list][data-type="ordered"] {
@@ -247,9 +253,29 @@
     margin-block-end: 0;
   }
 
-  [data-sl-ai-markdown] [data-sl-ai-markdown-task-checkbox] {
-    margin-inline-end: var(--sl-space-2);
+  /*
+   * The task checkbox. The markdown attribute lands on the hidden input, so
+   * the rules target the Shoreline root (a flex block) of a task item. It is
+   * inline, so it shares the first line with the item text, in a tight item
+   * and in the paragraph of a loose one. The content has a hanging indent of
+   * the checkbox width (1.25rem, the Shoreline size) plus the gap, which the
+   * checkbox pulls back: later lines and a nested list stay in the text
+   * column. The markup leaves a space between the checkbox and the text; its
+   * width (about 0.25em) comes off the end margin so the gap is space-2.
+   */
+  [data-sl-ai-markdown]
+    [data-sl-ai-markdown-list-item][data-task]
+    > [data-sl-ai-markdown-list-item-content] {
+    padding-inline-start: calc(1.25rem + var(--sl-space-2));
+  }
+
+  [data-sl-ai-markdown]
+    [data-sl-ai-markdown-list-item][data-task]
+    [data-sl-checkbox] {
+    display: inline-flex;
     vertical-align: middle;
+    margin-inline: calc(-1.25rem - var(--sl-space-2))
+      calc(var(--sl-space-2) - 0.25em);
   }
 
   /*
