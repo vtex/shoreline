@@ -336,6 +336,17 @@ describe('ai-reasoning.css markdown inside a reasoning step', () => {
     }
   })
 
+  it('keeps the gap above a block that follows text in a list item', () => {
+    for (const rule of reasoning.rules) {
+      if (!rule.selector.includes('[data-sl-ai-markdown-list-item-content]'))
+        continue
+      if (!/:(nth-child\(1\)|first-child)/.test(rule.selector)) continue
+      expect(rule.body, rule.selector).not.toMatch(
+        /margin(-block(-start)?)?\s*:\s*0\b/
+      )
+    }
+  })
+
   it('declares no --sl-ai-markdown-* property and uses semantic tokens only', () => {
     expect(reasoning.css).not.toMatch(/^\s*--sl-ai-markdown-[a-z0-9-]*\s*:/m)
     expect(reasoning.css).not.toMatch(
