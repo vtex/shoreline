@@ -29,7 +29,11 @@ export function loadCss(name: string): CssSource {
   const rules = [
     ...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g),
   ].map(([, selector, body]) => ({
-    selector: selector.replace(/\s+/g, ' ').trim(),
+    selector: selector
+      .replace(/\s+/g, ' ')
+      .replace(/\( /g, '(')
+      .replace(/ \)/g, ')')
+      .trim(),
     body,
   }))
 
@@ -43,3 +47,15 @@ export function loadCss(name: string): CssSource {
 
   return { css, flat, rules, ruleFor }
 }
+
+/**
+ * Class-level specificity: attributes and pseudo-classes. `:where` counts 0
+ * and `:not(x)` counts as `x`. For a selector list, the heaviest entry.
+ */
+export const weight = (selector: string) =>
+  selector
+    .replace(/:where\([^)]*\)/g, '')
+    .replace(/:not\(/g, '(')
+    .split(',')
+    .map((part) => (part.match(/\[[^\]]*\]|(?<!:):[a-z-]+/g) ?? []).length)
+    .reduce((max, n) => Math.max(max, n), 0)

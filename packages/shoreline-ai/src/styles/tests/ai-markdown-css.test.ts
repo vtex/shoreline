@@ -1,16 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { loadCss } from './css-test-utils'
+import { loadCss, weight } from './css-test-utils'
 
 const { css, flat, rules, ruleFor } = loadCss('ai-markdown.css')
-
-/** Class-level specificity: attributes and pseudo-classes (`:where` is 0). */
-const weight = (selector: string) =>
-  selector
-    .replace(/:where\([^)]*\)/g, '')
-    .split(',')
-    .map((part) => (part.match(/\[[^\]]*\]|(?<!:):[a-z-]+/g) ?? []).length)
-    .reduce((max, n) => Math.max(max, n), 0)
 
 const levels = [1, 2, 3, 4, 5, 6]
 
