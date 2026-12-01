@@ -1,0 +1,55 @@
+import type { ComponentPropsWithoutRef, ComponentType, ReactNode } from 'react'
+import type { Components, Options } from 'react-markdown'
+
+/**
+ * Element map. Keys are HTML tag names; keys outside the default set are
+ * allowed, for elements that a plugin emits. Any component is accepted for a
+ * key, and it receives that tag's props.
+ */
+export type AIMarkdownComponents = Partial<Components> &
+  Record<string, ComponentType<never> | undefined>
+
+export interface AIMarkdownOptions {
+  /** Markdown source string. */
+  children: string
+  /**
+   * Elements to replace. Merged over the provider's and the defaults.
+   * @default undefined
+   */
+  components?: AIMarkdownComponents
+  /**
+   * Remark plugins, run after `remark-gfm` and after the provider's.
+   * @default []
+   */
+  remarkPlugins?: Options['remarkPlugins']
+  /**
+   * Rehype plugins, run after the provider's.
+   * @default []
+   */
+  rehypePlugins?: Options['rehypePlugins']
+}
+
+export type AIMarkdownProps = AIMarkdownOptions &
+  Omit<ComponentPropsWithoutRef<'div'>, 'children'>
+
+export interface AIMarkdownProviderOptions {
+  children: ReactNode
+  /**
+   * Elements to replace for every `AIMarkdown` below. Merged over the
+   * parent provider's and the defaults.
+   * @default undefined
+   */
+  components?: AIMarkdownComponents
+  /**
+   * Remark plugins for every `AIMarkdown` below, run after the parent's.
+   * @default []
+   */
+  remarkPlugins?: Options['remarkPlugins']
+  /**
+   * Rehype plugins for every `AIMarkdown` below, run after the parent's.
+   * @default []
+   */
+  rehypePlugins?: Options['rehypePlugins']
+}
+
+export type AIMarkdownProviderProps = AIMarkdownProviderOptions

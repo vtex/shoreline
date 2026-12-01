@@ -4,7 +4,6 @@ export { AIMessageAssistant } from './ai-message-assistant'
 export { AIMessageRoot } from './ai-message-root'
 export { AIMessageParts } from './ai-message-parts'
 export { AIMessageText } from './ai-message-text'
-export { AIMarkdown } from './ai-markdown'
 export { useAIMessage } from './use-ai-message'
 export { AIMessageActions } from './ai-message-actions'
 export { AIMessageAction } from './ai-message-action'
@@ -32,8 +31,6 @@ export type {
   AIMessagePartsProps,
   AIMessagePartsOptions,
   AIMessageTextProps,
-  AIMarkdownProps,
-  AIMarkdownOptions,
   AIMessageActionsProps,
   AIMessageActionsOptions,
   AIMessageActionProps,
