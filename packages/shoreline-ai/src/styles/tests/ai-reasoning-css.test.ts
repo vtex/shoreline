@@ -173,15 +173,11 @@ describe('ai-reasoning.css markdown inside a reasoning step', () => {
         '[data-sl-ai-markdown] [data-sl-ai-markdown-inline-code]'
       )
     ).toContain('font: var(--sl-text-caption-2-font)')
-    expect(css).not.toContain('[data-sl-ai-markdown-inline-code] {')
-  })
-
-  it('sets table cells in caption-2', () => {
-    const cell = `${SCOPE} [data-sl-ai-markdown-table] [data-sl-ai-markdown-table-cell][data-sl-table-cell]:not(:nth-child(1))`
-
-    expect(body(cell)).toContain(
-      'font: var(--sl-ai-markdown-text-font, var(--sl-text-caption-2-font))'
-    )
+    expect(
+      reasoning.rules.filter((rule) =>
+        rule.selector.includes('[data-sl-ai-markdown-inline-code]')
+      )
+    ).toEqual([])
   })
 
   it('out-specifies the markdown rule and Shoreline for every retargeted font', () => {
@@ -219,15 +215,124 @@ describe('ai-reasoning.css markdown inside a reasoning step', () => {
     }
   })
 
-  it('keeps the first and last child resets of ai-markdown.css above the scoped margins', () => {
-    // A scoped margin on an edge child would undo the reset, so every
-    // scoped margin excludes that edge.
-    for (const rule of reasoning.rules.filter(
+  it('gives no scoped margin to an element an edge reset hits', () => {
+    // A scoped margin may only apply where it is heavier than the reset, or
+    // the element it targets cannot be the edge it resets.
+    const resets = markdown.rules.filter((rule) =>
+      /margin-block-(start|end)\s*:\s*0\s*;?\s*$/.test(rule.body.trim())
+    )
+    const startResets = resets.filter((r) =>
+      r.body.includes('margin-block-start')
+    )
+    const endResets = resets.filter((r) => r.body.includes('margin-block-end'))
+
+    expect(startResets.length).toBeGreaterThanOrEqual(2)
+    expect(endResets.length).toBeGreaterThanOrEqual(2)
+
+    const scoped = reasoning.rules.filter(
       (r) =>
         r.selector.includes(SCOPE) &&
         /margin-block-(start|end)\s*:/.test(r.body)
-    )) {
-      expect(rule.selector).toMatch(/:not\(:(first|last)-child\)/)
+    )
+
+    expect(scoped.length).toBeGreaterThan(0)
+    for (const rule of scoped) {
+      const isStart = rule.body.includes('margin-block-start')
+      const edge = isStart
+        ? ':nth-child(1)|:first-child'
+        : ':nth-last-child(1)|:last-child'
+      const excludesEdge = new RegExp(
+        `:not\\((${edge.replace(/[()]/g, '\\$&')})\\)`
+      ).test(rule.selector)
+
+      for (const reset of isStart ? startResets : endResets) {
+        // Either the scoped rule cannot match an edge element, or the reset
+        // is strictly heavier. Equal weight would let the later file win.
+        expect(
+          excludesEdge || weight(reset.selector) > weight(rule.selector),
+          `${rule.selector} vs ${reset.selector}`
+        ).toBe(true)
+      }
+    }
+  })
+
+  it('makes every nested reset at least as heavy as every scoped margin', () => {
+    const nested = markdown.rules.filter((r) => r.selector.includes('> :nth-'))
+    const scoped = reasoning.rules.filter(
+      (r) =>
+        r.selector.includes(SCOPE) &&
+        /margin-block-(start|end)\s*:/.test(r.body)
+    )
+
+    expect(nested.length).toBeGreaterThan(0)
+    for (const reset of nested) {
+      for (const rule of scoped) {
+        expect(weight(reset.selector), reset.selector).toBeGreaterThanOrEqual(
+          weight(rule.selector)
+        )
+      }
+    }
+  })
+
+  it('shrinks bold text to caption-1, heavier than the markdown strong rule', () => {
+    const STRONG = `${SCOPE} [data-sl-ai-markdown-strong]`
+    const text = body(STRONG)
+    const theirs = markdown.rules.filter(
+      (r) =>
+        r.selector.includes('[data-sl-ai-markdown-strong]') &&
+        /(^|[\s;])font\s*:/.test(r.body)
+    )
+
+    expect(text).toContain(
+      'font: var(--sl-ai-markdown-strong-font, var(--sl-text-caption-1-font))'
+    )
+    expect(text).toContain(
+      'letter-spacing: var(--sl-text-caption-1-letter-spacing)'
+    )
+    expect(theirs.length).toBeGreaterThan(0)
+    for (const rule of theirs) {
+      expect(weight(STRONG), rule.selector).toBeGreaterThan(
+        weight(rule.selector)
+      )
+    }
+  })
+
+  it('shrinks every table cell: caption-1 for headers and first cells, caption-2 for the rest, soft color', () => {
+    const TABLE = `${SCOPE} [data-sl-ai-markdown-table]`
+    const header = `${TABLE} [data-sl-ai-markdown-table-header-cell][data-sl-table-header-cell]`
+    const cell = `${TABLE} [data-sl-ai-markdown-table-cell][data-sl-table-cell]`
+    const SOFT = 'color: var(--sl-ai-markdown-color, var(--sl-fg-base-soft))'
+    // Shoreline's heaviest cell rule: [data-sl-table][sticky] [header-cell]
+    // and [data-sl-table-cell][data-sl-align]
+    const SHORELINE_WEIGHT = 3
+
+    const expectations: Array<[string, string, string]> = [
+      [header, 'font: var(--sl-text-caption-1-font)', 'header'],
+      [`${cell}:nth-child(1)`, 'font: var(--sl-text-caption-1-font)', 'first'],
+      [
+        `${cell}:not(:nth-child(1))`,
+        'font: var(--sl-ai-markdown-text-font, var(--sl-text-caption-2-font))',
+        'other',
+      ],
+    ]
+
+    for (const [selector, font, name] of expectations) {
+      const text = body(selector)
+
+      expect(text, name).toContain(font)
+      expect(text, name).toContain('letter-spacing:')
+      expect(text, name).toContain(SOFT)
+      expect(weight(selector), name).toBeGreaterThan(SHORELINE_WEIGHT)
+      for (const rule of markdown.rules.filter(
+        (r) =>
+          r.selector.includes('[data-sl-ai-markdown-table-') &&
+          /(^|[\s;])font\s*:/.test(r.body) &&
+          r.selector.includes(name === 'header' ? 'header-cell' : 'table-cell]')
+      )) {
+        expect(weight(selector), `${name} vs ${rule.selector}`).toBeGreaterThan(
+          weight(rule.selector)
+        )
+      }
     }
   })
 
