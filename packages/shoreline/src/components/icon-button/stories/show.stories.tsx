@@ -7,7 +7,7 @@ export default {
   title: 'components/icon-button',
 }
 
-const sizes: Array<IconButtonProps['size']> = ['normal', 'large']
+const sizes: Array<IconButtonProps['size']> = ['small', 'normal', 'large']
 const variants: Array<IconButtonProps['variant']> = [
   'critical',
   'criticalTertiary',

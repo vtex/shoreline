@@ -72,10 +72,10 @@ export interface ButtonOptions {
    */
   children: ReactNode
   /**
-   * Increase or decrease padding.
+   * Height of the button. In the Sunrise theme `small` is 28px, `normal` 36px and `large` 44px. In the Horizon theme they are 24px, 28px and 36px.
    * @default 'normal'
    */
-  size?: 'normal' | 'large'
+  size?: 'small' | 'normal' | 'large'
   /**
    * Change between color combinations.
    * @default 'secondary'
