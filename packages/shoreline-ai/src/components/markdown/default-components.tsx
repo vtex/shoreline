@@ -15,6 +15,14 @@ import {
   AIMarkdownTaskCheckbox,
   AIMarkdownUnorderedList,
 } from './ai-markdown-list'
+import {
+  AIMarkdownTable,
+  AIMarkdownTableBody,
+  AIMarkdownTableCell,
+  AIMarkdownTableHeader,
+  AIMarkdownTableHeaderCell,
+  AIMarkdownTableRow,
+} from './ai-markdown-table'
 import { AIMarkdownText } from './ai-markdown-text'
 import type { AIMarkdownComponents } from './types'
 
@@ -59,6 +67,12 @@ export const aiMarkdownComponents: AIMarkdownComponents = {
   ul: AIMarkdownUnorderedList,
   li: AIMarkdownListItem,
   input: AIMarkdownTaskCheckbox,
+  table: AIMarkdownTable,
+  thead: AIMarkdownTableHeader,
+  tbody: AIMarkdownTableBody,
+  tr: AIMarkdownTableRow,
+  th: AIMarkdownTableHeaderCell,
+  td: AIMarkdownTableCell,
   code: ({ children }) => <code data-sl-ai-markdown-code>{children}</code>,
   pre: ({ children }) => <pre data-sl-ai-markdown-pre>{children}</pre>,
 }

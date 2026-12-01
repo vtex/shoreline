@@ -59,6 +59,7 @@ import { AIMarkdownImage } from '${join(dir, 'ai-markdown-image')}'
 import { AIMarkdownDelete, AIMarkdownEmphasis, AIMarkdownStrong } from '${join(dir, 'ai-markdown-inline')}'
 import { AIMarkdownLink } from '${join(dir, 'ai-markdown-link')}'
 import { AIMarkdownListItem, AIMarkdownOrderedList, AIMarkdownTaskCheckbox, AIMarkdownUnorderedList } from '${join(dir, 'ai-markdown-list')}'
+import { AIMarkdownTable, AIMarkdownTableBody, AIMarkdownTableCell, AIMarkdownTableHeader, AIMarkdownTableHeaderCell, AIMarkdownTableRow } from '${join(dir, 'ai-markdown-table')}'
 import type { AIMarkdownHeadingProps } from '${join(dir, 'ai-markdown-heading')}'
 import type { AIMarkdownTextProps } from '${join(dir, 'ai-markdown-text')}'
 import type { AIMarkdownDividerProps } from '${join(dir, 'ai-markdown-divider')}'
@@ -91,6 +92,12 @@ export const map: AIMarkdownComponents = {
   ul: AIMarkdownUnorderedList,
   li: AIMarkdownListItem,
   input: AIMarkdownTaskCheckbox,
+  table: AIMarkdownTable,
+  thead: AIMarkdownTableHeader,
+  tbody: AIMarkdownTableBody,
+  tr: AIMarkdownTableRow,
+  th: AIMarkdownTableHeaderCell,
+  td: AIMarkdownTableCell,
 }
 `)
 
