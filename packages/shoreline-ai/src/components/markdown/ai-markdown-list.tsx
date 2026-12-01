@@ -8,8 +8,13 @@ import type { ExtraProps } from 'react-markdown'
 import { Checkbox, Text, forwardRef } from '@vtex/shoreline'
 import type { CheckboxProps } from '@vtex/shoreline'
 
-/** The id of the text of the task item being rendered, for its checkbox. */
-const TaskLabelContext = createContext<string | undefined>(undefined)
+/**
+ * The id of the text of the task item being rendered, for its checkbox.
+ * Internal: `AIMarkdownText` reads it to render a `div` inside a task item,
+ * where the checkbox (a `label` holding `div`s) would be invalid in a `p`.
+ * Every list item provides it, so a nested plain item resets it.
+ */
+export const TaskLabelContext = createContext<string | undefined>(undefined)
 
 const hasClass = (className: string | undefined, name: string) =>
   className?.split(/\s+/).includes(name) ?? false
