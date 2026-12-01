@@ -8,7 +8,7 @@ export default {
     size: {
       options: ['small', 'normal', 'large'],
       control: { type: 'radio' },
-      description: 'Increase or decrease padding.',
+      description: 'Height of the button.',
       defaultValue: 'normal',
     },
     variant: {
