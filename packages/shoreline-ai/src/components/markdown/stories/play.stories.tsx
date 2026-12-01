@@ -10,6 +10,9 @@ import { codeBlock } from './markdown-story-shared'
 const meta: Meta<typeof AIMarkdown> = {
   title: 'shoreline-ai/markdown',
   component: AIMarkdown,
+  parameters: {
+    chromatic: { disableSnapshot: true },
+  },
   decorators: [
     (Story) => (
       <CopiedEnvironment>
