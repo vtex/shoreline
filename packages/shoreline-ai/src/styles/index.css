@@ -1,6 +1,7 @@
 @import "./components/ai-composer.css";
 @import "./components/ai-thread.css";
 @import "./components/ai-messages.css";
+@import "./components/ai-markdown.css";
 @import "./components/ai-reasoning.css";
 @import "./components/ai-canvas.css";
 @import "./components/ai-stream-debug.css";
