@@ -1,6 +1,6 @@
 import type { ExtraProps } from 'react-markdown'
-import type { ComponentPropsWithoutRef } from 'react'
 import { Heading, forwardRef } from '@vtex/shoreline'
+import type { HeadingProps } from '@vtex/shoreline'
 
 /**
  * Heading of markdown, rendered with the Shoreline `Heading`.
@@ -42,4 +42,4 @@ export interface AIMarkdownHeadingOptions {
 }
 
 export type AIMarkdownHeadingProps = AIMarkdownHeadingOptions &
-  ComponentPropsWithoutRef<'h1'>
+  Omit<HeadingProps, 'level'>

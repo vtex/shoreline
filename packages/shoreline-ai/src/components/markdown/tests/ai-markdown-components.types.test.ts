@@ -58,6 +58,9 @@ import { AIMarkdownHeading } from '${join(dir, 'ai-markdown-heading')}'
 import { AIMarkdownImage } from '${join(dir, 'ai-markdown-image')}'
 import { AIMarkdownDelete, AIMarkdownEmphasis, AIMarkdownStrong } from '${join(dir, 'ai-markdown-inline')}'
 import { AIMarkdownLink } from '${join(dir, 'ai-markdown-link')}'
+import type { AIMarkdownHeadingProps } from '${join(dir, 'ai-markdown-heading')}'
+import type { AIMarkdownTextProps } from '${join(dir, 'ai-markdown-text')}'
+import type { AIMarkdownDividerProps } from '${join(dir, 'ai-markdown-divider')}'
 import type { AIMarkdownLinkProps } from '${join(dir, 'ai-markdown-link')}'
 import { AIMarkdownText } from '${join(dir, 'ai-markdown-text')}'
 import type { AIMarkdownComponents } from '${join(dir, 'types')}'
@@ -103,6 +106,36 @@ export const typed: AIMarkdownComponents = {
     // parameter is typed, not implicitly any.
     expect(errors).toHaveLength(1)
     expect(errors[0]).toMatch(/possibly 'undefined'/)
+  })
+
+  it('types wrappers from the Shoreline props of the component they render', () => {
+    const errors = diagnose(`${PRELUDE}
+const BigHeading = forwardRef<HTMLHeadingElement, Omit<AIMarkdownHeadingProps, 'level'>>(
+  function BigHeading(props, ref) {
+    return <AIMarkdownHeading ref={ref} level={1} variant="display1" {...props} />
+  }
+)
+const Lead = forwardRef<HTMLParagraphElement, AIMarkdownTextProps>(
+  function Lead(props, ref) {
+    return <AIMarkdownText ref={ref} variant="emphasis" color="red" {...props} />
+  }
+)
+const Out = forwardRef<HTMLAnchorElement, AIMarkdownLinkProps>(
+  function Out(props, ref) {
+    return <AIMarkdownLink ref={ref} asChild={false} {...props} />
+  }
+)
+const Vertical = forwardRef<HTMLHRElement, AIMarkdownDividerProps>(
+  function Vertical(props, ref) {
+    return <AIMarkdownDivider ref={ref} orientation="vertical" {...props} />
+  }
+)
+export const map: AIMarkdownComponents = { h1: BigHeading, p: Lead, a: Out, hr: Vertical }
+// @ts-expect-error variant is a Shoreline Heading variant
+export const bad = <AIMarkdownHeading level={1} variant="nope" />
+`)
+
+    expect(errors).toEqual([])
   })
 
   it('accepts a tag outside the default set', () => {

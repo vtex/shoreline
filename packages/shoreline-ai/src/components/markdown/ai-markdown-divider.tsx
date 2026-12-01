@@ -1,6 +1,7 @@
+import type { ReactElement, RefAttributes } from 'react'
 import type { ExtraProps } from 'react-markdown'
-import type { ComponentPropsWithoutRef } from 'react'
 import { Divider, forwardRef } from '@vtex/shoreline'
+import type { DividerProps } from '@vtex/shoreline'
 
 /**
  * Horizontal rule of markdown, rendered with the Shoreline `Divider`.
@@ -10,14 +11,15 @@ import { Divider, forwardRef } from '@vtex/shoreline'
  * @example
  * <AIMarkdownDivider />
  */
-export const AIMarkdownDivider = forwardRef<
-  HTMLHRElement,
-  AIMarkdownDividerProps
->(function AIMarkdownDivider(props, ref) {
-  const { node: _node, ...otherProps } = props
+export const AIMarkdownDivider: (
+  props: AIMarkdownDividerProps & RefAttributes<HTMLHRElement>
+) => ReactElement | null = forwardRef<HTMLHRElement, AIMarkdownDividerProps>(
+  function AIMarkdownDivider(props, ref) {
+    const { node: _node, ...otherProps } = props
 
-  return <Divider ref={ref} data-sl-ai-markdown-divider {...otherProps} />
-})
+    return <Divider ref={ref} data-sl-ai-markdown-divider {...otherProps} />
+  }
+)
 
 export interface AIMarkdownDividerOptions {
   /**
@@ -28,5 +30,4 @@ export interface AIMarkdownDividerOptions {
   node?: ExtraProps['node']
 }
 
-export type AIMarkdownDividerProps = AIMarkdownDividerOptions &
-  ComponentPropsWithoutRef<'hr'>
+export type AIMarkdownDividerProps = AIMarkdownDividerOptions & DividerProps

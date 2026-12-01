@@ -94,4 +94,53 @@ describe('ai-markdown.css contract', () => {
     expect(root).not.toMatch(/display:\s*(flex|grid)/)
     expect(root).toContain('overflow-wrap: anywhere')
   })
+
+  describe('edge margin reset', () => {
+    const FIRST = '[data-sl-ai-markdown] > :first-child:first-child:first-child'
+    const LAST = '[data-sl-ai-markdown] > :last-child:last-child:last-child'
+
+    /** Class-level specificity: attributes and pseudo-classes (`:where` is 0). */
+    const weight = (selector: string) =>
+      selector
+        .replace(/:where\([^)]*\)/g, '')
+        .split(',')
+        .map((part) => (part.match(/\[[^\]]*\]|(?<!:):[a-z-]+/g) ?? []).length)
+        .reduce((max, n) => Math.max(max, n), 0)
+
+    const marginRules = rules.filter(
+      (rule) =>
+        /(^|[\s;])margin(-block(-start|-end)?)?\s*:/.test(rule.body) &&
+        !rule.selector.includes(':first-child:first-child') &&
+        !rule.selector.includes(':last-child:last-child')
+    )
+    const indexOf = (selector: string) =>
+      rules.findIndex((rule) => rule.selector === selector)
+
+    it('declares the exact reset selectors', () => {
+      expect(ruleFor(FIRST)).toContain('margin-block-start: 0')
+      expect(ruleFor(LAST)).toContain('margin-block-end: 0')
+    })
+
+    it('comes after every rule that sets a margin', () => {
+      expect(marginRules.length).toBeGreaterThan(0)
+      for (const idx of [indexOf(FIRST), indexOf(LAST)]) {
+        expect(idx).toBeGreaterThan(
+          rules.indexOf(marginRules[marginRules.length - 1])
+        )
+      }
+    })
+
+    it('is at least as specific as the most specific margin rule', () => {
+      const strongest = Math.max(...marginRules.map((r) => weight(r.selector)))
+
+      expect(weight(FIRST)).toBeGreaterThanOrEqual(strongest)
+      expect(weight(LAST)).toBeGreaterThanOrEqual(strongest)
+    })
+
+    it('leaves no other rule that resets the edges', () => {
+      expect(
+        rules.filter((r) => /:(first|last)-child/.test(r.selector))
+      ).toHaveLength(2)
+    })
+  })
 })
