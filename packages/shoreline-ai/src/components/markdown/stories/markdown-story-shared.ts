@@ -51,10 +51,11 @@ export const divider = `Before the divider.
 
 After the divider.`
 
-/** A 160x90 gradient-free SVG, inline so no snapshot depends on the network. */
-export const imageUri = `data:image/svg+xml;utf8,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90" viewBox="0 0 160 90"><rect width="160" height="90" fill="#cfd8e3"/><circle cx="48" cy="34" r="12" fill="#8fa3ba"/><path d="M0 90 L60 40 L100 70 L125 52 L160 90 Z" fill="#6b82a0"/></svg>'
-)}`
+/**
+ * A file that Storybook serves from `.storybook/public`. A `data:` address
+ * would not work: the renderer removes it from `src` as unsafe.
+ */
+export const imageUri = './markdown-placeholder.svg'
 
 export const image = `![A placeholder landscape](${imageUri})`
 
