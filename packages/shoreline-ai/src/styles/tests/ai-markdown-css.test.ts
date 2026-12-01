@@ -271,6 +271,26 @@ describe('ai-markdown.css contract', () => {
     })
   })
 
+  describe('links', () => {
+    const LINK =
+      '[data-sl-ai-markdown] [data-sl-ai-markdown-link][data-sl-link]'
+    // Shoreline's own rule, in both themes: [data-sl-link]
+    const SHORELINE_LINK_WEIGHT = 1
+
+    it('takes size, line height and letter spacing from the surrounding text', () => {
+      const body = ruleFor(LINK)
+
+      expect(body).toContain('font-size: inherit')
+      expect(body).toContain('line-height: inherit')
+      expect(body).toContain('letter-spacing: inherit')
+      expect(body).not.toMatch(/(^|[\s;])font\s*:/)
+    })
+
+    it('outweighs the Shoreline link selector', () => {
+      expect(weight(LINK)).toBeGreaterThan(SHORELINE_LINK_WEIGHT)
+    })
+  })
+
   describe('code', () => {
     const INLINE = '[data-sl-ai-markdown] [data-sl-ai-markdown-inline-code]'
     const BLOCK = '[data-sl-ai-markdown] [data-sl-ai-markdown-code-block]'
@@ -383,7 +403,9 @@ describe('ai-markdown.css contract', () => {
       (rule) =>
         /(^|[\s;])margin(-block(-start|-end)?)?\s*:/.test(rule.body) &&
         !rule.selector.includes(':first-child:first-child') &&
-        !rule.selector.includes(':last-child:last-child')
+        !rule.selector.includes(':last-child:last-child') &&
+        !rule.selector.includes(':nth-child(1):nth-child(1)') &&
+        !rule.selector.includes(':nth-last-child(1):nth-last-child(1)')
     )
     const indexOf = (selector: string) =>
       rules.findIndex((rule) => rule.selector === selector)
@@ -407,6 +429,64 @@ describe('ai-markdown.css contract', () => {
 
       expect(weight(FIRST)).toBeGreaterThanOrEqual(strongest)
       expect(weight(LAST)).toBeGreaterThanOrEqual(strongest)
+    })
+
+    describe('nested edges', () => {
+      const CONTAINERS = [
+        '[data-sl-ai-markdown] [data-sl-ai-markdown-blockquote]',
+        '[data-sl-ai-markdown] [data-sl-ai-markdown-list-item-content]',
+      ]
+      const nested = (property: string) =>
+        rules.filter(
+          (rule) =>
+            CONTAINERS.some((c) => rule.selector.includes(`${c} > `)) &&
+            rule.body.includes(property)
+        )
+      const first = nested('margin-block-start: 0')
+      const last = nested('margin-block-end: 0')
+
+      it('resets the first and last block of a blockquote and of list item content', () => {
+        for (const group of [first, last]) {
+          const text = group.map((r) => r.selector).join(',')
+
+          for (const container of CONTAINERS) {
+            expect(text).toContain(`${container} > :nth-`)
+          }
+        }
+      })
+
+      it('uses :nth-child(1) / :nth-last-child(1), never :first-child / :last-child', () => {
+        for (const rule of [...first, ...last]) {
+          expect(rule.selector).not.toMatch(/:(first|last)-child/)
+        }
+        expect(first.every((r) => r.selector.includes(':nth-child(1)'))).toBe(
+          true
+        )
+        expect(
+          last.every((r) => r.selector.includes(':nth-last-child(1)'))
+        ).toBe(true)
+      })
+
+      it('is at least as specific as the heaviest element margin rule', () => {
+        const strongest = Math.max(
+          ...marginRules.map((r) => weight(r.selector))
+        )
+
+        for (const rule of [...first, ...last]) {
+          expect(weight(rule.selector), rule.selector).toBeGreaterThanOrEqual(
+            strongest
+          )
+        }
+      })
+
+      it('comes after every rule that sets a margin and before the root reset', () => {
+        const lastMargin = rules.indexOf(marginRules[marginRules.length - 1])
+
+        for (const rule of [...first, ...last]) {
+          expect(rules.indexOf(rule)).toBeGreaterThan(lastMargin)
+          expect(rules.indexOf(rule)).toBeLessThan(indexOf(FIRST))
+        }
+      })
     })
 
     it('leaves no other rule that resets the edges', () => {

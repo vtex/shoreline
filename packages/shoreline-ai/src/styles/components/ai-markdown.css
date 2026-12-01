@@ -164,6 +164,18 @@
     overflow-wrap: anywhere;
   }
 
+  /*
+   * A link takes the size of the text around it and keeps the weight of the
+   * Shoreline Link. Some themes set a whole `font` shorthand on
+   * [data-sl-link] (horizon: emphasis, 14px), which would not follow a
+   * heading or a smaller paragraph. Keywords, not tokens.
+   */
+  [data-sl-ai-markdown] [data-sl-ai-markdown-link][data-sl-link] {
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+  }
+
   [data-sl-ai-markdown] [data-sl-ai-markdown-blockquote] {
     border-inline-start: var(--sl-border-base);
     border-inline-start-width: var(
@@ -405,6 +417,32 @@
     [data-sl-ai-markdown] [data-sl-ai-markdown-code-block-copy] {
       transition: none;
     }
+  }
+
+  /*
+   * Nested edges. The root reset above reaches only direct children of the
+   * root. Inside a blockquote and inside the content of a list item the
+   * first block has no top margin and the last block no bottom margin, for
+   * any block. :nth-child(1) / :nth-last-child(1) stand for :first-child /
+   * :last-child, repeated to outweigh every element margin rule and the
+   * scoped margin rules of ai-reasoning.css.
+   */
+  [data-sl-ai-markdown]
+    [data-sl-ai-markdown-blockquote]
+    > :nth-child(1):nth-child(1):nth-child(1):nth-child(1),
+  [data-sl-ai-markdown]
+    [data-sl-ai-markdown-list-item-content]
+    > :nth-child(1):nth-child(1):nth-child(1):nth-child(1) {
+    margin-block-start: 0;
+  }
+
+  [data-sl-ai-markdown]
+    [data-sl-ai-markdown-blockquote]
+    > :nth-last-child(1):nth-last-child(1):nth-last-child(1):nth-last-child(1),
+  [data-sl-ai-markdown]
+    [data-sl-ai-markdown-list-item-content]
+    > :nth-last-child(1):nth-last-child(1):nth-last-child(1):nth-last-child(1) {
+    margin-block-end: 0;
   }
 
   /*
