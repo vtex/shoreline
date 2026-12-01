@@ -109,7 +109,7 @@ All the variables are optional. Set them on `[data-sl-ai-markdown]` or on any el
 | Variable | Default | What it changes |
 |----------|---------|-----------------|
 | `--sl-ai-markdown-max-width` | `none` | The maximum width of paragraphs, headings, lists and quotes |
-| `--sl-ai-markdown-color` | `var(--sl-fg-base)` | The text color |
+| `--sl-ai-markdown-color` | `var(--sl-fg-base)` | The text color. Table cells read it too; without it, header cells keep `var(--sl-fg-base-soft)` |
 | `--sl-ai-markdown-block-gap` | `var(--sl-space-4)` | The space after a paragraph |
 | `--sl-ai-markdown-block-gap-tight` | `var(--sl-space-2)` | The space above and below lists, quotes, code blocks, tables and images |
 | `--sl-ai-markdown-text-font` | `var(--sl-text-body-font)` | The font of paragraphs, list items, list markers and table cells (the first cell of a row keeps the `action` font) |
