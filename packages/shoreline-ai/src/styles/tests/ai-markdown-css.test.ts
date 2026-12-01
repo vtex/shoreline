@@ -124,10 +124,42 @@ describe('ai-markdown.css contract', () => {
     })
 
     it('cycles the unordered markers by depth and keeps square below', () => {
-      expect(flat).toContain('list-style-type: disc')
-      expect(flat).toContain('list-style-type: circle')
-      expect(flat).toContain('list-style-type: square')
-      expect(flat).toContain('list-style-type: decimal')
+      const L = '[data-sl-ai-markdown-list]'
+      const U = '[data-type="unordered"]:not([data-task-list])'
+      const R = '[data-sl-ai-markdown]'
+
+      expect(ruleFor(`${R} ${L}[data-type="ordered"]`)).toContain(
+        'list-style-type: decimal'
+      )
+      expect(ruleFor(`${R} ${L}${U}`)).toContain('list-style-type: disc')
+      expect(ruleFor(`${R} ${L} ${L}${U}`)).toContain('list-style-type: circle')
+      expect(ruleFor(`${R} ${L} ${L} ${L}${U}`)).toContain(
+        'list-style-type: square'
+      )
+    })
+
+    it('never gives a marker to a task list, at any depth', () => {
+      const markerRules = rules.filter((rule) =>
+        /list-style-type:\s*(disc|circle|square)/.test(rule.body)
+      )
+
+      expect(markerRules).toHaveLength(3)
+      for (const rule of markerRules) {
+        expect(rule.selector).toContain(':not([data-task-list])')
+      }
+    })
+
+    it('applies the text font variables to the content of a list item', () => {
+      const body = ruleFor(
+        '[data-sl-ai-markdown] [data-sl-ai-markdown-list-item-content][data-sl-text]'
+      )
+
+      expect(body).toContain(
+        'font: var(--sl-ai-markdown-text-font, var(--sl-text-body-font))'
+      )
+      expect(body).toContain('--sl-ai-markdown-text-letter-spacing')
+      expect(body).toContain('color: inherit')
+      expect(body).not.toMatch(/margin/)
     })
 
     it('does not add a bottom margin to a list item (the gap comes from the list)', () => {

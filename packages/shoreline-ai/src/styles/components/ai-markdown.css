@@ -19,6 +19,17 @@
     white-space: pre-wrap;
   }
 
+  /* The content of a list item is a Shoreline Text too: same font variables
+     as a paragraph, no margin (the list gap spaces the items). */
+  [data-sl-ai-markdown] [data-sl-ai-markdown-list-item-content][data-sl-text] {
+    color: inherit;
+    font: var(--sl-ai-markdown-text-font, var(--sl-text-body-font));
+    letter-spacing: var(
+      --sl-ai-markdown-text-letter-spacing,
+      var(--sl-text-body-letter-spacing)
+    );
+  }
+
   [data-sl-ai-markdown] [data-sl-ai-markdown-heading][data-sl-heading] {
     margin: var(--sl-ai-markdown-heading-space-top, var(--sl-space-4)) 0
       var(--sl-ai-markdown-heading-space-bottom, var(--sl-space-2));
@@ -178,21 +189,23 @@
     list-style-type: decimal;
   }
 
-  /* Markers by depth: disc, circle, then square for every deeper level. */
-  [data-sl-ai-markdown] [data-sl-ai-markdown-list][data-type="unordered"] {
+  /* Markers by depth: disc, circle, then square for every deeper level. A
+     task list has none, whatever its depth. */
+  [data-sl-ai-markdown]
+    [data-sl-ai-markdown-list][data-type="unordered"]:not([data-task-list]) {
     list-style-type: disc;
   }
 
   [data-sl-ai-markdown]
     [data-sl-ai-markdown-list]
-    [data-sl-ai-markdown-list][data-type="unordered"] {
+    [data-sl-ai-markdown-list][data-type="unordered"]:not([data-task-list]) {
     list-style-type: circle;
   }
 
   [data-sl-ai-markdown]
     [data-sl-ai-markdown-list]
     [data-sl-ai-markdown-list]
-    [data-sl-ai-markdown-list][data-type="unordered"] {
+    [data-sl-ai-markdown-list][data-type="unordered"]:not([data-task-list]) {
     list-style-type: square;
   }
 
