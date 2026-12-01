@@ -1,7 +1,7 @@
 import { createContext, useContext, type ReactNode } from 'react'
 import invariant from 'tiny-invariant'
 
-import { createMessageHook } from '@vtex/shoreline'
+import { createMessageHook } from '../../utils/create-message-hook'
 
 import { messages } from './messages'
 import type { AIComposerMessages } from './types'
