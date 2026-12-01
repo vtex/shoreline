@@ -1,0 +1,191 @@
+@layer sl-components {
+  [data-sl-ai-markdown] {
+    display: block;
+    color: var(--sl-ai-markdown-color, var(--sl-fg-base));
+    overflow-wrap: anywhere;
+  }
+
+  [data-sl-ai-markdown] > :first-child {
+    margin-block-start: 0;
+  }
+
+  [data-sl-ai-markdown] > :last-child {
+    margin-block-end: 0;
+  }
+
+  /* Text and Heading set their font from data-variant; these selectors are
+     more specific than theirs and keep the same token as the default. */
+  [data-sl-ai-markdown] [data-sl-ai-markdown-text][data-sl-text] {
+    margin: 0 0 var(--sl-ai-markdown-block-gap, var(--sl-space-4));
+    max-width: var(--sl-ai-markdown-max-width, none);
+    color: inherit;
+    font: var(--sl-ai-markdown-text-font, var(--sl-text-body-font));
+    letter-spacing: var(
+      --sl-ai-markdown-text-letter-spacing,
+      var(--sl-text-body-letter-spacing)
+    );
+    white-space: pre-wrap;
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-heading][data-sl-heading] {
+    margin: var(--sl-ai-markdown-heading-space-top, var(--sl-space-4)) 0
+      var(--sl-ai-markdown-heading-space-bottom, var(--sl-space-2));
+    max-width: var(--sl-ai-markdown-max-width, none);
+    font: var(--sl-ai-markdown-heading-font, var(--sl-text-display-3-font));
+    letter-spacing: var(
+      --sl-ai-markdown-heading-letter-spacing,
+      var(--sl-text-display-3-letter-spacing)
+    );
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-heading][data-level="1"] {
+    font: var(
+      --sl-ai-markdown-heading-1-font,
+      var(--sl-ai-markdown-heading-font, var(--sl-text-display-3-font))
+    );
+    letter-spacing: var(
+      --sl-ai-markdown-heading-1-letter-spacing,
+      var(
+        --sl-ai-markdown-heading-letter-spacing,
+        var(--sl-text-display-3-letter-spacing)
+      )
+    );
+    margin-block-start: var(
+      --sl-ai-markdown-heading-1-space-top,
+      var(--sl-ai-markdown-heading-space-top, var(--sl-space-4))
+    );
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-heading][data-level="2"] {
+    font: var(
+      --sl-ai-markdown-heading-2-font,
+      var(--sl-ai-markdown-heading-font, var(--sl-text-display-3-font))
+    );
+    letter-spacing: var(
+      --sl-ai-markdown-heading-2-letter-spacing,
+      var(
+        --sl-ai-markdown-heading-letter-spacing,
+        var(--sl-text-display-3-letter-spacing)
+      )
+    );
+    margin-block-start: var(
+      --sl-ai-markdown-heading-2-space-top,
+      var(--sl-ai-markdown-heading-space-top, var(--sl-space-4))
+    );
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-heading][data-level="3"] {
+    font: var(
+      --sl-ai-markdown-heading-3-font,
+      var(--sl-ai-markdown-heading-font, var(--sl-text-display-3-font))
+    );
+    letter-spacing: var(
+      --sl-ai-markdown-heading-3-letter-spacing,
+      var(
+        --sl-ai-markdown-heading-letter-spacing,
+        var(--sl-text-display-3-letter-spacing)
+      )
+    );
+    margin-block-start: var(
+      --sl-ai-markdown-heading-3-space-top,
+      var(--sl-ai-markdown-heading-space-top, var(--sl-space-4))
+    );
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-heading][data-level="4"] {
+    font: var(
+      --sl-ai-markdown-heading-4-font,
+      var(--sl-ai-markdown-heading-font, var(--sl-text-display-3-font))
+    );
+    letter-spacing: var(
+      --sl-ai-markdown-heading-4-letter-spacing,
+      var(
+        --sl-ai-markdown-heading-letter-spacing,
+        var(--sl-text-display-3-letter-spacing)
+      )
+    );
+    margin-block-start: var(
+      --sl-ai-markdown-heading-4-space-top,
+      var(--sl-ai-markdown-heading-space-top, var(--sl-space-4))
+    );
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-heading][data-level="5"] {
+    font: var(
+      --sl-ai-markdown-heading-5-font,
+      var(--sl-ai-markdown-heading-font, var(--sl-text-display-3-font))
+    );
+    letter-spacing: var(
+      --sl-ai-markdown-heading-5-letter-spacing,
+      var(
+        --sl-ai-markdown-heading-letter-spacing,
+        var(--sl-text-display-3-letter-spacing)
+      )
+    );
+    margin-block-start: var(
+      --sl-ai-markdown-heading-5-space-top,
+      var(--sl-ai-markdown-heading-space-top, var(--sl-space-4))
+    );
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-heading][data-level="6"] {
+    font: var(
+      --sl-ai-markdown-heading-6-font,
+      var(--sl-ai-markdown-heading-font, var(--sl-text-display-3-font))
+    );
+    letter-spacing: var(
+      --sl-ai-markdown-heading-6-letter-spacing,
+      var(
+        --sl-ai-markdown-heading-letter-spacing,
+        var(--sl-text-display-3-letter-spacing)
+      )
+    );
+    margin-block-start: var(
+      --sl-ai-markdown-heading-6-space-top,
+      var(--sl-ai-markdown-heading-space-top, var(--sl-space-4))
+    );
+  }
+
+  [data-sl-ai-markdown] > [data-sl-ai-markdown-heading]:first-child {
+    margin-block-start: 0;
+  }
+
+  [data-sl-ai-markdown]
+    :where(
+      [data-sl-ai-markdown-text],
+      [data-sl-ai-markdown-list-item],
+      [data-sl-ai-markdown-blockquote]
+    )
+    [data-sl-ai-markdown-strong] {
+    font: var(--sl-ai-markdown-strong-font, var(--sl-text-emphasis-font));
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-link] {
+    display: inline;
+    overflow-wrap: anywhere;
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-blockquote] {
+    border-inline-start: var(--sl-border-base);
+    border-inline-start-width: var(
+      --sl-ai-markdown-blockquote-border-width,
+      0.1875rem
+    );
+    padding: var(--sl-space-2) var(--sl-space-4);
+    margin: var(--sl-ai-markdown-block-gap-tight, var(--sl-space-2)) 0;
+    max-width: var(--sl-ai-markdown-max-width, none);
+    color: var(--sl-fg-base-soft);
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-divider] {
+    margin-block: var(--sl-ai-markdown-divider-space, var(--sl-space-2));
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-image] {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-block: var(--sl-ai-markdown-block-gap-tight, var(--sl-space-2));
+    border-radius: var(--sl-radius-1);
+  }
+}

@@ -176,12 +176,6 @@
     gap: var(--sl-space-2);
   }
 
-  [data-sl-ai-markdown] {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sl-space-2);
-  }
-
   [data-sl-ai-message-resources] {
     display: flex;
     flex-wrap: wrap;
