@@ -19,3 +19,17 @@ Use \`order.status\` to filter the list.
 \`\`\`ts
 const late = orders.filter((order) => order.status === 'late')
 \`\`\``
+
+/** Markdown source for the inline code example. */
+export const demoInlineCode = 'Use `order.status` to filter the list.'
+
+/** Markdown source for the code block example. */
+export const demoCodeBlock = `\`\`\`ts
+const late = orders.filter((order) => order.status === 'late')
+
+console.log(late.length)
+\`\`\``
+
+/** Markdown source for the image example: a file from the public folder. */
+export const demoImage =
+  '![Late orders per day](/assets/markdown-placeholder.svg)'

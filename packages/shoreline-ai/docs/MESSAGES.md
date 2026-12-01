@@ -566,7 +566,7 @@ Also accepts native `time` attributes.
 
 ### `<AIMarkdown>`
 
-`AIMarkdown`, `AIMarkdownProvider`, the element components and the CSS variables are documented on their own pages: [AIMarkdown](../../docs/pages/components/ai-markdown.mdx) and `packages/docs/pages/components/ai-markdown/`. Footnotes are not handled: a source with `[^1]` renders, but with no styles (see the footnotes section of that page).
+`AIMarkdown`, `AIMarkdownProvider`, the element components and the CSS variables are documented on their own pages: [AIMarkdown](../../docs/pages/components/ai-markdown.mdx) and `packages/docs/pages/components/ai-markdown/`.
 
 `AIMessageUser`, `AIMessageRoot`, `AIMessageText`, and resource components accept standard `div` HTML attributes. `AIReasoningToolStep` requires a `part: AIToolPart` prop when used standalone.
 
