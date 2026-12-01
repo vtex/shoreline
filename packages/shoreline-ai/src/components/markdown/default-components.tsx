@@ -1,5 +1,3 @@
-import { Text } from '@vtex/shoreline'
-
 import { AIMarkdownBlockquote } from './ai-markdown-blockquote'
 import { AIMarkdownDivider } from './ai-markdown-divider'
 import { AIMarkdownHeading } from './ai-markdown-heading'
@@ -11,6 +9,12 @@ import {
   AIMarkdownStrong,
 } from './ai-markdown-inline'
 import { AIMarkdownLink } from './ai-markdown-link'
+import {
+  AIMarkdownListItem,
+  AIMarkdownOrderedList,
+  AIMarkdownTaskCheckbox,
+  AIMarkdownUnorderedList,
+} from './ai-markdown-list'
 import { AIMarkdownText } from './ai-markdown-text'
 import type { AIMarkdownComponents } from './types'
 
@@ -51,11 +55,10 @@ export const aiMarkdownComponents: AIMarkdownComponents = {
   blockquote: AIMarkdownBlockquote,
   hr: AIMarkdownDivider,
   img: AIMarkdownImage,
-  li: ({ children }) => (
-    <Text as="li" variant="body" data-sl-ai-markdown-list-item>
-      {children}
-    </Text>
-  ),
+  ol: AIMarkdownOrderedList,
+  ul: AIMarkdownUnorderedList,
+  li: AIMarkdownListItem,
+  input: AIMarkdownTaskCheckbox,
   code: ({ children }) => <code data-sl-ai-markdown-code>{children}</code>,
   pre: ({ children }) => <pre data-sl-ai-markdown-pre>{children}</pre>,
 }

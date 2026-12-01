@@ -11,6 +11,12 @@ export {
   AIMarkdownStrong,
 } from './ai-markdown-inline'
 export { AIMarkdownLink } from './ai-markdown-link'
+export {
+  AIMarkdownListItem,
+  AIMarkdownOrderedList,
+  AIMarkdownTaskCheckbox,
+  AIMarkdownUnorderedList,
+} from './ai-markdown-list'
 export { AIMarkdownText } from './ai-markdown-text'
 
 export type {
@@ -41,6 +47,16 @@ export type {
   AIMarkdownLinkOptions,
   AIMarkdownLinkProps,
 } from './ai-markdown-link'
+export type {
+  AIMarkdownListItemOptions,
+  AIMarkdownListItemProps,
+  AIMarkdownOrderedListOptions,
+  AIMarkdownOrderedListProps,
+  AIMarkdownTaskCheckboxOptions,
+  AIMarkdownTaskCheckboxProps,
+  AIMarkdownUnorderedListOptions,
+  AIMarkdownUnorderedListProps,
+} from './ai-markdown-list'
 export type {
   AIMarkdownTextOptions,
   AIMarkdownTextProps,

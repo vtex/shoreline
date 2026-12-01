@@ -42,6 +42,8 @@ const TEXT_VARIABLES: Array<[string, string]> = [
   ['--sl-ai-markdown-strong-font', 'var(--sl-text-emphasis-font)'],
   ['--sl-ai-markdown-blockquote-border-width', '0.1875rem'],
   ['--sl-ai-markdown-divider-space', 'var(--sl-space-2)'],
+  ['--sl-ai-markdown-list-indent', 'var(--sl-space-6)'],
+  ['--sl-ai-markdown-list-gap', 'var(--sl-space-1)'],
 ]
 
 describe('ai-markdown.css contract', () => {
@@ -93,6 +95,57 @@ describe('ai-markdown.css contract', () => {
 
     expect(root).not.toMatch(/display:\s*(flex|grid)/)
     expect(root).toContain('overflow-wrap: anywhere')
+  })
+
+  describe('lists', () => {
+    const LIST = '[data-sl-ai-markdown] [data-sl-ai-markdown-list]'
+    const ITEM = '[data-sl-ai-markdown] [data-sl-ai-markdown-list-item]'
+
+    it('lays the list out as a column with the gap and indent variables', () => {
+      const body = ruleFor(LIST)
+
+      expect(body).toMatch(/display:\s*flex/)
+      expect(body).toMatch(/flex-direction:\s*column/)
+      expect(body).toContain(
+        'gap: var(--sl-ai-markdown-list-gap, var(--sl-space-1))'
+      )
+      expect(body).toContain(
+        'padding-inline-start: var(--sl-ai-markdown-list-indent, var(--sl-space-6))'
+      )
+    })
+
+    it('removes the bullets of a task list', () => {
+      const body = ruleFor(
+        '[data-sl-ai-markdown] [data-sl-ai-markdown-list][data-task-list]'
+      )
+
+      expect(body).toContain('list-style: none')
+      expect(body).toContain('padding-inline-start: 0')
+    })
+
+    it('cycles the unordered markers by depth and keeps square below', () => {
+      expect(flat).toContain('list-style-type: disc')
+      expect(flat).toContain('list-style-type: circle')
+      expect(flat).toContain('list-style-type: square')
+      expect(flat).toContain('list-style-type: decimal')
+    })
+
+    it('does not add a bottom margin to a list item (the gap comes from the list)', () => {
+      const body = ruleFor(ITEM)
+
+      expect(body).toContain('padding-inline-start: var(--sl-space-1)')
+      expect(body).not.toMatch(/margin-bottom/)
+      expect(body).not.toMatch(/margin-block(-end)?\s*:\s*(?!0)/)
+    })
+
+    it('spaces the task checkbox', () => {
+      const body = ruleFor(
+        '[data-sl-ai-markdown] [data-sl-ai-markdown-task-checkbox]'
+      )
+
+      expect(body).toContain('margin-inline-end: var(--sl-space-2)')
+      expect(body).toContain('vertical-align: middle')
+    })
   })
 
   describe('edge margin reset', () => {

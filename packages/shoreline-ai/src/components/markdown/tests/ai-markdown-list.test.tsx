@@ -1,0 +1,218 @@
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  render,
+  screen,
+  vi,
+} from '@vtex/shoreline-test-utils'
+
+import { AIMarkdown } from '../ai-markdown'
+
+/**
+ * These tests render the full `AIMarkdown` pipeline (react-markdown +
+ * remark-gfm): the values under test (`start`, plugin class names, the wrapper
+ * of a list item) come from the parser and only mean something end to end.
+ */
+
+const orderedLists = (container: HTMLElement) =>
+  Array.from(container.querySelectorAll('ol'))
+const unorderedLists = (container: HTMLElement) =>
+  Array.from(container.querySelectorAll('ul'))
+
+describe('AIMarkdown ordered list numbering', () => {
+  it('renders a plain 1-2-3 list as a single ol without a start attribute', () => {
+    const { container } = render(
+      <AIMarkdown>{'1. one\n2. two\n3. three\n'}</AIMarkdown>
+    )
+
+    const lists = orderedLists(container)
+
+    expect(lists).toHaveLength(1)
+    expect(lists[0].getAttribute('start')).toBeNull()
+    expect(lists[0].querySelectorAll(':scope > li')).toHaveLength(3)
+  })
+
+  it("forwards an explicit starting number ('5.' gives start='5')", () => {
+    const { container } = render(<AIMarkdown>{'5. five\n6. six\n'}</AIMarkdown>)
+
+    expect(orderedLists(container)[0].getAttribute('start')).toBe('5')
+  })
+
+  it('keeps numbering continuous when a paragraph interrupts the list', () => {
+    const md =
+      '1. one\n2. two\n\nAn interrupting paragraph.\n\n3. three\n4. four\n'
+    const { container } = render(<AIMarkdown>{md}</AIMarkdown>)
+
+    expect(
+      orderedLists(container).map((ol) => ol.getAttribute('start'))
+    ).toEqual([null, '3'])
+  })
+
+  it('keeps numbering continuous when a fenced code block interrupts the list', () => {
+    const md = [
+      '1. one',
+      '2. two',
+      '',
+      '```',
+      'code',
+      '```',
+      '',
+      '3. three',
+    ].join('\n')
+    const { container } = render(<AIMarkdown>{md}</AIMarkdown>)
+
+    expect(
+      orderedLists(container).map((ol) => ol.getAttribute('start'))
+    ).toEqual([null, '3'])
+  })
+
+  it('preserves start=0', () => {
+    const { container } = render(<AIMarkdown>{'0. zero\n1. one\n'}</AIMarkdown>)
+
+    expect(orderedLists(container)[0].getAttribute('start')).toBe('0')
+  })
+
+  it('forwards the initial and the continuation start of a list above 1', () => {
+    const md = '9. nine\n10. ten\n\nbreak\n\n11. eleven\n'
+    const { container } = render(<AIMarkdown>{md}</AIMarkdown>)
+
+    expect(
+      orderedLists(container).map((ol) => ol.getAttribute('start'))
+    ).toEqual(['9', '11'])
+  })
+
+  it('does not leak start onto unordered lists', () => {
+    const { container } = render(
+      <AIMarkdown>{'- a\n- b\n\ntext\n\n- c\n'}</AIMarkdown>
+    )
+
+    expect(
+      unorderedLists(container).some((ul) => ul.hasAttribute('start'))
+    ).toBe(false)
+  })
+})
+
+describe('AIMarkdown list structure and extensibility', () => {
+  let errorSpy: ReturnType<typeof vi.spyOn>
+
+  beforeEach(() => {
+    errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+  })
+  afterEach(() => {
+    errorSpy.mockRestore()
+  })
+
+  it('wraps list item content in a block element so block children nest validly', () => {
+    const md = [
+      '1. **First**',
+      '',
+      '   Paragraph under item.',
+      '',
+      '2. Second',
+    ].join('\n')
+    const { container } = render(<AIMarkdown>{md}</AIMarkdown>)
+
+    const firstItem = container.querySelector('li')
+
+    expect(firstItem).not.toBeNull()
+    expect(firstItem?.firstElementChild?.tagName).toBe('DIV')
+    expect(container.querySelector('li span p')).toBeNull()
+  })
+
+  it('forwards plugin class names onto lists and items (remark-gfm task list)', () => {
+    const { container } = render(
+      <AIMarkdown>{'- [x] done\n- [ ] todo\n'}</AIMarkdown>
+    )
+
+    const ul = container.querySelector('ul')
+    const li = container.querySelector('li')
+
+    expect(ul).not.toBeNull()
+    expect(li).not.toBeNull()
+    expect(ul?.classList.contains('contains-task-list')).toBe(true)
+    expect(li?.classList.contains('task-list-item')).toBe(true)
+  })
+
+  it('never leaks the react-markdown node prop onto the DOM', () => {
+    const md = '1. one\n   1. inner-a\n   2. inner-b\n2. two\n'
+    const { container } = render(<AIMarkdown>{md}</AIMarkdown>)
+
+    expect(orderedLists(container).length).toBeGreaterThanOrEqual(2)
+    expect(container.querySelector('[node]')).toBeNull()
+    const warnings = errorSpy.mock.calls.map((c) => String(c[0])).join('\n')
+
+    expect(warnings).not.toMatch(
+      /React does not recognize|unknown prop|\bnode\b/i
+    )
+  })
+})
+
+describe('AIMarkdown list elements', () => {
+  it('marks list types', () => {
+    const { container } = render(
+      <AIMarkdown>{'1. one\n\ntext\n\n- a\n'}</AIMarkdown>
+    )
+
+    expect(
+      container.querySelector(
+        'ol[data-sl-ai-markdown-list][data-type="ordered"]'
+      )
+    ).toBeTruthy()
+    expect(
+      container.querySelector(
+        'ul[data-sl-ai-markdown-list][data-type="unordered"]'
+      )
+    ).toBeTruthy()
+    expect(container.querySelector('ul[data-task-list]')).toBeNull()
+  })
+
+  it('renders the list item attribute on the li', () => {
+    const { container } = render(<AIMarkdown>{'- a'}</AIMarkdown>)
+
+    expect(
+      container.querySelector('li[data-sl-ai-markdown-list-item]')
+    ).toBeTruthy()
+  })
+
+  it('renders a task list without bullets and with disabled Shoreline checkboxes', () => {
+    const { container } = render(
+      <AIMarkdown>{'- [x] done\n- [ ] todo'}</AIMarkdown>
+    )
+
+    expect(container.querySelector('ul[data-task-list]')).toBeTruthy()
+    expect(
+      container.querySelectorAll('[data-sl-ai-markdown-task-checkbox]')
+    ).toHaveLength(2)
+
+    const done = screen.getByRole('checkbox', { name: 'done' })
+    const todo = screen.getByRole('checkbox', { name: 'todo' })
+
+    expect(done).toBeChecked()
+    expect(done).toBeDisabled()
+    expect(todo).not.toBeChecked()
+    expect(todo).toBeDisabled()
+    expect(container.querySelector('label[data-sl-checkbox]')).toBeTruthy()
+  })
+
+  it('keeps cycling markers past three levels and inside a blockquote', () => {
+    const nested = ['- 1', '  - 2', '    - 3', '      - 4', '        - 5'].join(
+      '\n'
+    )
+    const { container } = render(<AIMarkdown>{nested}</AIMarkdown>)
+
+    expect(
+      container.querySelectorAll('ul[data-sl-ai-markdown-list]')
+    ).toHaveLength(5)
+
+    const quoted = render(<AIMarkdown>{'> - a'}</AIMarkdown>)
+
+    expect(
+      quoted.container.querySelector(
+        'blockquote[data-sl-ai-markdown-blockquote] ul[data-sl-ai-markdown-list]'
+      )
+    ).toBeTruthy()
+  })
+})
