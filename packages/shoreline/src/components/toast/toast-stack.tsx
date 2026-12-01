@@ -1,4 +1,5 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, FocusEvent } from 'react'
+import { useEffect, useRef } from 'react'
 import type { DefaultToastOptions } from 'react-hot-toast/headless'
 import { useToaster } from 'react-hot-toast/headless'
 
@@ -21,12 +22,80 @@ export function ToastStack(props: ToastStackProps) {
   } = props
 
   const { toasts, handlers } = useToaster(toastOptions)
+  const stackRef = useRef<HTMLDivElement>(null)
+  const hovered = useRef(false)
+  const focused = useRef(false)
+  const previousFocus = useRef<HTMLElement | null>(null)
+
+  const hasFocus = () =>
+    stackRef.current?.contains(document.activeElement) ?? false
+
+  // Timers stop while the pointer or the keyboard focus is in the stack, so
+  // there is time to reach an action; they resume once both have left.
+  const resume = () => {
+    if (!hovered.current && !focused.current) handlers.endPause()
+  }
+
+  const handleMouseEnter = () => {
+    hovered.current = true
+    handlers.startPause()
+  }
+
+  const handleMouseLeave = () => {
+    hovered.current = false
+    resume()
+  }
+
+  const handleFocus = (event: FocusEvent<HTMLDivElement>) => {
+    const from = event.relatedTarget
+
+    if (from instanceof HTMLElement && !event.currentTarget.contains(from)) {
+      previousFocus.current = from
+    }
+
+    focused.current = true
+    handlers.startPause()
+  }
+
+  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (event.currentTarget.contains(event.relatedTarget)) return
+
+    focused.current = false
+    resume()
+  }
+
+  // A toast closed from the keyboard hands the focus back to where it was,
+  // instead of leaving it on a button that is about to be removed.
+  const handleClose = () => {
+    if (!hasFocus()) return
+
+    const target = previousFocus.current
+
+    if (target?.isConnected) {
+      target.focus()
+    } else {
+      const active = document.activeElement as HTMLElement | null
+
+      active?.blur()
+    }
+  }
+
+  // A focused toast removed by code fires no blur: resume when that happens.
+  useEffect(() => {
+    if (focused.current && !hasFocus()) {
+      focused.current = false
+      resume()
+    }
+  }, [toasts])
 
   return (
     <div
       data-sl-toast-stack
-      onMouseEnter={handlers.startPause}
-      onMouseLeave={handlers.endPause}
+      ref={stackRef}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
       {...otherProps}
     >
       {toasts.map((t, index) => {
@@ -53,6 +122,12 @@ export function ToastStack(props: ToastStackProps) {
               id={t.id}
               loading={t.type === 'loading'}
               variant={(t as any).variant as any}
+              icon={
+                t.icon ?? toastOptions?.[t.type]?.icon ?? toastOptions?.icon
+              }
+              onClose={handleClose}
+              description={(t as any).description}
+              action={(t as any).action}
               {...t.ariaProps}
               {...toastOptions?.ariaProps}
             >

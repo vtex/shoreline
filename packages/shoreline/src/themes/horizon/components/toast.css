@@ -1,0 +1,158 @@
+/*
+ * AI Workspace toasts (admin-platform pull request #1170, Toast tab of the
+ * component gallery): a white box with an inner outline where the variant
+ * shows only in the icon colour, a 24px action and a 20px dismiss button.
+ * One line of message is 44px tall.
+ */
+[data-sl-toast] {
+  box-sizing: border-box;
+  gap: var(--sl-space-2);
+  width: 20rem;
+  max-width: 100%;
+  padding: var(--sl-space-3) var(--sl-space-2) var(--sl-space-3)
+    var(--sl-space-3);
+  border-radius: var(--sl-radius-2);
+  box-shadow: var(--sl-shadow-1);
+  color: var(--sl-fg-base);
+  font: var(--sl-text-caption-2-font);
+  font-weight: var(--sl-font-weight-medium);
+  letter-spacing: var(--sl-text-caption-2-letter-spacing);
+
+  /* An outline takes no room, so the box keeps its height. The negative
+   * offset draws it inside, where the Sunrise border is. */
+  &[data-variant] {
+    border: none;
+    outline: var(--sl-border-base);
+    outline-offset: calc(var(--sl-space-05) / -2);
+    background: var(--sl-bg-base);
+  }
+
+  & [data-sl-toast-icon-container] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--sl-space-4);
+    height: var(--sl-line-height-2);
+
+    & > svg,
+    & [data-sl-icon] {
+      width: var(--sl-space-4);
+      height: var(--sl-space-4);
+    }
+
+    & [data-sl-spinner] {
+      display: flex;
+    }
+  }
+
+  /* The message is 14/20 medium whether it is a string or JSX; the
+   * description and the action set their own type below. */
+  & [data-sl-toast-container],
+  & [data-sl-toast-message] {
+    font: var(--sl-font-weight-medium) var(--sl-font-size-2) /
+      var(--sl-line-height-2) var(--sl-font-family-sans);
+    letter-spacing: var(--sl-letter-spacing-1);
+  }
+
+  & [data-sl-toast-container] {
+    min-width: 0;
+    gap: var(--sl-space-05);
+    overflow-wrap: break-word;
+  }
+
+  /* The toast places its buttons itself; the Sunrise bleeds do not apply. */
+  & [data-sl-bleed] > [data-sl-bleed-content] {
+    margin: var(--sl-space-0);
+  }
+
+  & [data-sl-toast-description] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font: var(--sl-text-caption-2-font);
+    letter-spacing: var(--sl-text-caption-2-letter-spacing);
+    color: var(--sl-fg-base-soft);
+  }
+
+  /* Size and type for every Button variant; colours only where the
+   * reference draws them (secondary and primary). */
+  & [data-sl-toast-action] {
+    --sl-element-height: var(--sl-space-6);
+    height: var(--sl-space-6);
+    min-width: 0;
+    padding: var(--sl-space-0) var(--sl-space-2);
+    border-radius: calc(var(--sl-radius-1) * 0.75);
+    font: var(--sl-text-caption-2-font);
+    font-weight: var(--sl-font-weight-medium);
+    letter-spacing: var(--sl-text-caption-2-letter-spacing);
+    transition: background 0.15s;
+
+    /* Pinned against the Sunrise margin of the buttons without background. */
+    &[data-variant] {
+      margin: var(--sl-space-2) var(--sl-space-0) var(--sl-space-0);
+    }
+
+    &[data-variant="secondary"] {
+      background: var(--sl-bg-base);
+      box-shadow: inset 0 0 0 1px var(--sl-color-gray-3);
+      color: var(--sl-fg-base);
+
+      &:hover,
+      &:active {
+        background: var(--sl-bg-base-soft);
+        color: var(--sl-fg-base);
+      }
+
+      &:focus-visible {
+        box-shadow: var(--sl-focus-ring-accent);
+      }
+    }
+
+    &[data-variant="primary"] {
+      background: var(--sl-bg-accent-strong);
+      color: var(--sl-fg-inverted);
+
+      &:hover {
+        background: var(--sl-bg-accent-strong-hover);
+      }
+
+      &:active {
+        background: var(--sl-bg-accent-strong-pressed);
+      }
+
+      &:focus-visible {
+        box-shadow: var(--sl-focus-ring-accent);
+      }
+    }
+  }
+
+  & [data-sl-toast-dismiss] {
+    --sl-element-height: var(--sl-line-height-2);
+    flex-shrink: 0;
+    width: var(--sl-line-height-2);
+    height: var(--sl-line-height-2);
+    min-height: var(--sl-line-height-2);
+    padding: var(--sl-space-0);
+    border-radius: var(--sl-radius-1);
+    background: none;
+    color: var(--sl-fg-base-soft);
+
+    & svg,
+    & [data-sl-icon] {
+      width: var(--sl-space-3);
+      height: var(--sl-space-3);
+    }
+
+    &:hover,
+    &:active {
+      background: none;
+      color: var(--sl-fg-base);
+    }
+
+    /* Keeps the focus ring of the button, without its background. */
+    &:focus-visible {
+      background: none;
+    }
+  }
+}
