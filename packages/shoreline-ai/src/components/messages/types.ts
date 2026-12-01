@@ -78,6 +78,7 @@ export type AIMessageMessages = Partial<
     | 'copyMessage'
     | 'copyCode'
     | 'messageCopied'
+    | 'codeCopied'
     | 'copied',
     string
   >

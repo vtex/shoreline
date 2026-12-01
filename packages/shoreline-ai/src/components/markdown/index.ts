@@ -2,6 +2,10 @@ export { AIMarkdown } from './ai-markdown'
 export { AIMarkdownProvider } from './ai-markdown-provider'
 export { aiMarkdownComponents } from './default-components'
 export { AIMarkdownBlockquote } from './ai-markdown-blockquote'
+export {
+  AIMarkdownCodeBlock,
+  AIMarkdownCodeBlockCopy,
+} from './ai-markdown-code-block'
 export { AIMarkdownDivider } from './ai-markdown-divider'
 export { AIMarkdownHeading } from './ai-markdown-heading'
 export { AIMarkdownImage } from './ai-markdown-image'
@@ -10,6 +14,7 @@ export {
   AIMarkdownEmphasis,
   AIMarkdownStrong,
 } from './ai-markdown-inline'
+export { AIMarkdownInlineCode } from './ai-markdown-inline-code'
 export { AIMarkdownLink } from './ai-markdown-link'
 export {
   AIMarkdownListItem,
@@ -32,6 +37,12 @@ export type {
   AIMarkdownBlockquoteProps,
 } from './ai-markdown-blockquote'
 export type {
+  AIMarkdownCodeBlockCopyOptions,
+  AIMarkdownCodeBlockCopyProps,
+  AIMarkdownCodeBlockOptions,
+  AIMarkdownCodeBlockProps,
+} from './ai-markdown-code-block'
+export type {
   AIMarkdownDividerOptions,
   AIMarkdownDividerProps,
 } from './ai-markdown-divider'
@@ -51,6 +62,10 @@ export type {
   AIMarkdownStrongOptions,
   AIMarkdownStrongProps,
 } from './ai-markdown-inline'
+export type {
+  AIMarkdownInlineCodeOptions,
+  AIMarkdownInlineCodeProps,
+} from './ai-markdown-inline-code'
 export type {
   AIMarkdownLinkOptions,
   AIMarkdownLinkProps,

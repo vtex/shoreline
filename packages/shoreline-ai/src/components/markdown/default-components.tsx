@@ -1,4 +1,5 @@
 import { AIMarkdownBlockquote } from './ai-markdown-blockquote'
+import { AIMarkdownCodeBlock } from './ai-markdown-code-block'
 import { AIMarkdownDivider } from './ai-markdown-divider'
 import { AIMarkdownHeading } from './ai-markdown-heading'
 import type { AIMarkdownHeadingProps } from './ai-markdown-heading'
@@ -8,6 +9,7 @@ import {
   AIMarkdownEmphasis,
   AIMarkdownStrong,
 } from './ai-markdown-inline'
+import { AIMarkdownInlineCode } from './ai-markdown-inline-code'
 import { AIMarkdownLink } from './ai-markdown-link'
 import {
   AIMarkdownListItem,
@@ -73,6 +75,6 @@ export const aiMarkdownComponents: AIMarkdownComponents = {
   tr: AIMarkdownTableRow,
   th: AIMarkdownTableHeaderCell,
   td: AIMarkdownTableCell,
-  code: ({ children }) => <code data-sl-ai-markdown-code>{children}</code>,
-  pre: ({ children }) => <pre data-sl-ai-markdown-pre>{children}</pre>,
+  code: AIMarkdownInlineCode,
+  pre: AIMarkdownCodeBlock,
 }
