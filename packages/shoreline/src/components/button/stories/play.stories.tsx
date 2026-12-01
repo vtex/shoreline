@@ -6,7 +6,7 @@ export default {
   title: 'components/button',
   argTypes: {
     size: {
-      options: ['normal', 'large'],
+      options: ['small', 'normal', 'large'],
       control: { type: 'radio' },
       description: 'Increase or decrease padding.',
       defaultValue: 'normal',

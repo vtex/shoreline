@@ -75,7 +75,7 @@ export interface ButtonOptions {
    * Increase or decrease padding.
    * @default 'normal'
    */
-  size?: 'normal' | 'large'
+  size?: 'small' | 'normal' | 'large'
   /**
    * Change between color combinations.
    * @default 'secondary'
