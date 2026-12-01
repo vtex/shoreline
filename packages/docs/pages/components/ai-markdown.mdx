@@ -21,11 +21,11 @@ import '@vtex/shoreline/css'
 import '@vtex/shoreline-ai/css'
 ```
 
-Raw HTML in the source is not rendered: it shows as text. Links to an absolute `http` or `https` address open in a new tab. Single line breaks in a paragraph are kept.
+Raw HTML in the source is not rendered: it shows as text. Links to an absolute `http` or `https` address on another origin open in a new tab; see [AIMarkdownLink](/components/ai-markdown/ai-markdown-link). Images load from any `http` or `https` host; to restrict the hosts, replace `img` with a component that checks the address. Single line breaks in a paragraph are kept.
 
 ## Components
 
-Every element of the markdown has its own component. Each one forwards its props and its `ref`, so a wrapper can add behavior and keep the default look. Each one also accepts the `node` prop that the renderer passes, and never puts it in the DOM.
+Every element of the markdown has its own component. Each element component forwards its props and its `ref`, so a wrapper can add behavior and keep the default look. Each one also accepts the `node` prop that the renderer passes, and never puts it in the DOM.
 
 | Markdown | Tag key | Component | Renders |
 |----------|---------|-----------|---------|
@@ -81,6 +81,8 @@ Define a replacement component outside any render. A component created during re
 To add an element that a plugin emits, give its tag a component. Keys outside the default tags are accepted, and the value must be a component:
 
 ```tsx
+import type { ReactNode } from 'react'
+
 const Callout = ({ children }: { children?: ReactNode }) => (
   <aside>{children}</aside>
 )
@@ -93,7 +95,7 @@ const Callout = ({ children }: { children?: ReactNode }) => (
 Limits of the type of `components`:
 
 - For a tag outside the default set, an inline arrow function needs an annotation on its parameter, because there is no tag to take the props from.
-- A string value, such as `h1: 'h2'`, is accepted only for the tags where the type of `react-markdown` allows it. For a tag outside the default set, only components are accepted.
+- A value must be a component. The type rejects a string such as `h1: 'h2'` under every key, known or not, `pre: 'pre'` included. A type test covers this.
 - The `pre` key accepts `AIMarkdownCodeBlock` and wrappers of it, even though its root is a `div`. The component for `pre` receives props without a `ref`.
 
 ## Plugins
@@ -181,6 +183,18 @@ Inside a reasoning step (`[data-sl-ai-reasoning-content]`) the markdown is small
 - The whole table shrinks: header cells and the first cell of each row use `caption1`, the other cells use `caption2`, all in the soft color.
 - Code blocks use `caption2`. Inline code already uses `caption2`.
 - The space between paragraphs and around headings is `--sl-space-2`.
+
+A text font set on an ancestor of the thread also changes reasoning steps, because the reasoning rules read the same variable before their own default. To give reasoning steps their own value, set it on `[data-sl-ai-reasoning-content]`, which is closer to the text:
+
+```css
+[data-thread] {
+  --sl-ai-markdown-text-font: var(--sl-text-body-font); /* messages and reasoning */
+}
+
+[data-sl-ai-reasoning-content] {
+  --sl-ai-markdown-text-font: var(--sl-text-caption-1-font); /* reasoning only */
+}
+```
 
 ## Labels and languages
 

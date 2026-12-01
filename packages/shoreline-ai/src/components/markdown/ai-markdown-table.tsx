@@ -81,16 +81,17 @@ function cellAlignment(style: CSSProperties | undefined, align?: CellAlign) {
 
 /**
  * Table of markdown: a scroll wrapper around the Shoreline `Table`. The
- * column count comes from the markdown tree, so a replaced `thead` or `tr`
- * keeps the grid. Its props and `ref` are those of the wrapper `div`; the
- * wrapper is a focusable region named after the header row.
+ * column count comes from the `node` that react-markdown passes, so a replaced
+ * `thead` or `tr` keeps the grid. It is meant to be used through the element
+ * map (the `table` key): rendered by hand there is no `node`, the grid has no
+ * column widths and the region has no name. Its props and `ref` are those of
+ * the wrapper `div`; the wrapper is a focusable region named after the header
+ * row.
  *
  * @status experimental
  *
  * @example
- * <AIMarkdownTable>
- *   <AIMarkdownTableHeader>...</AIMarkdownTableHeader>
- * </AIMarkdownTable>
+ * <AIMarkdown components={{ table: AIMarkdownTable }}>{source}</AIMarkdown>
  */
 export const AIMarkdownTable: (
   props: AIMarkdownTableProps & RefAttributes<HTMLDivElement>

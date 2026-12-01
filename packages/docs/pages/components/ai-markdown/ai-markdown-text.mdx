@@ -8,13 +8,22 @@
 
 Inside the content of a task list item it renders a `div` instead of a `p`, with the same attribute and styles, so the checkbox is never inside a `p`.
 
-Its font comes from `--sl-ai-markdown-text-font` and `--sl-ai-markdown-text-letter-spacing`. Its bottom margin comes from `--sl-ai-markdown-block-gap`. Single line breaks are kept (`white-space: pre-wrap`).
+Its font comes from `--sl-ai-markdown-text-font` and `--sl-ai-markdown-text-letter-spacing`, and its color from `--sl-ai-markdown-color`. `variant` and `color` are not props; change them through the variables:
+
+```css
+[data-document] {
+  --sl-ai-markdown-text-font: var(--sl-text-emphasis-font);
+  --sl-ai-markdown-color: var(--sl-fg-base-soft);
+}
+```
+
+Its bottom margin comes from `--sl-ai-markdown-block-gap`. Single line breaks are kept (`white-space: pre-wrap`).
 
 ## Optional props
 
 <PropsDocs name="ai-markdown-text" />
 
-`AIMarkdownText` accepts the props of the Shoreline `Text` as a paragraph, such as `variant` and `color`, and forwards its `ref` to the `p`. It also accepts `node`, the syntax tree node that the renderer passes. It is never put in the DOM.
+`AIMarkdownText` accepts the props of the Shoreline `Text` as a paragraph, except `variant` and `color`, which are fixed, and forwards its `ref` to the `p`. It also accepts `node`, the syntax tree node that the renderer passes. It is never put in the DOM.
 
 ## Styling
 
