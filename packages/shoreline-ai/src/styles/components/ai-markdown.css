@@ -165,7 +165,7 @@
   }
 
   /*
-   * A link is the accent color, no underline, underlined on hover. The size
+   * A link is the accent color and underlined, in every state. The size
    * follows the text around it (a heading, a smaller paragraph): some themes
    * set a whole `font` shorthand on [data-sl-link] (horizon: emphasis, 14px),
    * so size, line height and letter spacing are keywords, and the weight is
@@ -180,7 +180,7 @@
     line-height: inherit;
     letter-spacing: inherit;
     color: var(--sl-ai-markdown-link-color, var(--sl-fg-accent));
-    text-decoration: none;
+    text-decoration: underline;
   }
 
   [data-sl-ai-markdown] [data-sl-ai-markdown-link][data-sl-link]:visited {
@@ -190,10 +190,6 @@
   [data-sl-ai-markdown] [data-sl-ai-markdown-link][data-sl-link]:hover,
   [data-sl-ai-markdown] [data-sl-ai-markdown-link][data-sl-link]:focus {
     color: var(--sl-ai-markdown-link-color, var(--sl-fg-accent-hover));
-  }
-
-  [data-sl-ai-markdown] [data-sl-ai-markdown-link][data-sl-link]:hover {
-    text-decoration: underline;
   }
 
   [data-sl-ai-markdown] [data-sl-ai-markdown-blockquote] {
