@@ -8,7 +8,7 @@
 
 The alignment of a GFM column (`:---`, `:---:`, `---:`) arrives as a `text-align` style. The cell reads it and does not forward that style: `left` becomes `align="start"`, `right` becomes `align="end"`, and `center` sets `data-align="center"`, because the Shoreline cell has no center value. The `align` prop takes the `th` values too and uses them when there is no style.
 
-The children go in one `span` that carries the width limit of the text. Header cells use the `emphasis` font.
+The children go in one `span` that carries the width limit of the text. Header cells use the same font as body cells (`--sl-ai-markdown-text-font`, regular weight) and differ only by the soft color.
 
 ## Optional props
 
