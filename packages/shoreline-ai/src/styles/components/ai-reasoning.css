@@ -292,6 +292,33 @@
     );
   }
 
+  /* Bold text takes the caption-1 weight and size of a reasoning step. */
+  [data-sl-ai-reasoning-content]
+    [data-sl-ai-markdown]
+    [data-sl-ai-markdown-strong] {
+    font: var(--sl-ai-markdown-strong-font, var(--sl-text-caption-1-font));
+    letter-spacing: var(--sl-text-caption-1-letter-spacing);
+  }
+
+  /*
+   * The whole table shrinks: header cells and the first cell of each row in
+   * caption-1, the others in caption-2, all in the soft foreground. Each rule
+   * carries the markdown and the Shoreline cell attribute plus the first-cell
+   * pseudo-class, one class more than the matching rule of ai-markdown.css.
+   */
+  [data-sl-ai-reasoning-content]
+    [data-sl-ai-markdown]
+    [data-sl-ai-markdown-table]
+    [data-sl-ai-markdown-table-header-cell][data-sl-table-header-cell],
+  [data-sl-ai-reasoning-content]
+    [data-sl-ai-markdown]
+    [data-sl-ai-markdown-table]
+    [data-sl-ai-markdown-table-cell][data-sl-table-cell]:nth-child(1) {
+    font: var(--sl-text-caption-1-font);
+    letter-spacing: var(--sl-text-caption-1-letter-spacing);
+    color: var(--sl-ai-markdown-color, var(--sl-fg-base-soft));
+  }
+
   [data-sl-ai-reasoning-content]
     [data-sl-ai-markdown]
     [data-sl-ai-markdown-table]
@@ -301,6 +328,7 @@
       --sl-ai-markdown-text-letter-spacing,
       var(--sl-text-caption-2-letter-spacing)
     );
+    color: var(--sl-ai-markdown-color, var(--sl-fg-base-soft));
   }
 
   /*
