@@ -17,6 +17,14 @@ export {
   AIMarkdownTaskCheckbox,
   AIMarkdownUnorderedList,
 } from './ai-markdown-list'
+export {
+  AIMarkdownTable,
+  AIMarkdownTableBody,
+  AIMarkdownTableCell,
+  AIMarkdownTableHeader,
+  AIMarkdownTableHeaderCell,
+  AIMarkdownTableRow,
+} from './ai-markdown-table'
 export { AIMarkdownText } from './ai-markdown-text'
 
 export type {
@@ -57,6 +65,20 @@ export type {
   AIMarkdownUnorderedListOptions,
   AIMarkdownUnorderedListProps,
 } from './ai-markdown-list'
+export type {
+  AIMarkdownTableBodyOptions,
+  AIMarkdownTableBodyProps,
+  AIMarkdownTableCellOptions,
+  AIMarkdownTableCellProps,
+  AIMarkdownTableHeaderCellOptions,
+  AIMarkdownTableHeaderCellProps,
+  AIMarkdownTableHeaderOptions,
+  AIMarkdownTableHeaderProps,
+  AIMarkdownTableOptions,
+  AIMarkdownTableProps,
+  AIMarkdownTableRowOptions,
+  AIMarkdownTableRowProps,
+} from './ai-markdown-table'
 export type {
   AIMarkdownTextOptions,
   AIMarkdownTextProps,
