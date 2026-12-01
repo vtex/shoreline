@@ -27,4 +27,4 @@ It reads the message it is rendered for, so it only works inside a template of `
 | `[data-sl-ai-message]` | The row of one message. It has `data-sl-ai-message-role` (`user` or `assistant`) |
 | `[data-sl-ai-message-content]` | The content of the message, which wraps the children. For the user it is the bubble |
 
-`[data-sl-ai-message]` uses `content-visibility: auto`, with padding and a negative margin that cancel each other. Do not override its `padding`, `margin` or `box-sizing`. See [Long threads](/components/ai-messages#long-threads).
+Inside a thread viewport, `[data-sl-ai-message]` uses `content-visibility: auto`, with padding and a negative margin that cancel each other. Do not override its `padding`, `margin` or `box-sizing` there. See [Long threads](/components/ai-messages#long-threads).

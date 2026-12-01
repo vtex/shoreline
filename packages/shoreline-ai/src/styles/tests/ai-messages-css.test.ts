@@ -127,6 +127,19 @@ describe('ai-messages.css actions bar', () => {
     ).toContain('gap: var(--sl-space-3)')
   })
 
+  it('contains message rows only inside a thread viewport', () => {
+    const selectors = [
+      ...css.matchAll(/([^{}]+)\{[^{}]*content-visibility/g),
+    ].map(([, selector]) => selector.replace(/\/\*[\s\S]*?\*\//g, '').trim())
+
+    expect(selectors).toEqual([
+      '[data-sl-ai-thread-viewport] [data-sl-ai-message]',
+    ])
+    // Outside a viewport the row is as wide as its content: no negative
+    // margin on the bare row selector.
+    expect(css).not.toMatch(/\n {2}\[data-sl-ai-message\] \{/)
+  })
+
   it('reserves no room for a floating bar in the message row', () => {
     const row = ruleBody([css], '[data-sl-ai-message] ')
 
