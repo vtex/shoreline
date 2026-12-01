@@ -1,34 +1,8 @@
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const css = readFileSync(
-  resolve(__dirname, '../components/ai-markdown.css'),
-  'utf8'
-)
+import { loadCss } from './css-test-utils'
 
-/** The stylesheet with whitespace collapsed, so formatting does not matter. */
-const flat = css
-  .replace(/\s+/g, ' ')
-  .replace(/\( /g, '(')
-  .replace(/,? \)/g, ')')
-
-const rules = [
-  ...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g),
-].map(([, selector, body]) => ({
-  selector: selector.replace(/\s+/g, ' ').trim(),
-  body,
-}))
-
-/** Returns the declaration block of every rule whose selector list has `selector` as an entry. */
-function ruleFor(selector: string): string {
-  return rules
-    .filter((rule) =>
-      rule.selector.split(',').some((part) => part.trim() === selector)
-    )
-    .map((rule) => rule.body)
-    .join('\n')
-}
+const { css, flat, rules, ruleFor } = loadCss('ai-markdown.css')
 
 const levels = [1, 2, 3, 4, 5, 6]
 

@@ -1,4 +1,8 @@
-import type { ComponentPropsWithoutRef, ComponentType, ReactNode } from 'react'
+import type {
+  ComponentPropsWithoutRef,
+  JSXElementConstructor,
+  ReactNode,
+} from 'react'
 import type { Components, Options } from 'react-markdown'
 
 /**
@@ -7,7 +11,7 @@ import type { Components, Options } from 'react-markdown'
  * key, and it receives that tag's props.
  */
 export type AIMarkdownComponents = Partial<Components> &
-  Record<string, ComponentType<never> | undefined>
+  Record<string, JSXElementConstructor<never> | undefined>
 
 export interface AIMarkdownOptions {
   /** Markdown source string. */

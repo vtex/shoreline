@@ -4,7 +4,6 @@ import { describe, expect, it, render, vi } from '@vtex/shoreline-test-utils'
 import { AIMarkdown } from '../ai-markdown'
 import { AIMarkdownLink } from '../ai-markdown-link'
 import type { AIMarkdownLinkProps } from '../ai-markdown-link'
-import type { AIMarkdownComponents } from '../types'
 
 const SOURCE = [
   '# h1',
@@ -55,11 +54,7 @@ describe('markdown text elements', () => {
     Wrapped.displayName = 'Wrapped'
 
     const { container } = render(
-      <AIMarkdown
-        components={{ a: Wrapped } as unknown as AIMarkdownComponents}
-      >
-        {'[l](/a)'}
-      </AIMarkdown>
+      <AIMarkdown components={{ a: Wrapped }}>{'[l](/a)'}</AIMarkdown>
     )
     const a = container.querySelector('a')
 
