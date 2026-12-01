@@ -6,7 +6,7 @@
 <AIMarkdownInlineCode>pnpm build</AIMarkdownInlineCode>
 ```
 
-Inline code uses the `caption2` font, the code font family (`--sl-ai-markdown-code-font-family`) and the background `--sl-ai-markdown-code-bg`.
+Inline code uses the `caption2` font, which is the sans family of the theme, not a monospace one, in the soft color on the background `--sl-ai-markdown-code-bg`. It has 2px of space on each side, so it does not touch the words around it. `--sl-ai-markdown-code-font-family` applies to code blocks only.
 
 Inside an `AIMarkdownCodeBlock` it has no `data-sl-ai-markdown-inline-code` attribute. A `code` inside any `pre`, including the `pre` of a custom component, also has the inline look reset by the stylesheet.
 

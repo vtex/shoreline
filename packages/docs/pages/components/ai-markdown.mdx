@@ -35,7 +35,7 @@ Every element of the markdown has its own component, and each one has a page wit
 
 ### Headings
 
-`h1` to `h6` · [AIMarkdownHeading](/components/ai-markdown/ai-markdown-heading). A Shoreline `Heading`. All six levels look the same, in `display3`; the level only picks the element.
+`h1` to `h6` · [AIMarkdownHeading](/components/ai-markdown/ai-markdown-heading). A Shoreline `Heading`. All six levels look the same, in `display3`; the level only picks the element and the space above: 40px for `h1`, 32px for `h2` and 24px for `h3` to `h6`. The space below is 8px, and a heading at the start of the answer has no space above.
 
 <Preview name="ai-markdown-headings" />
 
@@ -47,13 +47,13 @@ Every element of the markdown has its own component, and each one has a page wit
 
 ### Link
 
-`a` · [AIMarkdownLink](/components/ai-markdown/ai-markdown-link). A Shoreline `Link`. A link to another origin opens in a new tab.
+`a` · [AIMarkdownLink](/components/ai-markdown/ai-markdown-link). A Shoreline `Link` in the accent color (`--sl-ai-markdown-link-color`), with no underline until hover. A link to another origin opens in a new tab.
 
 <Preview name="ai-markdown-link" />
 
 ### List
 
-`ul` · [AIMarkdownUnorderedList](/components/ai-markdown/ai-markdown-unordered-list), `li` · [AIMarkdownListItem](/components/ai-markdown/ai-markdown-list-item). The marker changes with the depth: disc, circle, then square.
+`ul` · [AIMarkdownUnorderedList](/components/ai-markdown/ai-markdown-unordered-list), `li` · [AIMarkdownListItem](/components/ai-markdown/ai-markdown-list-item). The marker changes with the depth: disc, circle, then square. Items are 8px apart (`--sl-ai-markdown-list-gap`).
 
 <Preview name="ai-markdown-list" />
 
@@ -65,13 +65,13 @@ Every element of the markdown has its own component, and each one has a page wit
 
 ### Task list
 
-`input` · [AIMarkdownTaskCheckbox](/components/ai-markdown/ai-markdown-task-checkbox). A Shoreline `Checkbox`, disabled, with no bullet.
+`input` · [AIMarkdownTaskCheckbox](/components/ai-markdown/ai-markdown-task-checkbox). A Shoreline `Checkbox`, disabled, with no bullet. Its box has half the radius of `--sl-radius-1`, so it stays almost square in every theme (`--sl-ai-markdown-task-checkbox-radius`).
 
 <Preview name="ai-markdown-task-list" />
 
 ### Table
 
-`table` · [AIMarkdownTable](/components/ai-markdown/ai-markdown-table), over the Shoreline `Table`. The first column uses the `action` text style. A table wider than its container scrolls inside its own wrapper. Its parts are [AIMarkdownTableHeader](/components/ai-markdown/ai-markdown-table-header), [AIMarkdownTableBody](/components/ai-markdown/ai-markdown-table-body), [AIMarkdownTableRow](/components/ai-markdown/ai-markdown-table-row), [AIMarkdownTableHeaderCell](/components/ai-markdown/ai-markdown-table-header-cell) and [AIMarkdownTableCell](/components/ai-markdown/ai-markdown-table-cell).
+`table` · [AIMarkdownTable](/components/ai-markdown/ai-markdown-table), over the Shoreline `Table`. Every cell, the first column included, is regular weight in the `body` text style; header cells differ only by the soft color. A table wider than its container scrolls inside its own wrapper. Its parts are [AIMarkdownTableHeader](/components/ai-markdown/ai-markdown-table-header), [AIMarkdownTableBody](/components/ai-markdown/ai-markdown-table-body), [AIMarkdownTableRow](/components/ai-markdown/ai-markdown-table-row), [AIMarkdownTableHeaderCell](/components/ai-markdown/ai-markdown-table-header-cell) and [AIMarkdownTableCell](/components/ai-markdown/ai-markdown-table-cell).
 
 <Preview name="ai-markdown-table" />
 
@@ -179,21 +179,23 @@ All the variables are optional. Set them on `[data-sl-ai-markdown]` or on any el
 |----------|---------|-----------------|
 | `--sl-ai-markdown-max-width` | `none` | The maximum width of paragraphs, headings, lists and quotes |
 | `--sl-ai-markdown-color` | `var(--sl-fg-base)` | The text color. Table cells read it too; without it, header cells keep `var(--sl-fg-base-soft)` |
+| `--sl-ai-markdown-link-color` | `var(--sl-fg-accent)` | The color of links. On hover it replaces `var(--sl-fg-accent-hover)` too |
 | `--sl-ai-markdown-block-gap` | `var(--sl-space-4)` | The space after a paragraph |
 | `--sl-ai-markdown-block-gap-tight` | `var(--sl-space-2)` | The space above and below lists, quotes, code blocks, tables and images |
-| `--sl-ai-markdown-text-font` | `var(--sl-text-body-font)` | The font of paragraphs, list items, list markers and table cells (the first cell of a row keeps the `action` font) |
+| `--sl-ai-markdown-text-font` | `var(--sl-text-body-font)` | The font of paragraphs, list items, list markers and table cells, header cells included |
 | `--sl-ai-markdown-text-letter-spacing` | `var(--sl-text-body-letter-spacing)` | The letter spacing for the same elements |
 | `--sl-ai-markdown-heading-font` | `var(--sl-text-display-3-font)` | The font of all headings |
 | `--sl-ai-markdown-heading-letter-spacing` | `var(--sl-text-display-3-letter-spacing)` | The letter spacing of all headings |
-| `--sl-ai-markdown-heading-space-top` | `var(--sl-space-4)` | The space above all headings |
+| `--sl-ai-markdown-heading-space-top` | `var(--sl-space-6)` | The space above all headings. Once set, it also replaces the built-in 40px of `h1` and 32px of `h2`, unless those levels have their own variable |
 | `--sl-ai-markdown-heading-space-bottom` | `var(--sl-space-2)` | The space below all headings |
 | `--sl-ai-markdown-heading-1-font` to `--sl-ai-markdown-heading-6-font` | The value of `--sl-ai-markdown-heading-font` | The font of one level |
 | `--sl-ai-markdown-heading-1-letter-spacing` to `--sl-ai-markdown-heading-6-letter-spacing` | The value of `--sl-ai-markdown-heading-letter-spacing` | The letter spacing of one level |
-| `--sl-ai-markdown-heading-1-space-top` to `--sl-ai-markdown-heading-6-space-top` | The value of `--sl-ai-markdown-heading-space-top` | The space above one level |
+| `--sl-ai-markdown-heading-1-space-top` to `--sl-ai-markdown-heading-6-space-top` | The value of `--sl-ai-markdown-heading-space-top`; without it, `var(--sl-space-10)` for level 1, `var(--sl-space-8)` for level 2 and `var(--sl-space-6)` for levels 3 to 6 | The space above one level |
 | `--sl-ai-markdown-strong-font` | `var(--sl-text-emphasis-font)` | Bold text inside paragraphs, list items and quotes. Inside a heading, bold text uses the font of the heading |
 | `--sl-ai-markdown-list-indent` | `var(--sl-space-6)` | The padding at the start of a list |
-| `--sl-ai-markdown-list-gap` | `var(--sl-space-1)` | The space between list items |
-| `--sl-ai-markdown-code-font-family` | `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` | The font family of inline code and code blocks |
+| `--sl-ai-markdown-list-gap` | `var(--sl-space-2)` | The space between list items |
+| `--sl-ai-markdown-code-font-family` | `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` | The font family of code blocks. Inline code uses the sans family of its text style |
+| `--sl-ai-markdown-task-checkbox-radius` | `calc(var(--sl-radius-1) / 2)` | The corner radius of the box of a task checkbox |
 | `--sl-ai-markdown-code-bg` | `var(--sl-bg-base-soft)` | The background of inline code and code blocks |
 | `--sl-ai-markdown-code-block-max-height` | `40rem` | The height of a code block before it scrolls |
 | `--sl-ai-markdown-blockquote-border-width` | `0.1875rem` | The width of the bar of a quote |
@@ -205,7 +207,7 @@ The font variables take a whole `font` shorthand, so pair each one with its lett
 
 ### Document look for one surface
 
-A page that shows a document, not a chat answer, can use larger headings. Set the variables on the container of that surface only:
+A page that shows a document, not a chat answer, can use larger headings and more air between blocks. Set the variables on the container of that surface only. The space above headings is already 40px, 32px and 24px by default, so the recipe changes the fonts, the space after paragraphs and the space between list items:
 
 ```css
 [data-document] {
@@ -213,9 +215,8 @@ A page that shows a document, not a chat answer, can use larger headings. Set th
   --sl-ai-markdown-heading-1-letter-spacing: var(--sl-text-display-1-letter-spacing);
   --sl-ai-markdown-heading-2-font: var(--sl-text-display-2-font);
   --sl-ai-markdown-heading-2-letter-spacing: var(--sl-text-display-2-letter-spacing);
-  --sl-ai-markdown-heading-1-space-top: var(--sl-space-10);
-  --sl-ai-markdown-heading-2-space-top: var(--sl-space-8);
-  --sl-ai-markdown-heading-space-top: var(--sl-space-6);
+  --sl-ai-markdown-block-gap: var(--sl-space-6);
+  --sl-ai-markdown-list-gap: var(--sl-space-3);
 }
 ```
 
