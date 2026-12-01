@@ -17,9 +17,7 @@ export type AIMarkdownComponents = Omit<Partial<Components>, 'pre'> & {
    * props without it. That lets a component whose root is a `div`, such as
    * `AIMarkdownCodeBlock`, be used here with its own `HTMLDivElement` ref.
    */
-  pre?:
-    | 'pre'
-    | ComponentType<Omit<ComponentPropsWithoutRef<'pre'>, 'ref'> & ExtraProps>
+  pre?: 'pre' | ComponentType<ComponentPropsWithoutRef<'pre'> & ExtraProps>
 } & Record<string, JSXElementConstructor<never> | undefined>
 
 export interface AIMarkdownOptions {
