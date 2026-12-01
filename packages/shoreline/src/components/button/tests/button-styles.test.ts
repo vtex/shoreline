@@ -99,6 +99,34 @@ describe('horizon button stylesheet', () => {
     )
   })
 
+  it('keeps the ContextualHelp trigger transparent and without a contour', () => {
+    const { css } = horizon()
+    const trigger = block(
+      css,
+      '[data-sl-contextual-help] > [data-sl-contextual-help-trigger]'
+    )
+
+    expect(trigger).toContain('background: transparent')
+    expect(trigger).toContain('outline: none')
+    expect(block(trigger, '&:is(:hover, :focus-visible)')).toContain(
+      'background: transparent'
+    )
+    // Same specificity as the secondary rules, so it must come after them.
+    expect(css.indexOf('[data-sl-contextual-help]')).toBeGreaterThan(
+      css.indexOf('&[data-variant="secondary"]')
+    )
+  })
+
+  it('keeps selected Calendar cells square', () => {
+    const { css } = horizon()
+    const selector = '[data-sl-calendar-cell-button][data-selected="true"]'
+
+    expect(block(css, selector)).toContain('border-radius: 0')
+    expect(css.indexOf(selector)).toBeGreaterThan(
+      css.indexOf('&[data-size="normal"]')
+    )
+  })
+
   it('overrides every IconButton size after the Button sizes', () => {
     const { icon } = horizon()
 

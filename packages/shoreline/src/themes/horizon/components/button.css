@@ -115,3 +115,24 @@
     --sl-element-space-left: var(--sl-space-2);
   }
 }
+
+/*
+ * Buttons that other components build on keep their own look. Their rules
+ * have the same specificity as the Horizon rules above and sit earlier in
+ * the layer, so the Horizon rules would win. They are pinned again here.
+ */
+[data-sl-contextual-help] > [data-sl-contextual-help-trigger] {
+  background: transparent;
+  outline: none;
+
+  &:is(:hover, :focus-visible),
+  &[aria-expanded="true"] {
+    background: transparent;
+  }
+}
+
+/* A selected range is one continuous band; the start and end cells round
+ * their outer corners with longhands that keep winning. */
+[data-sl-calendar-cell-button][data-selected="true"] {
+  border-radius: 0;
+}
