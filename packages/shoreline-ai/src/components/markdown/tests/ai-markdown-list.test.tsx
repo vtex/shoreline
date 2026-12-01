@@ -177,6 +177,16 @@ describe('AIMarkdown list elements', () => {
     ).toBeTruthy()
   })
 
+  it('marks the content of an item so the text font reaches it', () => {
+    const { container } = render(<AIMarkdown>{'- a'}</AIMarkdown>)
+
+    expect(
+      container.querySelector(
+        'li[data-sl-ai-markdown-list-item] > div[data-sl-ai-markdown-list-item-content][data-sl-text]'
+      )
+    ).toBeTruthy()
+  })
+
   it('renders a task list without bullets and with disabled Shoreline checkboxes', () => {
     const { container } = render(
       <AIMarkdown>{'- [x] done\n- [ ] todo'}</AIMarkdown>
