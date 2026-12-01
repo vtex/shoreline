@@ -17,7 +17,7 @@ The example opens the panel from the start: the reasoning text, then the `search
 
 ## Reasoning text
 
-`AIReasoningText` draws one reasoning step as markdown, with [AIMarkdown](/components/ai-messages/ai-markdown), in the `caption2` style and the soft foreground color. It reads the current reasoning part, so it only works where `AIMessageParts` renders a reasoning part: in the default content, or in what a [custom part renderer](/components/ai-messages/ai-message-parts#custom-parts) returns for a part with `meta.placement === 'cot'`. It has no props of its own and accepts the props of a `div`.
+`AIReasoningText` draws one reasoning step as markdown, with [AIMarkdown](/components/ai-markdown), in the `caption2` style and the soft foreground color. It reads the current reasoning part, so it only works where `AIMessageParts` renders a reasoning part: in the default content, or in what a [custom part renderer](/components/ai-messages/ai-message-parts#custom-parts) returns for a part with `meta.placement === 'cot'`. It has no props of its own and accepts the props of a `div`.
 
 ## Tool steps
 

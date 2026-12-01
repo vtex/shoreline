@@ -1,0 +1,23 @@
+# AIMarkdownTableRow
+
+<ComponentDescription>A row of a markdown table, drawn with the Shoreline TableRow.</ComponentDescription>
+
+```tsx
+<AIMarkdownTableRow>
+  <AIMarkdownTableCell>Cell</AIMarkdownTableCell>
+</AIMarkdownTableRow>
+```
+
+## Optional props
+
+<PropsDocs name="ai-markdown-table-row" />
+
+It accepts the props of the Shoreline `TableRow` and forwards its `ref` to it. It also accepts `node`, the syntax tree node that the renderer passes. It is never put in the DOM.
+
+## Styling
+
+| Attribute | Region |
+|-----------|--------|
+| `[data-sl-ai-markdown-table-row]` | The row |
+
+The variables that change it are in [AIMarkdown](/components/ai-markdown#css-variables).

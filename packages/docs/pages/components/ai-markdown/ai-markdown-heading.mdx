@@ -1,0 +1,29 @@
+# AIMarkdownHeading
+
+<ComponentDescription>A heading of markdown, drawn with the Shoreline Heading. The level picks the element, from h1 to h6.</ComponentDescription>
+
+```tsx
+<AIMarkdownHeading level={2}>Late orders</AIMarkdownHeading>
+```
+
+The default `variant` is `display3` for every level, and you can override it. To change the size of a level for all headings, set the variables `--sl-ai-markdown-heading-1-font` to `--sl-ai-markdown-heading-6-font` instead; see [CSS variables](/components/ai-markdown#css-variables). A heading has no top margin when it is the first element of the markdown.
+
+The default map uses six named components that set the level, one for each of `h1` to `h6`.
+
+## Required props
+
+<PropsDocs name="ai-markdown-heading" required />
+
+## Optional props
+
+<PropsDocs name="ai-markdown-heading" />
+
+`AIMarkdownHeading` also accepts the props of the Shoreline `Heading`, except `level`, which is its own prop. It forwards its `ref` to the heading. It also accepts `node`, the syntax tree node that the renderer passes. It is never put in the DOM.
+
+## Styling
+
+| Attribute | Region |
+|-----------|--------|
+| `[data-sl-ai-markdown-heading]` | The heading, with `data-level` from `1` to `6`. It also has the Shoreline `data-sl-heading` attribute |
+
+The variables that change it are in [AIMarkdown](/components/ai-markdown#css-variables).

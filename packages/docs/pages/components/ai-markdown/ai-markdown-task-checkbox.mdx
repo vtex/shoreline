@@ -1,0 +1,25 @@
+# AIMarkdownTaskCheckbox
+
+<ComponentDescription>The checkbox of a task list item, drawn with the Shoreline Checkbox. It is always disabled and shows the state of the source.</ComponentDescription>
+
+```tsx
+<AIMarkdownTaskCheckbox checked />
+```
+
+It ignores the `type` that the renderer passes. Inside the list item of a task, its accessible name is the text of the item. The `value` prop is wider than the one of the Shoreline `Checkbox`, so the component fits the `input` key of `components`; it is converted to a string.
+
+The disabled look is the default of the Shoreline `Checkbox`.
+
+## Optional props
+
+<PropsDocs name="ai-markdown-task-checkbox" />
+
+`AIMarkdownTaskCheckbox` also accepts the props of the Shoreline `Checkbox`, except `value`, which is its own prop. It forwards its `ref` to the root of the checkbox. It also accepts `node`, the syntax tree node that the renderer passes. It is never put in the DOM.
+
+## Styling
+
+| Attribute | Region |
+|-----------|--------|
+| `[data-sl-ai-markdown-task-checkbox]` | The checkbox input of a task item |
+
+The variables that change it are in [AIMarkdown](/components/ai-markdown#css-variables).

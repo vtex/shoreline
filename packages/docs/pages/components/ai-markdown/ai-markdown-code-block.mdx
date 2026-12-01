@@ -1,0 +1,54 @@
+# AIMarkdownCodeBlock
+
+<ComponentDescription>A code block of markdown: a div with a copy button and the code in a pre. The code is plain, with no highlighter.</ComponentDescription>
+
+```tsx
+<AIMarkdownCodeBlock>
+  <code className="language-js">const a = 1</code>
+</AIMarkdownCodeBlock>
+```
+
+Indented code and fenced code with no language both arrive as a code block. `data-language` is set only when the code has a `language-*` class.
+
+`ref` and every other prop go to the root `div`. The `pre` is internal, and the children (the `code` element) render inside it. The props are the attributes of an element in general and not of a `div`, so the component also fits the `pre` key of `components`.
+
+Pass `actions` to replace the copy button, or `actions={null}` to render none. To keep the button and add something, render `AIMarkdownCodeBlockCopy` inside your `actions`:
+
+```tsx
+function LabeledCodeBlock(props: AIMarkdownCodeBlockProps) {
+  return (
+    <AIMarkdownCodeBlock
+      {...props}
+      actions={
+        <>
+          <span>Shell</span>
+          <AIMarkdownCodeBlockCopy onCopied={(code) => track('copy', code)} />
+        </>
+      }
+    />
+  )
+}
+
+<AIMarkdownProvider components={{ pre: LabeledCodeBlock }}>
+  <AIMarkdown>{source}</AIMarkdown>
+</AIMarkdownProvider>
+```
+
+The block is as tall as `--sl-ai-markdown-code-block-max-height` (default `40rem`) and then scrolls. The copy button shows on hover and on focus, and always on devices without hover.
+
+To highlight the code, see the [highlighting recipe](/components/ai-markdown#syntax-highlighting-for-a-whole-thread).
+
+## Optional props
+
+<PropsDocs name="ai-markdown-code-block" />
+
+`AIMarkdownCodeBlock` accepts the HTML attributes of an element. Its `ref` is the root `div`. It also accepts `node`, the syntax tree node that the renderer passes. It is never put in the DOM.
+
+## Styling
+
+| Attribute | Region |
+|-----------|--------|
+| `[data-sl-ai-markdown-code-block]` | The root `div`. It has `data-language` when the code has a language |
+| `[data-sl-ai-markdown-code-block] pre` | The code area |
+
+The variables that change it are in [AIMarkdown](/components/ai-markdown#css-variables).
