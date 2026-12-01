@@ -165,6 +165,68 @@
     color: var(--sl-fg-base-soft);
   }
 
+  [data-sl-ai-markdown] [data-sl-ai-markdown-list] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sl-ai-markdown-list-gap, var(--sl-space-1));
+    margin-block: var(--sl-ai-markdown-block-gap-tight, var(--sl-space-2));
+    padding-inline-start: var(--sl-ai-markdown-list-indent, var(--sl-space-6));
+    max-width: var(--sl-ai-markdown-max-width, none);
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-list][data-type="ordered"] {
+    list-style-type: decimal;
+  }
+
+  /* Markers by depth: disc, circle, then square for every deeper level. */
+  [data-sl-ai-markdown] [data-sl-ai-markdown-list][data-type="unordered"] {
+    list-style-type: disc;
+  }
+
+  [data-sl-ai-markdown]
+    [data-sl-ai-markdown-list]
+    [data-sl-ai-markdown-list][data-type="unordered"] {
+    list-style-type: circle;
+  }
+
+  [data-sl-ai-markdown]
+    [data-sl-ai-markdown-list]
+    [data-sl-ai-markdown-list]
+    [data-sl-ai-markdown-list][data-type="unordered"] {
+    list-style-type: square;
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-list] [data-sl-ai-markdown-list] {
+    padding-inline-start: var(--sl-space-5);
+    margin-block: var(--sl-space-2) 0;
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-list][data-task-list] {
+    list-style: none;
+    padding-inline-start: 0;
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-list-item] {
+    padding-inline-start: var(--sl-space-1);
+    margin: 0;
+  }
+
+  /*
+   * A paragraph that ends a list item has no bottom margin, so the list gap
+   * is the only space between items. :nth-last-child(1) is :last-child; it
+   * keeps the edge reset the only rule that uses :last-child.
+   */
+  [data-sl-ai-markdown]
+    [data-sl-ai-markdown-list-item]
+    [data-sl-ai-markdown-text]:nth-last-child(1) {
+    margin-block-end: 0;
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-task-checkbox] {
+    margin-inline-end: var(--sl-space-2);
+    vertical-align: middle;
+  }
+
   [data-sl-ai-markdown] [data-sl-ai-markdown-divider] {
     margin-block: var(--sl-ai-markdown-divider-space, var(--sl-space-2));
   }
