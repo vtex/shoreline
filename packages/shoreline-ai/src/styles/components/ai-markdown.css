@@ -31,7 +31,7 @@
   }
 
   [data-sl-ai-markdown] [data-sl-ai-markdown-heading][data-sl-heading] {
-    margin: var(--sl-ai-markdown-heading-space-top, var(--sl-space-4)) 0
+    margin: var(--sl-ai-markdown-heading-space-top, var(--sl-space-6)) 0
       var(--sl-ai-markdown-heading-space-bottom, var(--sl-space-2));
     max-width: var(--sl-ai-markdown-max-width, none);
     font: var(--sl-ai-markdown-heading-font, var(--sl-text-display-3-font));
@@ -55,7 +55,7 @@
     );
     margin-block-start: var(
       --sl-ai-markdown-heading-1-space-top,
-      var(--sl-ai-markdown-heading-space-top, var(--sl-space-4))
+      var(--sl-ai-markdown-heading-space-top, var(--sl-space-10))
     );
   }
 
@@ -73,7 +73,7 @@
     );
     margin-block-start: var(
       --sl-ai-markdown-heading-2-space-top,
-      var(--sl-ai-markdown-heading-space-top, var(--sl-space-4))
+      var(--sl-ai-markdown-heading-space-top, var(--sl-space-8))
     );
   }
 
@@ -91,7 +91,7 @@
     );
     margin-block-start: var(
       --sl-ai-markdown-heading-3-space-top,
-      var(--sl-ai-markdown-heading-space-top, var(--sl-space-4))
+      var(--sl-ai-markdown-heading-space-top, var(--sl-space-6))
     );
   }
 
@@ -109,7 +109,7 @@
     );
     margin-block-start: var(
       --sl-ai-markdown-heading-4-space-top,
-      var(--sl-ai-markdown-heading-space-top, var(--sl-space-4))
+      var(--sl-ai-markdown-heading-space-top, var(--sl-space-6))
     );
   }
 
@@ -127,7 +127,7 @@
     );
     margin-block-start: var(
       --sl-ai-markdown-heading-5-space-top,
-      var(--sl-ai-markdown-heading-space-top, var(--sl-space-4))
+      var(--sl-ai-markdown-heading-space-top, var(--sl-space-6))
     );
   }
 
@@ -145,7 +145,7 @@
     );
     margin-block-start: var(
       --sl-ai-markdown-heading-6-space-top,
-      var(--sl-ai-markdown-heading-space-top, var(--sl-space-4))
+      var(--sl-ai-markdown-heading-space-top, var(--sl-space-6))
     );
   }
 
@@ -165,15 +165,35 @@
   }
 
   /*
-   * A link takes the size of the text around it and keeps the weight of the
-   * Shoreline Link. Some themes set a whole `font` shorthand on
-   * [data-sl-link] (horizon: emphasis, 14px), which would not follow a
-   * heading or a smaller paragraph. Keywords, not tokens.
+   * A link is the accent color, no underline, underlined on hover. The size
+   * follows the text around it (a heading, a smaller paragraph): some themes
+   * set a whole `font` shorthand on [data-sl-link] (horizon: emphasis, 14px),
+   * so size, line height and letter spacing are keywords, and the weight is
+   * left to the theme's Link. Both themes pin color states on [data-sl-link]
+   * (:hover, :focus, :visited, :visited:hover, :visited:focus, up to three
+   * attributes/pseudo-classes). The state rules below carry one more
+   * pseudo-class than any of them. :focus-visible is not touched, so the
+   * theme's focus ring stays.
    */
   [data-sl-ai-markdown] [data-sl-ai-markdown-link][data-sl-link] {
     font-size: inherit;
     line-height: inherit;
     letter-spacing: inherit;
+    color: var(--sl-ai-markdown-link-color, var(--sl-fg-accent));
+    text-decoration: none;
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-link][data-sl-link]:visited {
+    color: var(--sl-ai-markdown-link-color, var(--sl-fg-accent));
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-link][data-sl-link]:hover,
+  [data-sl-ai-markdown] [data-sl-ai-markdown-link][data-sl-link]:focus {
+    color: var(--sl-ai-markdown-link-color, var(--sl-fg-accent-hover));
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-link][data-sl-link]:hover {
+    text-decoration: underline;
   }
 
   [data-sl-ai-markdown] [data-sl-ai-markdown-blockquote] {
@@ -191,7 +211,7 @@
   [data-sl-ai-markdown] [data-sl-ai-markdown-list] {
     display: flex;
     flex-direction: column;
-    gap: var(--sl-ai-markdown-list-gap, var(--sl-space-1));
+    gap: var(--sl-ai-markdown-list-gap, var(--sl-space-2));
     margin-block: var(--sl-ai-markdown-block-gap-tight, var(--sl-space-2));
     padding-inline-start: var(--sl-ai-markdown-list-indent, var(--sl-space-6));
     max-width: var(--sl-ai-markdown-max-width, none);
@@ -279,11 +299,27 @@
   }
 
   /*
+   * The box of the checkbox: its radius is half of --sl-radius-1 (a small,
+   * almost square box; --sl-radius-1 is 8px in horizon, which looks round on
+   * 20px). The element that carries the radius is the input box, whose
+   * Shoreline rule is [data-sl-checkbox-input].
+   */
+  [data-sl-ai-markdown]
+    [data-sl-ai-markdown-list-item][data-task]
+    [data-sl-checkbox]
+    [data-sl-checkbox-input] {
+    border-radius: var(
+      --sl-ai-markdown-task-checkbox-radius,
+      calc(var(--sl-radius-1) / 2)
+    );
+  }
+
+  /*
    * Tables. The Shoreline table is a grid; inside the scroll wrapper it sizes
    * to its content so a wide table scrolls. The cell selectors carry both the
    * markdown and the Shoreline attribute to win over Shoreline's own font.
-   * "First cell of a row" uses :nth-child(1) to keep the edge reset the only
-   * rule that uses :first-child.
+   * Every cell is regular weight in the text font; the header differs only
+   * by its soft color.
    */
   [data-sl-ai-markdown] [data-sl-ai-markdown-table] {
     overflow-x: auto;
@@ -301,8 +337,11 @@
     [data-sl-ai-markdown-table-header-cell][data-sl-table-header-cell] {
     white-space: normal;
     color: var(--sl-ai-markdown-color, var(--sl-fg-base-soft));
-    font: var(--sl-text-emphasis-font);
-    letter-spacing: var(--sl-text-emphasis-letter-spacing);
+    font: var(--sl-ai-markdown-text-font, var(--sl-text-body-font));
+    letter-spacing: var(
+      --sl-ai-markdown-text-letter-spacing,
+      var(--sl-text-body-letter-spacing)
+    );
   }
 
   [data-sl-ai-markdown]
@@ -332,13 +371,6 @@
 
   [data-sl-ai-markdown]
     [data-sl-ai-markdown-table]
-    [data-sl-ai-markdown-table-cell][data-sl-table-cell]:nth-child(1) {
-    font: var(--sl-text-action-font);
-    letter-spacing: var(--sl-text-action-letter-spacing);
-  }
-
-  [data-sl-ai-markdown]
-    [data-sl-ai-markdown-table]
     [data-sl-ai-markdown-table-header-cell][data-align="center"],
   [data-sl-ai-markdown]
     [data-sl-ai-markdown-table]
@@ -360,22 +392,18 @@
   }
 
   /*
-   * Code. The monospace stack is the one literal that has no token. `font`
-   * is a shorthand and resets the family, so the family is set after it.
+   * Code. The monospace stack of the code block is the one literal that has
+   * no token. `font` is a shorthand and resets the family, so the family is
+   * set after it.
+   * Inline code is not monospace: its font is the sans family of the theme's
+   * caption-2, so it sits in the text; the family variable is for blocks.
    */
   [data-sl-ai-markdown] [data-sl-ai-markdown-inline-code] {
     font: var(--sl-text-caption-2-font);
-    font-family: var(
-      --sl-ai-markdown-code-font-family,
-      ui-monospace,
-      SFMono-Regular,
-      Menlo,
-      Consolas,
-      monospace
-    );
     background: var(--sl-ai-markdown-code-bg, var(--sl-bg-base-soft));
     color: var(--sl-fg-base-soft);
     padding: var(--sl-space-05) var(--sl-space-1);
+    margin-inline: var(--sl-space-05);
     border-radius: var(--sl-radius-1);
   }
 
@@ -389,6 +417,7 @@
     background: none;
     color: inherit;
     padding: 0;
+    margin-inline: 0;
     border-radius: 0;
   }
 
@@ -425,6 +454,7 @@
     background: none;
     color: inherit;
     padding: 0;
+    margin-inline: 0;
     border-radius: 0;
   }
 

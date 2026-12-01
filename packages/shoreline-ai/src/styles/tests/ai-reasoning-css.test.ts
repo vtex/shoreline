@@ -311,7 +311,7 @@ describe('ai-reasoning.css markdown inside a reasoning step', () => {
     }
   })
 
-  it('shrinks every table cell: caption-1 for headers and first cells, caption-2 for the rest, soft color', () => {
+  it('shrinks every table cell to caption-2 in the soft color, header cells included', () => {
     const TABLE = `${SCOPE} [data-sl-ai-markdown-table]`
     const header = `${TABLE} [data-sl-ai-markdown-table-header-cell][data-sl-table-header-cell]`
     const cell = `${TABLE} [data-sl-ai-markdown-table-cell][data-sl-table-cell]`
@@ -320,21 +320,18 @@ describe('ai-reasoning.css markdown inside a reasoning step', () => {
     // and [data-sl-table-cell][data-sl-align]
     const SHORELINE_WEIGHT = 3
 
-    const expectations: Array<[string, string, string]> = [
-      [header, 'font: var(--sl-text-caption-1-font)', 'header'],
-      [`${cell}:nth-child(1)`, 'font: var(--sl-text-caption-1-font)', 'first'],
-      [
-        `${cell}:not(:nth-child(1))`,
-        'font: var(--sl-ai-markdown-text-font, var(--sl-text-caption-2-font))',
-        'other',
-      ],
-    ]
-
-    for (const [selector, font, name] of expectations) {
+    for (const [selector, name] of [
+      [header, 'header'],
+      [cell, 'cell'],
+    ] as const) {
       const text = body(selector)
 
-      expect(text, name).toContain(font)
-      expect(text, name).toContain('letter-spacing:')
+      expect(text, name).toContain(
+        'font: var(--sl-ai-markdown-text-font, var(--sl-text-caption-2-font))'
+      )
+      expect(text, name).toContain(
+        'letter-spacing: var(--sl-ai-markdown-text-letter-spacing, var(--sl-text-caption-2-letter-spacing))'
+      )
       expect(text, name).toContain(SOFT)
       expect(weight(selector), name).toBeGreaterThan(SHORELINE_WEIGHT)
       for (const rule of markdown.rules.filter(
@@ -348,6 +345,35 @@ describe('ai-reasoning.css markdown inside a reasoning step', () => {
         )
       }
     }
+  })
+
+  it('has no caption-1 or first-cell rule for table cells', () => {
+    for (const rule of reasoning.rules.filter((r) =>
+      r.selector.includes('[data-sl-ai-markdown-table-')
+    )) {
+      expect(rule.selector).not.toMatch(/:nth-child|:first-child/)
+      expect(rule.body).not.toContain('caption-1')
+    }
+  })
+
+  it('keeps list items one space-1 apart in a step, above the answer gap', () => {
+    const LIST = `${SCOPE} [data-sl-ai-markdown-list]`
+
+    expect(body(LIST)).toContain(
+      'gap: var(--sl-ai-markdown-list-gap, var(--sl-space-1))'
+    )
+    expect(weight(LIST)).toBeGreaterThan(
+      heaviestMarkdownRule('[data-sl-ai-markdown-list]', 'gap')
+    )
+  })
+
+  it('leaves the link color to ai-markdown.css: a link in a step is the accent too', () => {
+    expect(
+      reasoning.rules.filter((r) =>
+        r.selector.includes('[data-sl-ai-markdown-link]')
+      )
+    ).toEqual([])
+    expect(body(SCOPE)).not.toMatch(/(^|[\s;])text-decoration\s*:/)
   })
 
   it('keeps the gap above a block that follows text in a list item', () => {

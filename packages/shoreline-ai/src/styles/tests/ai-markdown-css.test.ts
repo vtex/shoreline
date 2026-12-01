@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
 import { describe, expect, it } from 'vitest'
 
 import { loadCss, weight } from './css-test-utils'
@@ -5,6 +8,16 @@ import { loadCss, weight } from './css-test-utils'
 const { css, flat, rules, ruleFor } = loadCss('ai-markdown.css')
 
 const levels = [1, 2, 3, 4, 5, 6]
+
+// Space above a heading, by level: 40px, 32px, then 24px.
+const HEADING_SPACE: Record<number, number> = {
+  1: 10,
+  2: 8,
+  3: 6,
+  4: 6,
+  5: 6,
+  6: 6,
+}
 
 const TEXT_VARIABLES: Array<[string, string]> = [
   ['--sl-ai-markdown-max-width', 'none'],
@@ -21,7 +34,7 @@ const TEXT_VARIABLES: Array<[string, string]> = [
     '--sl-ai-markdown-heading-letter-spacing',
     'var(--sl-text-display-3-letter-spacing)',
   ],
-  ['--sl-ai-markdown-heading-space-top', 'var(--sl-space-4)'],
+  ['--sl-ai-markdown-heading-space-top', 'var(--sl-space-6)'],
   ['--sl-ai-markdown-heading-space-bottom', 'var(--sl-space-2)'],
   ...levels.flatMap(
     (n): Array<[string, string]> => [
@@ -35,7 +48,7 @@ const TEXT_VARIABLES: Array<[string, string]> = [
       ],
       [
         `--sl-ai-markdown-heading-${n}-space-top`,
-        'var(--sl-ai-markdown-heading-space-top, var(--sl-space-4))',
+        `var(--sl-ai-markdown-heading-space-top, var(--sl-space-${HEADING_SPACE[n]}))`,
       ],
     ]
   ),
@@ -43,7 +56,8 @@ const TEXT_VARIABLES: Array<[string, string]> = [
   ['--sl-ai-markdown-blockquote-border-width', '0.1875rem'],
   ['--sl-ai-markdown-divider-space', 'var(--sl-space-2)'],
   ['--sl-ai-markdown-list-indent', 'var(--sl-space-6)'],
-  ['--sl-ai-markdown-list-gap', 'var(--sl-space-1)'],
+  ['--sl-ai-markdown-list-gap', 'var(--sl-space-2)'],
+  ['--sl-ai-markdown-link-color', 'var(--sl-fg-accent)'],
 ]
 
 describe('ai-markdown.css contract', () => {
@@ -107,7 +121,7 @@ describe('ai-markdown.css contract', () => {
       expect(body).toMatch(/display:\s*flex/)
       expect(body).toMatch(/flex-direction:\s*column/)
       expect(body).toContain(
-        'gap: var(--sl-ai-markdown-list-gap, var(--sl-space-1))'
+        'gap: var(--sl-ai-markdown-list-gap, var(--sl-space-2))'
       )
       expect(body).toContain(
         'padding-inline-start: var(--sl-ai-markdown-list-indent, var(--sl-space-6))'
@@ -210,6 +224,32 @@ describe('ai-markdown.css contract', () => {
         expect(weight(LABEL)).toBeGreaterThan(1)
       })
 
+      it('rounds the box to half of the radius token, through its variable', () => {
+        const BOX = `${LABEL} [data-sl-checkbox-input]`
+
+        expect(
+          ruleFor(BOX)
+            .replace(/\s+/g, ' ')
+            .replace(/\( /g, '(')
+            .replace(/,? \)/g, ')')
+        ).toContain(
+          'border-radius: var(--sl-ai-markdown-task-checkbox-radius, calc(var(--sl-radius-1) / 2))'
+        )
+        // Shoreline sets the radius once, on [data-sl-checkbox-input], with
+        // the state variants only changing border and shadow.
+        const SHORELINE_BOX_WEIGHT = 1
+
+        expect(weight(BOX)).toBeGreaterThan(SHORELINE_BOX_WEIGHT)
+      })
+
+      it('does not change the size of the box', () => {
+        for (const rule of rules.filter((r) =>
+          r.selector.includes('[data-sl-checkbox-input]')
+        )) {
+          expect(rule.body).not.toMatch(/(^|[\s;])(width|height)\s*:/)
+        }
+      })
+
       it('has no rule on the hidden input', () => {
         expect(flat).not.toMatch(/\[data-sl-ai-markdown-task-checkbox\]\s*\{/)
       })
@@ -271,31 +311,40 @@ describe('ai-markdown.css contract', () => {
       expect(offenders).toEqual([])
     })
 
-    it('uses the emphasis font for header cells', () => {
-      const body = ruleFor(
-        `${TABLE} [data-sl-ai-markdown-table-header-cell][data-sl-table-header-cell]`
-      )
+    it('gives header cells and body cells the text font, regular weight', () => {
+      for (const kind of ['header-cell', 'cell']) {
+        const body = ruleFor(
+          `${TABLE} [data-sl-ai-markdown-table-${kind}][data-sl-table-${kind}]`
+        )
 
-      expect(body).toContain('font: var(--sl-text-emphasis-font)')
+        expect(body, kind).toContain(
+          'font: var(--sl-ai-markdown-text-font, var(--sl-text-body-font))'
+        )
+        expect(body, kind).toContain('--sl-ai-markdown-text-letter-spacing')
+      }
     })
 
-    it('uses the text font variables for cells', () => {
-      const body = ruleFor(
-        `${TABLE} [data-sl-ai-markdown-table-cell][data-sl-table-cell]`
+    it('never gives a table cell the action or the emphasis font', () => {
+      const cellRules = rules.filter((rule) =>
+        rule.selector.includes('[data-sl-ai-markdown-table-')
       )
 
-      expect(body).toContain(
-        'font: var(--sl-ai-markdown-text-font, var(--sl-text-body-font))'
-      )
-      expect(body).toContain('--sl-ai-markdown-text-letter-spacing')
+      expect(cellRules.length).toBeGreaterThan(0)
+      for (const rule of cellRules) {
+        expect(rule.body, rule.selector).not.toMatch(
+          /--sl-text-(action|emphasis)-/
+        )
+      }
     })
 
-    it('uses the action font for the first cell of a row', () => {
-      const body = ruleFor(
-        `${TABLE} [data-sl-ai-markdown-table-cell][data-sl-table-cell]:nth-child(1)`
-      )
-
-      expect(body).toContain('font: var(--sl-text-action-font)')
+    it('has no first-cell rule: the first column is a body cell like the others', () => {
+      expect(
+        rules.filter(
+          (rule) =>
+            rule.selector.includes('[data-sl-ai-markdown-table-') &&
+            /:nth-child|:first-child/.test(rule.selector)
+        )
+      ).toEqual([])
     })
 
     it('centers the cells that the source centers', () => {
@@ -384,6 +433,72 @@ describe('ai-markdown.css contract', () => {
     it('outweighs the Shoreline link selector', () => {
       expect(weight(LINK)).toBeGreaterThan(SHORELINE_LINK_WEIGHT)
     })
+
+    it('is the accent color without underline at rest, and keeps it when visited', () => {
+      const accent =
+        'color: var(--sl-ai-markdown-link-color, var(--sl-fg-accent))'
+
+      expect(ruleFor(LINK)).toContain(accent)
+      expect(ruleFor(LINK)).toContain('text-decoration: none')
+      expect(ruleFor(`${LINK}:visited`)).toContain(accent)
+    })
+
+    it('underlines and takes the hover accent on hover and focus', () => {
+      const hover =
+        'color: var(--sl-ai-markdown-link-color, var(--sl-fg-accent-hover))'
+
+      expect(ruleFor(`${LINK}:hover`)).toContain(hover)
+      expect(ruleFor(`${LINK}:hover`)).toContain('text-decoration: underline')
+      expect(ruleFor(`${LINK}:focus`)).toContain(hover)
+      expect(ruleFor(`${LINK}:focus`)).not.toContain('text-decoration')
+    })
+
+    it('does not touch the focus ring of the theme', () => {
+      const linkRules = rules.filter((rule) =>
+        rule.selector.includes('[data-sl-ai-markdown-link]')
+      )
+
+      for (const rule of linkRules) {
+        expect(rule.selector).not.toContain(':focus-visible')
+        expect(rule.body).not.toMatch(/box-shadow|outline/)
+      }
+    })
+
+    it('outweighs every color state both themes pin on [data-sl-link]', () => {
+      // Real selectors, read from the theme sources: [data-sl-link] with
+      // :hover, :focus, :visited, :visited:hover, :visited:focus.
+      const themes = ['sunrise', 'horizon'].map((theme) =>
+        readFileSync(
+          resolve(
+            __dirname,
+            `../../../../shoreline/src/themes/${theme}/components/link.css`
+          ),
+          'utf8'
+        )
+      )
+
+      // Nesting: the heaviest state is `&:visited { &:hover }` = 3 pieces.
+      for (const source of themes) {
+        expect(source).toContain('&:visited')
+        expect(source).toContain('&:hover')
+      }
+      const THEME_HEAVIEST_STATE = weight('[data-sl-link]:visited:hover')
+
+      for (const state of ['', ':visited', ':hover', ':focus']) {
+        const selector = `${LINK}${state}`
+
+        // A visited link that is hovered matches `:visited` and `:hover`; the
+        // later rule of equal weight is the hover one.
+        expect(weight(selector), selector).toBeGreaterThan(
+          THEME_HEAVIEST_STATE - (state === '' ? 1 : 0)
+        )
+      }
+      expect(
+        rules.findIndex((r) => r.selector.endsWith(`${LINK}:hover`))
+      ).toBeGreaterThan(
+        rules.findIndex((r) => r.selector === `${LINK}:visited`)
+      )
+    })
   })
 
   describe('code', () => {
@@ -405,17 +520,25 @@ describe('ai-markdown.css contract', () => {
       expect(css).not.toMatch(/^\s*--sl-ai-markdown-code[\w-]*\s*:/m)
     })
 
-    it('styles inline code with caption-2, then the code family', () => {
+    it('styles inline code with caption-2 in the sans family of the theme, with 2px beside it', () => {
       const body = ruleFor(INLINE)
 
       expect(body).toMatch(/font:\s*var\(--sl-text-caption-2-font\)/)
-      expect(body).toContain('--sl-ai-markdown-code-font-family')
+      expect(body).not.toMatch(/font-family/)
+      expect(body).not.toContain('--sl-ai-markdown-code-font-family')
       expect(body).toContain('--sl-ai-markdown-code-bg')
       expect(body).toContain('color: var(--sl-fg-base-soft)')
       expect(body).toContain('padding: var(--sl-space-05) var(--sl-space-1)')
+      expect(body).toContain('margin-inline: var(--sl-space-05)')
       expect(body).toContain('border-radius: var(--sl-radius-1)')
-      // the family comes after the size: it must not be overridden by `font`
-      expect(body.indexOf('font-family')).toBeGreaterThan(body.indexOf('font:'))
+    })
+
+    it('applies the code font family to code blocks only', () => {
+      const users = rules.filter((rule) =>
+        rule.body.includes('--sl-ai-markdown-code-font-family')
+      )
+
+      expect(users.map((rule) => rule.selector)).toEqual([`${BLOCK} pre`])
     })
 
     it('styles the block root and its pre', () => {
@@ -453,6 +576,7 @@ describe('ai-markdown.css contract', () => {
       expect(body).toMatch(/background:\s*none/)
       expect(body).toContain('color: inherit')
       expect(body).toContain('padding: 0')
+      expect(body).toContain('margin-inline: 0')
       expect(body).toContain('border-radius: 0')
       // `weight` counts classes only; the `pre` type selector adds (0,0,1), so
       // this rule is also more specific, and it comes later in the source.
