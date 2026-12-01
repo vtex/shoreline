@@ -95,6 +95,20 @@ describe('AIMarkdown ordered list numbering', () => {
   })
 })
 
+describe('AIMarkdown tight list item with bare text', () => {
+  it('holds the text node, then the nested list as the first element child of the content', () => {
+    const { container } = render(<AIMarkdown>{'- a\n  - b'}</AIMarkdown>)
+    const content = container.querySelector(
+      'li > [data-sl-ai-markdown-list-item-content]'
+    ) as HTMLElement
+
+    expect(content.firstChild?.nodeType).toBe(Node.TEXT_NODE)
+    expect(content.firstChild?.textContent).toBe('a')
+    expect(content.firstElementChild?.tagName).toBe('UL')
+    expect(content.children).toHaveLength(1)
+  })
+})
+
 describe('AIMarkdown list structure and extensibility', () => {
   let errorSpy: ReturnType<typeof vi.spyOn>
 

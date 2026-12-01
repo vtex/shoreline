@@ -445,13 +445,31 @@ describe('ai-markdown.css contract', () => {
       const first = nested('margin-block-start: 0')
       const last = nested('margin-block-end: 0')
 
-      it('resets the first and last block of a blockquote and of list item content', () => {
-        for (const group of [first, last]) {
-          const text = group.map((r) => r.selector).join(',')
+      const BLOCKQUOTE = CONTAINERS[0]
+      const ITEM = CONTAINERS[1]
+      const targets = (group: typeof first, container: string) =>
+        group.filter((r) => r.selector.includes(`${container} > `))
 
-          for (const container of CONTAINERS) {
-            expect(text).toContain(`${container} > :nth-`)
-          }
+      it('resets both edges of a blockquote and only the last block of list item content', () => {
+        expect(targets(first, BLOCKQUOTE).length).toBeGreaterThan(0)
+        expect(targets(last, BLOCKQUOTE).length).toBeGreaterThan(0)
+        expect(targets(last, ITEM).length).toBeGreaterThan(0)
+      })
+
+      it('never zeroes the top margin of a block in list item content', () => {
+        // Item content may start with bare text, which :nth-child cannot
+        // see: `- a\n  - b` has the nested list as its first element child,
+        // and its top margin is the gap after "a".
+        expect(targets(first, ITEM)).toEqual([])
+        for (const rule of rules) {
+          if (
+            !rule.selector.includes('[data-sl-ai-markdown-list-item-content]')
+          )
+            continue
+          if (!/:(nth-child\(1\)|first-child)/.test(rule.selector)) continue
+          expect(rule.body, rule.selector).not.toMatch(
+            /margin(-block(-start)?)?\s*:\s*0\b/
+          )
         }
       })
 
