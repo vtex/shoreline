@@ -112,6 +112,15 @@ export const NarrowAndWideTables: Story = {
   ),
 }
 
+/** Tracks stretch past 20rem; every cell still fills its track. */
+export const StretchedTables: Story = {
+  render: () => (
+    <div style={{ width: 700 }}>
+      <AIMarkdown>{`${source.twoColumnTable}\n\n${source.oneColumnTable}`}</AIMarkdown>
+    </div>
+  ),
+}
+
 /** The table scrolls inside its wrapper; the page does not. */
 export const WideTable: Story = {
   render: () => (
