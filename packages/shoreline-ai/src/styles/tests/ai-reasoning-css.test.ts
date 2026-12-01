@@ -180,6 +180,20 @@ describe('ai-reasoning.css markdown inside a reasoning step', () => {
     ).toEqual([])
   })
 
+  it('gives the list markers the caption-2 scale, variable first', () => {
+    const rule = body(`${SCOPE} [data-sl-ai-markdown-list]`)
+
+    expect(rule).toContain(
+      'font: var(--sl-ai-markdown-text-font, var(--sl-text-caption-2-font))'
+    )
+    expect(rule).toContain(
+      'letter-spacing: var(--sl-ai-markdown-text-letter-spacing, var(--sl-text-caption-2-letter-spacing))'
+    )
+    expect(weight(`${SCOPE} [data-sl-ai-markdown-list]`)).toBeGreaterThan(
+      heaviestMarkdownRule('[data-sl-ai-markdown-list]', 'font')
+    )
+  })
+
   it('out-specifies the markdown rule and Shoreline for every retargeted font', () => {
     const targets: Array<[string, string, string]> = [
       ['text', '[data-sl-ai-markdown-text]', 'font'],

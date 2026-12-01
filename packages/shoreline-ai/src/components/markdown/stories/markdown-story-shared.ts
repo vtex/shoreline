@@ -77,6 +77,17 @@ export const taskList = `- [x] Export the report
 - [ ] Review the late orders
 - [ ] Notify the customers`
 
+export const looseTaskList = `- [x] Export the report, with a paragraph.
+
+- [ ] Review the late orders, with a longer paragraph that is long enough to wrap onto a second line in a narrow column.
+
+- [ ] Notify the customers.`
+
+export const taskListWithSublist = `- [ ] Review the late orders, a long item text that wraps onto a second line in a narrow column
+  - Check the carrier
+  - Check the stock
+- [x] Notify the customers`
+
 export const wideTable = `| Order | Customer | Status | Carrier | Region | Items | Total | Updated |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1042 | Ana Souza | Late | Fast Ship | South | 3 | $120.00 | 2026-05-20 |
@@ -98,7 +109,13 @@ export const reasoningStep = `Checking each order against its **promised date**.
 | 1043 | On time |
 
 - Late orders: \`1042\`, \`1044\`
-- Next: contact the carrier`
+- Next: contact the carrier
+
+1. Review the late orders
+2. Contact the carrier
+
+- [x] Export the report
+- [ ] Review the late orders`
 
 export const fullAnswer = `## Late orders this week
 

@@ -115,6 +115,17 @@
     );
   }
 
+  /* List markers follow the step scale, like the item text. */
+  [data-sl-ai-reasoning-content]
+    [data-sl-ai-markdown]
+    [data-sl-ai-markdown-list] {
+    font: var(--sl-ai-markdown-text-font, var(--sl-text-caption-2-font));
+    letter-spacing: var(
+      --sl-ai-markdown-text-letter-spacing,
+      var(--sl-text-caption-2-letter-spacing)
+    );
+  }
+
   [data-sl-ai-reasoning-content]
     [data-sl-ai-markdown]
     [data-sl-ai-markdown-text][data-sl-text]:not(:last-child) {

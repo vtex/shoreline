@@ -25,7 +25,12 @@ import type {
 type Node = NonNullable<ExtraProps['node']>
 type Child = Node['children'][number]
 
-const COLUMN_WIDTH = 'minmax(min-content, max-content)'
+/**
+ * `auto`, not `max-content`, as the upper bound: an auto track still sizes to
+ * its content but takes an even share of the extra room when the table is
+ * stretched by `min-width: 100%`.
+ */
+const COLUMN_WIDTH = 'minmax(min-content, auto)'
 
 const isElement = (child: Child, tagName?: string): child is Node =>
   child.type === 'element' &&
