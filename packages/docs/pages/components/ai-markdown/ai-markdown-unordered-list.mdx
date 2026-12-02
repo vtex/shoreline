@@ -1,6 +1,6 @@
 # AIMarkdownUnorderedList
 
-<ComponentDescription>A bulleted list of markdown. A list of task items has no bullets.</ComponentDescription>
+<ComponentDescription>A bulleted list of markdown. A list of task items keeps its bullets, followed by the checkbox.</ComponentDescription>
 
 ```tsx
 <AIMarkdownUnorderedList>
@@ -8,7 +8,7 @@
 </AIMarkdownUnorderedList>
 ```
 
-The markers change with the depth: `disc`, then `circle`, then `square` for every deeper level. A list that holds task items (the `contains-task-list` class that `remark-gfm` adds) has `data-task-list`, no markers and no padding at the start.
+The markers change with the depth: `disc`, then `circle`, then `square` for every deeper level. A list that holds task items (the `contains-task-list` class that `remark-gfm` adds) has `data-task-list`; it has the same markers and indent as any other unordered list.
 
 ## Optional props
 
