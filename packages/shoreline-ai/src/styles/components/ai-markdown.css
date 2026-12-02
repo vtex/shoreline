@@ -145,7 +145,7 @@
     );
     margin-block-start: var(
       --sl-ai-markdown-heading-6-space-top,
-      var(--sl-ai-markdown-heading-space-top, var(--sl-space-6))
+      var(--sl-ai-markdown-heading-space-top, var(--sl-space-10))
     );
   }
 
@@ -165,7 +165,8 @@
   }
 
   /*
-   * A link is the accent color and underlined, in every state. The size
+   * A link is the accent color with no underline; it is underlined on hover.
+   * The size
    * follows the text around it (a heading, a smaller paragraph): some themes
    * set a whole `font` shorthand on [data-sl-link] (horizon: emphasis, 14px),
    * so size, line height and letter spacing are keywords, and the weight is
@@ -180,16 +181,21 @@
     line-height: inherit;
     letter-spacing: inherit;
     color: var(--sl-ai-markdown-link-color, var(--sl-fg-accent));
-    text-decoration: underline;
+    text-decoration: none;
   }
 
   [data-sl-ai-markdown] [data-sl-ai-markdown-link][data-sl-link]:visited {
     color: var(--sl-ai-markdown-link-color, var(--sl-fg-accent));
+    text-decoration: none;
   }
 
   [data-sl-ai-markdown] [data-sl-ai-markdown-link][data-sl-link]:hover,
   [data-sl-ai-markdown] [data-sl-ai-markdown-link][data-sl-link]:focus {
     color: var(--sl-ai-markdown-link-color, var(--sl-fg-accent-hover));
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-link][data-sl-link]:hover {
+    text-decoration: underline;
   }
 
   [data-sl-ai-markdown] [data-sl-ai-markdown-blockquote] {
@@ -224,33 +230,27 @@
   }
 
   /* Markers by depth: disc, circle, then square for every deeper level. A
-     task list has none, whatever its depth. */
-  [data-sl-ai-markdown]
-    [data-sl-ai-markdown-list][data-type="unordered"]:not([data-task-list]) {
+     task list keeps its marker, as the design shows. */
+  [data-sl-ai-markdown] [data-sl-ai-markdown-list][data-type="unordered"] {
     list-style-type: disc;
   }
 
   [data-sl-ai-markdown]
     [data-sl-ai-markdown-list]
-    [data-sl-ai-markdown-list][data-type="unordered"]:not([data-task-list]) {
+    [data-sl-ai-markdown-list][data-type="unordered"] {
     list-style-type: circle;
   }
 
   [data-sl-ai-markdown]
     [data-sl-ai-markdown-list]
     [data-sl-ai-markdown-list]
-    [data-sl-ai-markdown-list][data-type="unordered"]:not([data-task-list]) {
+    [data-sl-ai-markdown-list][data-type="unordered"] {
     list-style-type: square;
   }
 
   [data-sl-ai-markdown] [data-sl-ai-markdown-list] [data-sl-ai-markdown-list] {
     padding-inline-start: var(--sl-space-5);
     margin-block: var(--sl-space-2) 0;
-  }
-
-  [data-sl-ai-markdown] [data-sl-ai-markdown-list][data-task-list] {
-    list-style: none;
-    padding-inline-start: 0;
   }
 
   [data-sl-ai-markdown] [data-sl-ai-markdown-list-item] {
@@ -271,27 +271,18 @@
 
   /*
    * The task checkbox. The markdown attribute lands on the hidden input, so
-   * the rules target the Shoreline root (a flex block) of a task item. It is
-   * inline, so it shares the first line with the item text, in a tight item
-   * and in the paragraph of a loose one. The content has a hanging indent of
-   * the checkbox width (1.25rem, the Shoreline size) plus the gap, which the
-   * checkbox pulls back: later lines and a nested list stay in the text
-   * column. The markup leaves a space between the checkbox and the text; its
-   * width (about 0.25em) comes off the end margin so the gap is space-2.
+   * the rules target the Shoreline root of a task item (a flex block). It
+   * becomes an inline box in the text flow: after the list marker, vertically
+   * centered on the first line, with space-2 before the text. Later lines
+   * start under the checkbox, as normal inline text does. The markdown source
+   * leaves a space after the checkbox, which adds to the gap.
    */
-  [data-sl-ai-markdown]
-    [data-sl-ai-markdown-list-item][data-task]
-    > [data-sl-ai-markdown-list-item-content] {
-    padding-inline-start: calc(1.25rem + var(--sl-space-2));
-  }
-
   [data-sl-ai-markdown]
     [data-sl-ai-markdown-list-item][data-task]
     [data-sl-checkbox] {
     display: inline-flex;
     vertical-align: middle;
-    margin-inline: calc(-1.25rem - var(--sl-space-2))
-      calc(var(--sl-space-2) - 0.25em);
+    margin-inline-end: var(--sl-space-2);
   }
 
   /*

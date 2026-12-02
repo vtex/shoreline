@@ -16,7 +16,7 @@ const HEADING_SPACE: Record<number, number> = {
   3: 6,
   4: 6,
   5: 6,
-  6: 6,
+  6: 10,
 }
 
 const TEXT_VARIABLES: Array<[string, string]> = [
@@ -128,18 +128,22 @@ describe('ai-markdown.css contract', () => {
       )
     })
 
-    it('removes the bullets of a task list', () => {
-      const body = ruleFor(
-        '[data-sl-ai-markdown] [data-sl-ai-markdown-list][data-task-list]'
-      )
-
-      expect(body).toContain('list-style: none')
-      expect(body).toContain('padding-inline-start: 0')
+    it('gives a task list the marker and the indent of a normal list', () => {
+      for (const rule of rules.filter((r) =>
+        r.selector.includes('[data-task-list]')
+      )) {
+        expect(rule.body).not.toMatch(/list-style(-type)?:\s*none/)
+        expect(rule.body).not.toMatch(/padding-inline-start:\s*0\s*;/)
+      }
+      expect(flat).not.toContain(':not([data-task-list])')
+      expect(
+        ruleFor('[data-sl-ai-markdown] [data-sl-ai-markdown-list]')
+      ).toContain('padding-inline-start')
     })
 
     it('cycles the unordered markers by depth and keeps square below', () => {
       const L = '[data-sl-ai-markdown-list]'
-      const U = '[data-type="unordered"]:not([data-task-list])'
+      const U = '[data-type="unordered"]'
       const R = '[data-sl-ai-markdown]'
 
       expect(ruleFor(`${R} ${L}[data-type="ordered"]`)).toContain(
@@ -152,14 +156,15 @@ describe('ai-markdown.css contract', () => {
       )
     })
 
-    it('never gives a marker to a task list, at any depth', () => {
+    it('applies the unordered marker rules to a task list too', () => {
       const markerRules = rules.filter((rule) =>
         /list-style-type:\s*(disc|circle|square)/.test(rule.body)
       )
 
       expect(markerRules).toHaveLength(3)
       for (const rule of markerRules) {
-        expect(rule.selector).toContain(':not([data-task-list])')
+        expect(rule.selector).not.toContain('data-task')
+        expect(rule.selector).toContain('[data-type="unordered"]')
       }
     })
 
@@ -210,13 +215,18 @@ describe('ai-markdown.css contract', () => {
         expect(body).toMatch(/vertical-align:\s*middle/)
       })
 
-      it('keeps a space-2 gap (less the markup space) and hangs the text column off the checkbox', () => {
-        expect(ruleFor(LABEL)).toMatch(
-          /margin-inline:\s*calc\(-1\.25rem - var\(--sl-space-2\)\)\s*calc\(var\(--sl-space-2\) - 0\.25em\)/
-        )
-        expect(ruleFor(CONTENT)).toMatch(
-          /padding-inline-start:\s*calc\(1\.25rem \+ var\(--sl-space-2\)\)/
-        )
+      it('keeps a space-2 gap before the text, with no hanging indent or literal', () => {
+        expect(ruleFor(LABEL)).toContain('margin-inline-end: var(--sl-space-2)')
+
+        const taskRules = rules.filter((r) => r.selector.includes('data-task'))
+
+        expect(taskRules.length).toBeGreaterThan(0)
+        for (const rule of taskRules) {
+          expect(rule.body).not.toContain('1.25rem')
+          expect(rule.body).not.toContain('0.25em')
+          expect(rule.body).not.toMatch(/padding-inline-start|margin-inline:/)
+        }
+        expect(rules.filter((r) => r.selector === CONTENT)).toHaveLength(0)
       })
 
       it('out-specifies the Shoreline checkbox root', () => {
@@ -434,30 +444,36 @@ describe('ai-markdown.css contract', () => {
       expect(weight(LINK)).toBeGreaterThan(SHORELINE_LINK_WEIGHT)
     })
 
-    it('is the accent color without underline at rest, and keeps it when visited', () => {
+    it('is the accent color with no underline at rest, and keeps it when visited', () => {
       const accent =
         'color: var(--sl-ai-markdown-link-color, var(--sl-fg-accent))'
 
       expect(ruleFor(LINK)).toContain(accent)
-      expect(ruleFor(LINK)).toContain('text-decoration: underline')
+      expect(ruleFor(LINK)).toContain('text-decoration: none')
       expect(ruleFor(`${LINK}:visited`)).toContain(accent)
+      expect(ruleFor(`${LINK}:visited`)).toContain('text-decoration: none')
     })
 
-    it('takes the hover accent on hover and focus and stays underlined', () => {
+    it('takes the hover accent on hover and focus, and underlines on hover only', () => {
       const hover =
         'color: var(--sl-ai-markdown-link-color, var(--sl-fg-accent-hover))'
 
       expect(ruleFor(`${LINK}:hover`)).toContain(hover)
       expect(ruleFor(`${LINK}:focus`)).toContain(hover)
 
-      // No state may take the underline away.
-      const linkRules = rules.filter((rule) =>
-        rule.selector.includes('[data-sl-ai-markdown-link]')
+      expect(ruleFor(`${LINK}:hover`)).toContain('text-decoration: underline')
+      expect(ruleFor(`${LINK}:focus`)).not.toContain('text-decoration')
+
+      // Only the hover rule underlines.
+      const underlining = rules.filter(
+        (rule) =>
+          rule.selector.includes('[data-sl-ai-markdown-link]') &&
+          /text-decoration:\s*underline/.test(rule.body)
       )
 
-      for (const rule of linkRules) {
-        expect(rule.body).not.toMatch(/text-decoration:\s*none/)
-      }
+      expect(underlining.map((rule) => rule.selector)).toEqual([
+        `${LINK}:hover`,
+      ])
     })
 
     it('does not touch the focus ring of the theme', () => {

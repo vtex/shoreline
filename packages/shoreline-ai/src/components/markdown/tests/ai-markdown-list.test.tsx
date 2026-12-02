@@ -276,7 +276,7 @@ describe('AIMarkdown list elements', () => {
     ])
   })
 
-  it('renders a task list without bullets and with disabled Shoreline checkboxes', () => {
+  it('renders a task list with disabled Shoreline checkboxes named by the item text', () => {
     const { container } = render(
       <AIMarkdown>{'- [x] done\n- [ ] todo'}</AIMarkdown>
     )
@@ -294,6 +294,10 @@ describe('AIMarkdown list elements', () => {
     expect(todo).not.toBeChecked()
     expect(todo).toBeDisabled()
     expect(container.querySelector('label[data-sl-checkbox]')).toBeTruthy()
+    expect(
+      container.querySelectorAll('ul[data-task-list] > li[data-task]')
+    ).toHaveLength(2)
+    expect(container.querySelector('p label, p div')).toBeNull()
   })
 
   it('keeps cycling markers past three levels and inside a blockquote', () => {

@@ -59,7 +59,7 @@ export type AIMarkdownOrderedListProps = AIMarkdownOrderedListOptions &
 
 /**
  * Bulleted list of markdown. A list that holds task items (the
- * `contains-task-list` class of `remark-gfm`) renders without bullets.
+ * `contains-task-list` class of `remark-gfm`) keeps its bullets, with the checkbox after the bullet.
  *
  * @status experimental
  *
