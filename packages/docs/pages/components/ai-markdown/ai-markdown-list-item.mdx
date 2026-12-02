@@ -8,7 +8,7 @@
 
 The `li` holds one inner `div` that is a Shoreline `Text`. Bare text, paragraphs of a loose list and nested lists all go inside it. The font of the item follows `--sl-ai-markdown-text-font`.
 
-A task item (the `task-list-item` class that `remark-gfm` adds) has `data-task`. Its checkbox sits on the first line of the text, and later lines and a nested list stay in the text column.
+A task item (the `task-list-item` class that `remark-gfm` adds) has `data-task`. The item keeps its bullet. The checkbox sits inline after the bullet, centered on the first line of the text, with `--sl-space-2` before the text; later lines start under the checkbox, and a nested list is below the text.
 
 ## Optional props
 
