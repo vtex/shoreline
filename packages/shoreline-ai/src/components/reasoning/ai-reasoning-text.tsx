@@ -2,7 +2,7 @@ import type { ComponentPropsWithoutRef } from 'react'
 import { MessagePartPrimitive } from '@assistant-ui/react'
 import { Text, forwardRef } from '@vtex/shoreline'
 
-import { AIMarkdown } from '../messages/ai-markdown'
+import { AIMarkdown } from '../markdown'
 import type { AIReasoningTextProps } from './types'
 
 function ReasoningMarkdownComponent(

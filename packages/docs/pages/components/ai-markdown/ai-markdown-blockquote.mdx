@@ -1,0 +1,23 @@
+# AIMarkdownBlockquote
+
+<ComponentDescription>A quote of markdown, with a bar at the start and the soft foreground color.</ComponentDescription>
+
+```tsx
+<AIMarkdownBlockquote>The carrier asked for two more days.</AIMarkdownBlockquote>
+```
+
+The width of the bar is `--sl-ai-markdown-blockquote-border-width` (default `0.1875rem`). The first block inside a quote has no top margin, and the last one has no bottom margin.
+
+## Optional props
+
+<PropsDocs name="ai-markdown-blockquote" />
+
+`AIMarkdownBlockquote` accepts the props of `blockquote` and forwards its `ref` to it. It also accepts `node`, the syntax tree node that the renderer passes. It is never put in the DOM.
+
+## Styling
+
+| Attribute | Region |
+|-----------|--------|
+| `[data-sl-ai-markdown-blockquote]` | The quote |
+
+The variables that change it are in [AIMarkdown](/components/ai-markdown#css-variables).

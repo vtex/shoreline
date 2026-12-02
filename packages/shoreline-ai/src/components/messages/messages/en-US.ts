@@ -5,5 +5,6 @@ export default {
   copyMessage: 'Copy message',
   copyCode: 'Copy code',
   messageCopied: 'Message copied',
+  codeCopied: 'Code copied',
   copied: 'Copied!',
 }

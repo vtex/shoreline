@@ -4,7 +4,6 @@ export default {
   'ai-message-root': 'AIMessageRoot',
   'ai-message-parts': 'AIMessageParts',
   'ai-message-text': 'AIMessageText',
-  'ai-markdown': 'AIMarkdown',
   'ai-message-actions': 'AIMessageActions',
   'ai-message-action': 'AIMessageAction',
   'ai-message-copy': 'AIMessageCopy',

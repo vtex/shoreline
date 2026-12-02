@@ -78,6 +78,7 @@ export type AIMessageMessages = Partial<
     | 'copyMessage'
     | 'copyCode'
     | 'messageCopied'
+    | 'codeCopied'
     | 'copied',
     string
   >
@@ -242,14 +243,6 @@ export type AIMessageDateProps = AIMessageDateOptions &
   Omit<ComponentPropsWithoutRef<'time'>, 'children' | 'dateTime'>
 
 export type AIMessageTextProps = ComponentPropsWithoutRef<'div'>
-
-export interface AIMarkdownOptions {
-  /** Markdown source string. */
-  children: string
-}
-
-export type AIMarkdownProps = AIMarkdownOptions &
-  Omit<ComponentPropsWithoutRef<'div'>, 'children'>
 
 export type AIMessageResourceProps = ComponentPropsWithoutRef<'div'>
 

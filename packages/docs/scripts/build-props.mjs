@@ -180,7 +180,6 @@ const files = [
     'ai-message-root',
     'ai-message-parts',
     'ai-message-text',
-    'ai-markdown',
     'ai-message-actions',
     'ai-message-action',
     'ai-message-copy',
@@ -200,6 +199,43 @@ const files = [
       dirname(''),
       '../shoreline-ai/src/components/messages/types.ts'
     ),
+  })),
+  ...[
+    ['ai-markdown'],
+    ['ai-markdown-provider'],
+    ['ai-markdown-text'],
+    ['ai-markdown-heading'],
+    ['ai-markdown-inline', 'AIMarkdownStrong'],
+    ['ai-markdown-inline', 'AIMarkdownEmphasis'],
+    ['ai-markdown-inline', 'AIMarkdownDelete'],
+    ['ai-markdown-link'],
+    ['ai-markdown-list', 'AIMarkdownOrderedList'],
+    ['ai-markdown-list', 'AIMarkdownUnorderedList'],
+    ['ai-markdown-list', 'AIMarkdownListItem'],
+    ['ai-markdown-list', 'AIMarkdownTaskCheckbox'],
+    ['ai-markdown-table', 'AIMarkdownTable'],
+    ['ai-markdown-table', 'AIMarkdownTableHeader'],
+    ['ai-markdown-table', 'AIMarkdownTableBody'],
+    ['ai-markdown-table', 'AIMarkdownTableRow'],
+    ['ai-markdown-table', 'AIMarkdownTableHeaderCell'],
+    ['ai-markdown-table', 'AIMarkdownTableCell'],
+    ['ai-markdown-blockquote'],
+    ['ai-markdown-inline-code'],
+    ['ai-markdown-code-block', 'AIMarkdownCodeBlock'],
+    ['ai-markdown-code-block', 'AIMarkdownCodeBlockCopy'],
+    ['ai-markdown-divider'],
+    ['ai-markdown-image'],
+  ].map(([file, name]) => ({
+    file: join(
+      dirname(''),
+      `../shoreline-ai/src/components/markdown/${file}.tsx`
+    ),
+    types: join(
+      dirname(''),
+      '../shoreline-ai/src/components/markdown/types.ts'
+    ),
+    // Several components share one file: pick the one this entry documents.
+    name,
   })),
   ...[
     'ai-reasoning',
@@ -250,8 +286,12 @@ async function main() {
   const refs = {}
 
   files.forEach((entry) => {
-    const { file, types } = typeof entry === 'string' ? { file: entry } : entry
-    const ref = getReferences(file, types)[0]
+    const { file, types, name } =
+      typeof entry === 'string' ? { file: entry } : entry
+    const references = getReferences(file, types)
+    const ref = name
+      ? references.find((reference) => reference.name === name)
+      : references[0]
 
     if (ref) {
       refs[kebabCase(ref?.name)] = ref

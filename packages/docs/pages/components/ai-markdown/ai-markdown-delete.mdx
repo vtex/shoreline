@@ -1,0 +1,21 @@
+# AIMarkdownDelete
+
+<ComponentDescription>Strikethrough text of markdown. Only the `~~text~~` form is a strikethrough; a single `~text~` is plain text.</ComponentDescription>
+
+```tsx
+<AIMarkdownDelete>old date</AIMarkdownDelete>
+```
+
+## Optional props
+
+<PropsDocs name="ai-markdown-delete" />
+
+`AIMarkdownDelete` accepts the props of `del` and forwards its `ref` to it. It also accepts `node`, the syntax tree node that the renderer passes. It is never put in the DOM.
+
+## Styling
+
+| Attribute | Region |
+|-----------|--------|
+| `[data-sl-ai-markdown-delete]` | The struck text |
+
+The variables that change it are in [AIMarkdown](/components/ai-markdown#css-variables).

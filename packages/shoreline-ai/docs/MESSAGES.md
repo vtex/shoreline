@@ -79,7 +79,7 @@ Full message shape and transport details: [RUNTIME.md](./RUNTIME.md). Read threa
 | Component | Purpose |
 |-----------|---------|
 | `AIMessageText` | Text part rendered as markdown |
-| `AIMarkdown` | Standalone GFM markdown (no streaming cursor) |
+| `AIMarkdown` | Standalone GFM markdown, one replaceable component per element (no streaming cursor). See the [AIMarkdown page](../../docs/pages/components/ai-markdown.mdx) |
 | `AIReasoning` | Connected reasoning panel for the `reasoning` template of `AIMessageParts`. Reads status, duration and start time from the group. Only valid inside `AIMessageParts` |
 | `useAIReasoning()` | Read-only `{ status, expanded, duration }` of the closest reasoning panel, for app parts placed inside it |
 | `useAIMessage()` | `{ id, role, status, createdAt }` of the message you are inside (`status`: `running`, `complete` or `incomplete`). Key per-message app state, such as votes, by `id`. Re-renders only when one of these fields changes, not on every streamed token |
@@ -369,7 +369,7 @@ The bubble is plain CSS on `[data-sl-ai-message-role="user"] [data-sl-ai-message
 
 ### Static markdown
 
-Use `AIMarkdown` outside the message stream for docs, previews, or non-streaming content:
+Use `AIMarkdown` outside the message stream for docs, previews, or non-streaming content. To change its elements or plugins for a whole thread, wrap it in `AIMarkdownProvider`:
 
 ```tsx
 <AIMarkdown>{'# Hello\n\nParagraph with **bold**.'}</AIMarkdown>
@@ -566,9 +566,7 @@ Also accepts native `time` attributes.
 
 ### `<AIMarkdown>`
 
-| Prop | Purpose |
-|------|---------|
-| `children` | Markdown source string |
+`AIMarkdown`, `AIMarkdownProvider`, the element components and the CSS variables are documented on their own pages: [AIMarkdown](../../docs/pages/components/ai-markdown.mdx) and `packages/docs/pages/components/ai-markdown/`.
 
 `AIMessageUser`, `AIMessageRoot`, `AIMessageText`, and resource components accept standard `div` HTML attributes. `AIReasoningToolStep` requires a `part: AIToolPart` prop when used standalone.
 
@@ -584,7 +582,10 @@ Built-in locales: `en-US`, `pt-BR`.
 | `copyMessage` | Copy message | Copiar mensagem | `AIMessageCopy` accessible name |
 | `copied` | Copied! | Copiado! | `AIMessageCopy` accessible name for 2 seconds after a copy |
 | `messageCopied` | Message copied | Mensagem copiada | Live-region announcement after a copy |
-| `copyCode` | Copy code | Copiar código | Not used yet; reserved for code blocks (markdown follow-up) |
+| `copyCode` | Copy code | Copiar código | `AIMarkdownCodeBlockCopy` accessible name |
+| `codeCopied` | Code copied | Código copiado | Live-region announcement after a code block is copied |
+
+`copied` is also the accessible name of the code block copy button for 2 seconds after a copy. Markdown can render outside `AIMessages`: with no `AIMessagesI18nProvider` above it, the copy button uses the default catalog and does not throw.
 
 Override only on the root:
 
@@ -622,7 +623,20 @@ Stable `data-sl-*` hooks for app overrides. Use only `--sl-*` tokens inside `@la
 | `[data-sl-ai-reasoning-text]` | One reasoning step |
 | `[data-sl-ai-reasoning-tool-step]` | Compact tool step in CoT |
 | `[data-sl-ai-message-text]` | Text part |
-| `[data-sl-ai-markdown]` | Markdown output |
+| `[data-sl-ai-markdown]` | Markdown output, a block container |
+| `[data-sl-ai-markdown-text]`, `[data-sl-ai-markdown-heading]` (with `data-level`) | Paragraph and heading |
+| `[data-sl-ai-markdown-strong]`, `-emphasis`, `-delete`, `-link` | Inline text and link (`[data-sl-ai-markdown-*]`) |
+| `[data-sl-ai-markdown-list]` | List, with `data-type` and `data-task-list` |
+| `[data-sl-ai-markdown-list-item]` | List item. A task item has `data-task` |
+| `[data-sl-ai-markdown-list-item-content]` | The block with the content of a list item |
+| `[data-sl-ai-markdown-task-checkbox]` | Checkbox of a task item |
+| `[data-sl-ai-markdown-table]` | Scroll wrapper of a table. `-table-header`, `-table-body`, `-table-row`, `-table-header-cell` and `-table-cell` are its parts |
+| `[data-sl-ai-markdown-table-cell-content]` | The `span` inside a table cell |
+| `[data-sl-ai-markdown-blockquote]`, `[data-sl-ai-markdown-divider]`, `[data-sl-ai-markdown-image]` | Quote, divider and image |
+| `[data-sl-ai-markdown-inline-code]` | Inline code |
+| `[data-sl-ai-markdown-code-block]` | Code block, with `data-language` |
+| `[data-sl-ai-markdown-code-block-copy]` | The copy button. Has `data-copied` for 2 seconds after a copy |
+| `[data-sl-ai-markdown-code-block-copy-status]` | Live region with the `codeCopied` announcement |
 | `[data-sl-ai-thinking-indicator]` | The text loading effect |
 | `[data-sl-ai-working-mark]` | The working mark. Its glyph is `[data-sl-ai-working-mark-glyph]` |
 | `[data-sl-ai-message-actions]` | The bar that closes a completed assistant message |
