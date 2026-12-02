@@ -1,0 +1,178 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
+
+import type { RunObserver } from '../../runtime/run-observer'
+import { addRun, addStep, copySnapshot, endRun } from './record-run'
+import type { AIStreamDebugRun, AIStreamDebugState } from './types'
+
+/** Number of runs kept when `debugMaxRuns` is not set. */
+export const DEFAULT_DEBUG_MAX_RUNS = 20
+
+/** Number of steps kept per run when `debugMaxSteps` is not set. */
+export const DEFAULT_DEBUG_MAX_STEPS = 1000
+
+interface AIStreamDebugContextValue {
+  runs: AIStreamDebugRun[]
+  clear: () => void
+}
+
+/**
+ * `null` when debug is off. Each `AIProvider` sets it, so a nested provider
+ * never sees the runs of an outer one.
+ */
+const AIStreamDebugContext = createContext<AIStreamDebugContextValue | null>(
+  null
+)
+
+/**
+ * Observer of the recorder, or `null` when debug is off. Kept apart from the
+ * runs so the provider does not render again on every snapshot.
+ */
+const AIStreamDebugObserverContext = createContext<RunObserver | null>(null)
+
+const DISABLED: AIStreamDebugState = {
+  enabled: false,
+  runs: [],
+  clear: () => {},
+}
+
+/**
+ * Records the runs of the provider it wraps while `enabled` is true. When it
+ * is false, nothing is recorded and the runs of an outer provider stay
+ * hidden. Turning it off drops the recorded runs.
+ */
+export function AIStreamDebugScope(props: {
+  enabled: boolean
+  maxRuns?: number
+  maxSteps?: number
+  children: ReactNode
+}) {
+  const {
+    enabled,
+    maxRuns = DEFAULT_DEBUG_MAX_RUNS,
+    maxSteps = DEFAULT_DEBUG_MAX_STEPS,
+    children,
+  } = props
+  const [runs, setRuns] = useState<AIStreamDebugRun[]>([])
+  const limits = useRef({ maxRuns, maxSteps })
+  limits.current = { maxRuns, maxSteps }
+
+  // Step count of each run still going.
+  const openRuns = useRef(new Map<string, number>())
+
+  const clear = useCallback(() => {
+    openRuns.current.clear()
+    setRuns([])
+  }, [])
+
+  const observer = useMemo<RunObserver>(
+    () => ({
+      onRunStart: (run) => {
+        try {
+          openRuns.current.set(run.runId, 0)
+          setRuns((prev) =>
+            addRun(
+              prev,
+              { ...run, status: 'submitted', steps: [] },
+              limits.current.maxRuns
+            )
+          )
+        } catch {
+          // Debug must never break a run.
+        }
+      },
+      onSnapshot: (runId, snapshot) => {
+        try {
+          const count = openRuns.current.get(runId)
+
+          if (count === undefined) return
+
+          openRuns.current.set(runId, count + 1)
+
+          const step = {
+            index: count + 1,
+            at: new Date().toISOString(),
+            status: snapshot.status,
+            snapshot: copySnapshot(snapshot),
+          }
+
+          setRuns((prev) => addStep(prev, runId, step, limits.current.maxSteps))
+        } catch {
+          // Debug must never break a run.
+        }
+      },
+      onRunEnd: (runId, end) => {
+        try {
+          openRuns.current.delete(runId)
+          setRuns((prev) =>
+            endRun(prev, runId, {
+              status: end.status,
+              error: end.error,
+              endedAt: new Date().toISOString(),
+            })
+          )
+        } catch {
+          // Debug must never break a run.
+        }
+      },
+    }),
+    []
+  )
+
+  useEffect(() => {
+    if (enabled) return
+
+    openRuns.current.clear()
+    setRuns((prev) => (prev.length > 0 ? [] : prev))
+  }, [enabled])
+
+  const value = useMemo(() => ({ runs, clear }), [runs, clear])
+
+  return (
+    <AIStreamDebugObserverContext.Provider value={enabled ? observer : null}>
+      <AIStreamDebugContext.Provider value={enabled ? value : null}>
+        {children}
+      </AIStreamDebugContext.Provider>
+    </AIStreamDebugObserverContext.Provider>
+  )
+}
+
+/** Observer of the nearest recorder, or `null` when debug is off. */
+export function useStreamDebugObserver(): RunObserver | null {
+  return useContext(AIStreamDebugObserverContext)
+}
+
+/**
+ * Returns the runs recorded by the nearest `AIProvider`. Recording happens
+ * only when that provider has `debugStream` on; otherwise `enabled` is
+ * false and `runs` is empty.
+ *
+ * @status experimental
+ * @example
+ * function RunCount() {
+ *   const { enabled, runs, clear } = useAIStreamDebug()
+ *
+ *   if (!enabled) return null
+ *
+ *   return <button onClick={clear}>{runs.length} runs</button>
+ * }
+ */
+export function useAIStreamDebug(): AIStreamDebugState {
+  const context = useContext(AIStreamDebugContext)
+
+  return useMemo(
+    () =>
+      context
+        ? { enabled: true, runs: context.runs, clear: context.clear }
+        : DISABLED,
+    [context]
+  )
+}

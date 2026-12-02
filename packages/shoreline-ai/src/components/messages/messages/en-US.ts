@@ -1,0 +1,9 @@
+export default {
+  reasoningStreaming: 'Thinking…',
+  reasoningDone: 'Done thinking',
+  reasoningDoneIn: 'Thought for {duration}',
+  copyMessage: 'Copy message',
+  copyCode: 'Copy code',
+  messageCopied: 'Message copied',
+  copied: 'Copied!',
+}
