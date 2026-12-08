@@ -23,7 +23,7 @@ function kebab(name: string) {
 
 describe('material icons', () => {
   it('reference has the 144 Phosphor names plus the 17 AI Workspace names', () => {
-    const root = readdirSync(join(__dirname, '..'))
+    const phosphor = readdirSync(join(__dirname, '..', 'phosphor'))
       .filter((f) => f.endsWith('.tsx'))
       .map((f) => f.replace('.tsx', ''))
       .sort()
@@ -34,7 +34,7 @@ describe('material icons', () => {
       .sort()
 
     expect(shoreline).toHaveLength(144)
-    expect(shoreline).toEqual(root)
+    expect(shoreline).toEqual(phosphor)
     expect(entries.filter(([, e]) => e.group === 'ai-workspace')).toHaveLength(
       17
     )
