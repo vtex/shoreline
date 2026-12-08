@@ -1,8 +1,8 @@
 import { memo, useMemo } from 'react'
-import ReactMarkdown from 'react-markdown'
+import ReactMarkdown, { defaultUrlTransform } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { forwardRef } from '@vtex/shoreline'
-import type { Components, Options } from 'react-markdown'
+import type { Components, Options, UrlTransform } from 'react-markdown'
 
 import { useAIMarkdownConfig } from './ai-markdown-provider'
 import type { AIMarkdownProps } from './types'
@@ -23,18 +23,41 @@ const GFM_PLUGIN: NonNullable<Options['remarkPlugins']>[number] = [
  */
 export const AIMarkdown = memo(
   forwardRef<HTMLDivElement, AIMarkdownProps>(function AIMarkdown(props, ref) {
-    const { children, components, remarkPlugins, rehypePlugins, ...divProps } =
-      props
+    const {
+      children,
+      components,
+      remarkPlugins,
+      rehypePlugins,
+      urlTransform,
+      ...divProps
+    } = props
 
     const resolved = useAIMarkdownConfig({
       components,
       remarkPlugins,
       rehypePlugins,
+      urlTransform,
     })
 
     const allRemarkPlugins = useMemo(
       () => [GFM_PLUGIN, ...resolved.remarkPlugins],
       [resolved.remarkPlugins]
+    )
+
+    // The custom function runs after the default protocol filter, so it can
+    // only restrict: react-markdown replaces its own filter with whatever
+    // function it is given.
+    const customUrlTransform = resolved.urlTransform
+    const safeUrlTransform = useMemo<UrlTransform | undefined>(
+      () =>
+        customUrlTransform
+          ? (url, key, node) => {
+              const safe = defaultUrlTransform(url)
+
+              return safe === '' ? safe : customUrlTransform(safe, key, node)
+            }
+          : undefined,
+      [customUrlTransform]
     )
 
     return (
@@ -43,6 +66,7 @@ export const AIMarkdown = memo(
           remarkPlugins={allRemarkPlugins}
           rehypePlugins={resolved.rehypePlugins}
           components={resolved.components as Components}
+          urlTransform={safeUrlTransform}
         >
           {children ?? ''}
         </ReactMarkdown>

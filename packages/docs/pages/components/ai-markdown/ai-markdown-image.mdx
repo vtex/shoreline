@@ -6,6 +6,8 @@
 <AIMarkdownImage src="chart.png" alt="Sales chart" />
 ```
 
+An image loads as soon as it renders. To allow only some hosts, pass `urlTransform` to `AIMarkdown` or `AIMarkdownProvider`; see [Restrict URLs](/components/ai-markdown#restrict-urls). It runs on the `src` before this component gets it.
+
 `alt` defaults to an empty string, so an image with no alternative text is decorative. `loading="lazy"` and `decoding="async"` can be overridden.
 
 ## Optional props
