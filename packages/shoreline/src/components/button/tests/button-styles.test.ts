@@ -40,7 +40,7 @@ const sunrise = {
 /** Reads lazily so a missing file fails the test, not the module. */
 function horizon() {
   const css = read('horizon/components/button.css')
-  const iconStart = css.indexOf('[data-sl-icon-button]')
+  const iconStart = css.indexOf('\n[data-sl-icon-button] {')
 
   expect(iconStart, 'the IconButton overrides are missing').toBeGreaterThan(0)
 
@@ -73,6 +73,72 @@ describe('horizon button stylesheet', () => {
     expect(small).toContain('font: var(--sl-text-caption-1-font)')
   })
 
+  it('sets the side padding of every size', () => {
+    const { button } = horizon()
+    const sides = {
+      small: 'var(--sl-space-2)',
+      normal: 'calc(var(--sl-space-2) + var(--sl-space-05))',
+      large: 'var(--sl-space-4)',
+    }
+
+    for (const [size, value] of Object.entries(sides)) {
+      const body = block(button, `&[data-size="${size}"]`)
+
+      expect(body).toContain(`--sl-element-space-right: ${value}`)
+      expect(body).toContain(`--sl-element-space-left: ${value}`)
+    }
+  })
+
+  it('sets the radius and font of normal and large', () => {
+    const { button } = horizon()
+    const normal = block(button, '&[data-size="normal"]')
+    const large = block(button, '&[data-size="large"]')
+
+    expect(normal).toContain('border-radius: var(--sl-radius-1)')
+    expect(normal).toContain('font: var(--sl-text-emphasis-font)')
+    expect(large).toContain('border-radius: calc(var(--sl-radius-1) * 1.25)')
+    expect(large).toContain(
+      'font: var(--sl-font-weight-medium) var(--sl-font-size-3) /'
+    )
+    expect(large).toContain('var(--sl-line-height-3)')
+    expect(large).toContain('letter-spacing: var(--sl-letter-spacing-1)')
+  })
+
+  it('sizes the icons of every Button size', () => {
+    const { button } = horizon()
+    const sizes = {
+      small: 'var(--sl-space-4)',
+      normal: 'calc(var(--sl-space-5) - var(--sl-space-05))',
+      large: 'var(--sl-space-5)',
+    }
+
+    for (const [size, value] of Object.entries(sizes)) {
+      expect(block(button, `&[data-size="${size}"]`)).toContain(
+        `--sl-button-icon-size: ${value}`
+      )
+    }
+
+    const content = block(button, '& > [data-sl-button-content]')
+
+    expect(content).toContain('[data-sl-icon]')
+    expect(content).toContain('[data-sl-icon-small]')
+    expect(content).toContain('width: var(--sl-button-icon-size)')
+    expect(content).toContain('height: var(--sl-button-icon-size)')
+  })
+
+  it('widens the gap and the leading icon offset of large', () => {
+    const { button } = horizon()
+    const large = block(button, '&[data-size="large"]')
+
+    expect(large).toContain(
+      '--sl-button-gap: calc(var(--sl-space-1) + var(--sl-space-05))'
+    )
+    expect(block(button, '& > [data-sl-button-content]')).toContain(
+      'gap: var(--sl-button-gap, var(--sl-space-1))'
+    )
+    expect(button).toContain('margin-left: calc(var(--sl-button-gap) * -1)')
+  })
+
   it('draws the secondary contour with the semantic border token', () => {
     const secondary = block(horizon().button, '&[data-variant="secondary"]')
 
@@ -91,11 +157,17 @@ describe('horizon button stylesheet', () => {
     expect(disabled).toBeGreaterThan(active)
   })
 
-  it('shrinks the loading spinner in small', () => {
-    const small = block(horizon().button, '&[data-size="small"]')
+  it('derives the loading spinner from the icon size', () => {
+    const spinner = block(
+      horizon().button,
+      '&[data-loading="true"] [data-sl-spinner] svg'
+    )
 
-    expect(small).toMatch(
-      /\[data-loading="true"\]\s*\[data-sl-spinner\]\s*svg\s*\{[^}]*width:\s*12px/
+    expect(spinner).toContain(
+      'width: calc(var(--sl-button-icon-size) - var(--sl-space-1))'
+    )
+    expect(spinner).toContain(
+      'height: calc(var(--sl-button-icon-size) - var(--sl-space-1))'
     )
   })
 
@@ -130,15 +202,12 @@ describe('horizon button stylesheet', () => {
   it('overrides every IconButton size after the Button sizes', () => {
     const { icon } = horizon()
 
-    for (const [size, side] of [
-      ['small', 'var(--sl-space-1)'],
-      ['normal', 'var(--sl-space-1)'],
-      ['large', 'var(--sl-space-2)'],
-    ]) {
+    // The icon is centred in a square box, so no size needs padding.
+    for (const size of ['small', 'normal', 'large']) {
       const body = block(icon, `&[data-size="${size}"]`)
 
       for (const edge of ['top', 'bottom', 'right', 'left']) {
-        expect(body).toContain(`--sl-element-space-${edge}: ${side}`)
+        expect(body).toContain(`--sl-element-space-${edge}: var(--sl-space-0)`)
       }
     }
   })

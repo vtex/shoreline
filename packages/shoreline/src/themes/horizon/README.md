@@ -62,7 +62,7 @@ the states it needs (hover, focus, visited) instead of relying on order alone.
 
 | Component | Horizon | Source in AI Workspace |
 | --- | --- | --- |
-| Button, IconButton | `size` heights `24px` (`small`), `28px` (`normal`) and `36px` (`large`, the Sunrise `normal` look); `secondary` with an inner contour (`--sl-border-base`) and a soft hover; `12px` spinner with a track in `small`. The disabled state is unchanged. Icons keep the size of their SVG, so `small` takes the `Small` icons (16px) | Button tab of the component gallery, `vtex/admin-platform` pull request #1170 |
+| Button, IconButton | `size` heights `24px` (`small`), `28px` (`normal`) and `36px` (`large`) with their own side padding (8 / 10 / 16px), radius (6 / 8 / 10px), label (12/16, 14/20 and 16/24 medium), gap and icon size (16 / 18 / 20px, set by the Button); `secondary` with an inner contour (`--sl-border-base`) and a soft hover; loading spinner 4px smaller than the icon, with a faint track; the IconButton is a square with a centred icon. The disabled state is unchanged | Button tab of the component gallery, `vtex/admin-platform` pull request #1170 |
 | Link | inherits the surrounding color, emphasis font, underline only on hover; focus ring kept | `app/globals.css` |
 | Tab | no list border; the selected tab is a soft pill (`--sl-bg-base-soft` / `--sl-fg-base-soft`) without the accent underline, also on hover and focus | `app/globals.css` |
 | Content | centered with a `85rem` maximum width outside Page content and headers | `app/globals.css` |
