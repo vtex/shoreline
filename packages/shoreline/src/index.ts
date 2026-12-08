@@ -297,6 +297,7 @@ export type {
   TimeInputProps,
   CalendarDate,
 } from './components'
+// <generated-icons>
 export {
   IconAlarm,
   IconArchive,
@@ -328,8 +329,8 @@ export {
   IconCaretUpSmall,
   IconChartBar,
   IconChartLineUp,
-  IconChatText,
   IconChatCircle,
+  IconChatText,
   IconCheck,
   IconCheckCircle,
   IconCheckCircleFill,
@@ -350,8 +351,8 @@ export {
   IconDotsSixVertical,
   IconDotsSixVerticalSmall,
   IconDotsThreeVertical,
-  IconEnvelopeSimpleFill,
   IconEnvelopeSimple,
+  IconEnvelopeSimpleFill,
   IconEye,
   IconEyeSlash,
   IconFaders,
@@ -443,6 +444,7 @@ export {
   IconXCircleFill,
   IconXSmall,
 } from './icons'
+// </generated-icons>
 export {
   Store,
   camelCase,
@@ -505,3 +507,4 @@ export type {
   TupleTypes,
   UnionToIntersection,
 } from '@vtex/shoreline-utils'
+export type { ThemeName } from './themes/themes'

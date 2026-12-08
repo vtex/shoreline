@@ -10,4 +10,4 @@ Licensed under the Apache License, Version 2.0 (the "License"); you may not use 
 
 Unless required by applicable law or agreed to in writing, the software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 
-Covered files: `src/icons/material/**`.
+Covered files: `src/icons/material/**` and the built outputs that bundle the Material drawings, `dist/icons/material.*` and `dist/index.*`.

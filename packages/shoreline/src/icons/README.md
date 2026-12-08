@@ -36,7 +36,8 @@ The 17 AI Workspace icons exist only in the Material set.
 
 1. Run `pnpm create:icon` (or `pnpm create:icon-variant` for Small and Fill) and draw the Phosphor icon in `phosphor/<name>.tsx`.
 2. Add the Material drawing to `material/reference.json` (group `shoreline`; `ai-workspace` for Material-only icons).
-3. Run `pnpm --filter @vtex/shoreline generate:icons`. It validates that both sets have the same names before writing anything, generates `material/`, the root wrappers and the index files, and formats them with Biome.
+3. Run `pnpm --filter @vtex/shoreline generate:icons`. It validates that both sets have the same names before writing anything, generates `material/`, the root wrappers, `icons/index.ts` and the icon block of `src/index.ts` (between the `generated-icons` markers, which is what exports the icon from `@vtex/shoreline`), and formats them with Biome.
+4. Commit everything the generator changed. Do not edit the generated files or the marked block by hand.
 
 ## Extracting the Material reference
 

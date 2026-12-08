@@ -66,6 +66,24 @@ export function App({ children }) {
 }
 ```
 
+In the Next.js App Router, render it in the root layout. It is a Server Component, so no `'use client'` file is needed.
+
+```tsx
+// app/layout.tsx
+import '@vtex/shoreline/themes/horizon'
+import { ThemeProvider } from '@vtex/shoreline'
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en">
+      <body>
+        <ThemeProvider theme="horizon">{children}</ThemeProvider>
+      </body>
+    </html>
+  )
+}
+```
+
 `ThemeProvider` only provides the theme name to the components (read it with `useTheme`). The root icons (`@vtex/shoreline`) use it to pick Phosphor or Material. It does not load CSS.
 
 In development, `ThemeProvider` warns when its `theme` differs from the theme CSS that is loaded. Load the CSS of the same theme or change the prop.

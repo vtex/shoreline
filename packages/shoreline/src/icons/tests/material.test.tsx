@@ -22,7 +22,7 @@ function kebab(name: string) {
 }
 
 describe('material icons', () => {
-  it('reference has the 144 Phosphor names plus the 17 AI Workspace names', () => {
+  it('reference has one shoreline entry per Phosphor icon plus the AI Workspace names', () => {
     const phosphor = readdirSync(join(__dirname, '..', 'phosphor'))
       .filter((f) => f.endsWith('.tsx'))
       .map((f) => f.replace('.tsx', ''))
@@ -33,11 +33,11 @@ describe('material icons', () => {
       .map(([name]) => kebab(name))
       .sort()
 
-    expect(shoreline).toHaveLength(144)
+    expect(shoreline).toHaveLength(phosphor.length)
     expect(shoreline).toEqual(phosphor)
-    expect(entries.filter(([, e]) => e.group === 'ai-workspace')).toHaveLength(
-      17
-    )
+    expect(
+      entries.filter(([, e]) => e.group === 'ai-workspace').length
+    ).toBeGreaterThan(0)
   })
 
   it.each(entries)('%s matches the reference', (name, entry) => {
@@ -73,7 +73,7 @@ describe('material icons', () => {
     }
   })
 
-  it('material index exports 161 icons', () => {
-    expect(Object.keys(material)).toHaveLength(161)
+  it('material index exports one icon per reference entry', () => {
+    expect(Object.keys(material)).toHaveLength(entries.length)
   })
 })

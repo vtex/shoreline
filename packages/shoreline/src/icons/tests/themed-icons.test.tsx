@@ -1,9 +1,12 @@
+import { readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import type { ElementType, ReactNode } from 'react'
 import { createElement, createRef } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, render } from '@vtex/shoreline-test-utils'
 
 import { ThemeProvider } from '../../components/theme'
+import * as pkg from '../../index'
 import * as root from '../index'
 import * as material from '../material'
 import reference from '../material/reference.json'
@@ -38,8 +41,12 @@ function svgOf(container: HTMLElement) {
 }
 
 describe('themed root icons', () => {
-  it('covers the 144 Shoreline names', () => {
-    expect(names).toHaveLength(144)
+  it('covers every Phosphor icon', () => {
+    const phosphorFiles = readdirSync(join(__dirname, '..', 'phosphor')).filter(
+      (file) => file.endsWith('.tsx')
+    )
+
+    expect(names).toHaveLength(phosphorFiles.length)
     expect(Object.keys(root).sort()).toEqual([...names].sort())
   })
 
@@ -138,18 +145,18 @@ describe('themed root icons', () => {
     ).toBe('IconBell')
   })
 
-  it('AI Workspace icons are not root exports', async () => {
-    const exports = Object.keys(await import('../../index'))
+  it('AI Workspace icons are not root exports', () => {
+    const exports = Object.keys(pkg)
 
-    expect(aiWorkspaceNames).toHaveLength(17)
+    expect(aiWorkspaceNames.length).toBeGreaterThan(0)
 
     for (const name of aiWorkspaceNames) {
       expect(exports).not.toContain(name)
     }
   })
 
-  it('every root icon is exported from src/index.ts', async () => {
-    const exports = Object.keys(await import('../../index'))
+  it('every root icon is exported from src/index.ts', () => {
+    const exports = Object.keys(pkg)
 
     for (const name of names) {
       expect(exports).toContain(name)

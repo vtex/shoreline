@@ -26,7 +26,8 @@ export function ThemeProvider(props: ThemeProviderProps) {
   const { theme = 'sunrise', children } = props
 
   useEffect(() => {
-    if (process.env.NODE_ENV === 'production') return
+    if (typeof process === 'undefined' || process.env.NODE_ENV === 'production')
+      return
 
     const loaded = getComputedStyle(document.documentElement)
       .getPropertyValue('--sl-theme')
