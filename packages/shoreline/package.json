@@ -4,6 +4,16 @@
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "icons/phosphor": [
+        "./dist/icons/phosphor.d.ts"
+      ],
+      "icons/material": [
+        "./dist/icons/material.d.ts"
+      ]
+    }
+  },
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org"
