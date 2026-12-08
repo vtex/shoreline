@@ -1,0 +1,26 @@
+.switch {
+  display: flex;
+  margin: 0;
+  min-width: 0;
+  gap: var(--sl-space-1);
+  padding: var(--sl-space-05);
+  border: var(--sl-border-base);
+  border-radius: var(--sl-radius-2);
+}
+
+.button {
+  padding: var(--sl-space-1) var(--sl-space-3);
+  border: none;
+  border-radius: var(--sl-radius-1);
+  background: transparent;
+  color: var(--sl-fg-base-soft);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.button[aria-pressed="true"] {
+  background: var(--sl-bg-muted);
+  color: var(--sl-fg-base);
+  font-weight: 600;
+}

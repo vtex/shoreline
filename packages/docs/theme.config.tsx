@@ -4,6 +4,7 @@ import { TokensGrid } from './components/tokens-grid'
 import { IconsGrid } from './components/icons-grid'
 
 import { Logo } from './components/logo'
+import { ThemeSwitch } from './components/theme-switch'
 import {
   RelatedComponent,
   RelatedComponentList,
@@ -68,6 +69,9 @@ const config: DocsThemeConfig = {
         <meta name="apple-mobile-web-app-title" content={docsTitle} />
       </>
     )
+  },
+  navbar: {
+    extraContent: ThemeSwitch,
   },
   project: {
     link: 'https://github.com/vtex/shoreline',

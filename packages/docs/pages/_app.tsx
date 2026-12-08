@@ -3,11 +3,14 @@ import { GoogleAnalytics } from '@next/third-parties/google'
 import '@vtex/shoreline/themes/sunrise/unlayered'
 import '@vtex/shoreline-charts/css/unlayered'
 import './global.css'
+import { DocsThemeProvider } from '../components/theme-switch'
 
 export default function MyApp({ Component, pageProps }: AppProps) {
   return (
     <>
-      <Component {...pageProps} />
+      <DocsThemeProvider>
+        <Component {...pageProps} />
+      </DocsThemeProvider>
       <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID || ''} />
     </>
   )

@@ -4,9 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "npm run gen:examples && npm run gen:props && next dev",
-    "build-docs": "npm --prefix ../../ run build && npm run gen:contributors && npm run gen:examples && npm run gen:props && next build",
+    "dev": "npm run gen:themes && npm run gen:examples && npm run gen:props && next dev",
+    "build-docs": "npm --prefix ../../ run build && npm run gen:contributors && npm run gen:themes && npm run gen:examples && npm run gen:props && next build",
     "start": "next start",
+    "gen:themes": "node ./scripts/copy-themes.mjs",
     "gen:examples": "node ./scripts/build-examples.mjs",
     "gen:props": "node ./scripts/build-props.mjs",
     "gen:contributors": "node ./scripts/build-contributors.mjs"
