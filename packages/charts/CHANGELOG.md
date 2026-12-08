@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.3.6](https://github.com/vtex/shoreline/compare/@vtex/shoreline-charts@0.3.5...@vtex/shoreline-charts@0.3.6) (2026-12-08)
+
+**Note:** Version bump only for package @vtex/shoreline-charts
+
+
+
+
+
 ## [0.3.5](https://github.com/vtex/shoreline/compare/@vtex/shoreline-charts@0.3.4...@vtex/shoreline-charts@0.3.5) (2026-12-08)
 
 **Note:** Version bump only for package @vtex/shoreline-charts

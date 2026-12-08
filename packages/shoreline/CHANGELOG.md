@@ -3,6 +3,31 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.15.0](https://github.com/vtex/shoreline/compare/@vtex/shoreline@1.14.0...@vtex/shoreline@1.15.0) (2026-12-08)
+
+
+### Bug Fixes
+
+* **icons:** validate icon sets first in the generator and point plop at phosphor ([c93ed2c](https://github.com/vtex/shoreline/commit/c93ed2c76ca65274fe88d6bc0b9942e974437007))
+* **theme:** apply the storybook theme before ThemeProvider checks it ([ea14220](https://github.com/vtex/shoreline/commit/ea14220c2a758e53330ce7000c958ab9fd80b77e))
+* **theme:** centre the icon of a horizon IconButton rendered as a link ([9a11136](https://github.com/vtex/shoreline/commit/9a11136400ed4ee151ff9e239e3a7e5a715635ee))
+* **theme:** fit the horizon large button label in its 36px height ([779a4f6](https://github.com/vtex/shoreline/commit/779a4f6759bb6578f869e3a0b282259aa71e51c6))
+* **theme:** share the theme context between copies of the package ([cfd7165](https://github.com/vtex/shoreline/commit/cfd71657695db84deb32f69e638b4dde1d0ffbb2))
+
+
+### Features
+
+* **icons:** add material icon set from the horizon reference ([91c2d84](https://github.com/vtex/shoreline/commit/91c2d84e987f1ff64d5c28b02161380e57039d42))
+* **icons:** export generated icons from the package root ([91ea156](https://github.com/vtex/shoreline/commit/91ea15626a6891ebea43e558b2b9626e7b37797b))
+* **icons:** export the Material-only icons from the package root ([d3f2d41](https://github.com/vtex/shoreline/commit/d3f2d414275ec7d69df403bebe44be133c568060))
+* **icons:** make root icons follow the theme ([460f9cb](https://github.com/vtex/shoreline/commit/460f9cb610f82a8b816998c564af509777ed053a))
+* **theme:** add ThemeProvider and --sl-theme token ([247f9a0](https://github.com/vtex/shoreline/commit/247f9a0ac14607f46cf767bf437e107e373fc9ee))
+* **theme:** follow the storybook theme with ThemeProvider ([7a7b3e1](https://github.com/vtex/shoreline/commit/7a7b3e11d684b8e7482e17b1258fcc7884fb1b4e))
+
+
+
+
+
 # [1.14.0](https://github.com/vtex/shoreline/compare/@vtex/shoreline@1.13.0...@vtex/shoreline@1.14.0) (2026-12-08)
 
 
