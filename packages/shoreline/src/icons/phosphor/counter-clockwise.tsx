@@ -1,6 +1,6 @@
 import { forwardRef, type ComponentPropsWithoutRef } from 'react'
 
-export const IconCounterClockwise = forwardRef<
+export const IconCounterClockwise = /* @__PURE__ */ forwardRef<
   SVGSVGElement,
   ComponentPropsWithoutRef<'svg'>
 >(function IconCounterClockwise(props, ref) {

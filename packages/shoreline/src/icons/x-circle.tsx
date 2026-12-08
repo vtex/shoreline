@@ -3,4 +3,8 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconXCircle as Material } from './material/x-circle'
 import { IconXCircle as Phosphor } from './phosphor/x-circle'
 
-export const IconXCircle = createThemedIcon('IconXCircle', Phosphor, Material)
+export const IconXCircle = /* @__PURE__ */ createThemedIcon(
+  'IconXCircle',
+  Phosphor,
+  Material
+)

@@ -1,7 +1,7 @@
 import type { ComponentPropsWithoutRef } from 'react'
 import { forwardRef } from 'react'
 
-export const IconTrendDownFill = forwardRef<
+export const IconTrendDownFill = /* @__PURE__ */ forwardRef<
   SVGSVGElement,
   ComponentPropsWithoutRef<'svg'>
 >(function IconTrendDownFill(props, ref) {

@@ -1,7 +1,7 @@
 import type { ComponentPropsWithoutRef } from 'react'
 import { forwardRef } from 'react'
 
-export const IconPaperclip = forwardRef<
+export const IconPaperclip = /* @__PURE__ */ forwardRef<
   SVGSVGElement,
   ComponentPropsWithoutRef<'svg'>
 >(function IconPaperclip(props, ref) {

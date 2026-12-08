@@ -2,7 +2,7 @@
 import type { ComponentPropsWithoutRef } from 'react'
 import { forwardRef } from 'react'
 
-export const IconListNumbers = forwardRef<
+export const IconListNumbers = /* @__PURE__ */ forwardRef<
   SVGSVGElement,
   ComponentPropsWithoutRef<'svg'>
 >(function IconListNumbers(props, ref) {

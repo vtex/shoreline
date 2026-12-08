@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconTrendDownFill as Material } from './material/trend-down-fill'
 import { IconTrendDownFill as Phosphor } from './phosphor/trend-down-fill'
 
-export const IconTrendDownFill = createThemedIcon(
+export const IconTrendDownFill = /* @__PURE__ */ createThemedIcon(
   'IconTrendDownFill',
   Phosphor,
   Material

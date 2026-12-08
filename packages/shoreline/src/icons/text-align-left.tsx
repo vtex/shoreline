@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconTextAlignLeft as Material } from './material/text-align-left'
 import { IconTextAlignLeft as Phosphor } from './phosphor/text-align-left'
 
-export const IconTextAlignLeft = createThemedIcon(
+export const IconTextAlignLeft = /* @__PURE__ */ createThemedIcon(
   'IconTextAlignLeft',
   Phosphor,
   Material

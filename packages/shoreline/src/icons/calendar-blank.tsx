@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconCalendarBlank as Material } from './material/calendar-blank'
 import { IconCalendarBlank as Phosphor } from './phosphor/calendar-blank'
 
-export const IconCalendarBlank = createThemedIcon(
+export const IconCalendarBlank = /* @__PURE__ */ createThemedIcon(
   'IconCalendarBlank',
   Phosphor,
   Material

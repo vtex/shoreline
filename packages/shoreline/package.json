@@ -18,6 +18,16 @@
       "import": "./dist/index.mjs",
       "types": "./dist/index.d.ts"
     },
+    "./icons/phosphor": {
+      "require": "./dist/icons/phosphor.js",
+      "import": "./dist/icons/phosphor.mjs",
+      "types": "./dist/icons/phosphor.d.ts"
+    },
+    "./icons/material": {
+      "require": "./dist/icons/material.js",
+      "import": "./dist/icons/material.mjs",
+      "types": "./dist/icons/material.d.ts"
+    },
     "./css": "./dist/themes/sunrise/styles.css",
     "./css/unlayered": "./dist/themes/sunrise/styles-unlayered.css",
     "./css/tokens": "./dist/themes/sunrise/tokens.css",

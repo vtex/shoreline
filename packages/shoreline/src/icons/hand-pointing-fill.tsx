@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconHandPointingFill as Material } from './material/hand-pointing-fill'
 import { IconHandPointingFill as Phosphor } from './phosphor/hand-pointing-fill'
 
-export const IconHandPointingFill = createThemedIcon(
+export const IconHandPointingFill = /* @__PURE__ */ createThemedIcon(
   'IconHandPointingFill',
   Phosphor,
   Material

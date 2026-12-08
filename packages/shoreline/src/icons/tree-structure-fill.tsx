@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconTreeStructureFill as Material } from './material/tree-structure-fill'
 import { IconTreeStructureFill as Phosphor } from './phosphor/tree-structure-fill'
 
-export const IconTreeStructureFill = createThemedIcon(
+export const IconTreeStructureFill = /* @__PURE__ */ createThemedIcon(
   'IconTreeStructureFill',
   Phosphor,
   Material

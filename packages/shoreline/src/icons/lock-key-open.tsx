@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconLockKeyOpen as Material } from './material/lock-key-open'
 import { IconLockKeyOpen as Phosphor } from './phosphor/lock-key-open'
 
-export const IconLockKeyOpen = createThemedIcon(
+export const IconLockKeyOpen = /* @__PURE__ */ createThemedIcon(
   'IconLockKeyOpen',
   Phosphor,
   Material

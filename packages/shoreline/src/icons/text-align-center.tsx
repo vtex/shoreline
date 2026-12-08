@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconTextAlignCenter as Material } from './material/text-align-center'
 import { IconTextAlignCenter as Phosphor } from './phosphor/text-align-center'
 
-export const IconTextAlignCenter = createThemedIcon(
+export const IconTextAlignCenter = /* @__PURE__ */ createThemedIcon(
   'IconTextAlignCenter',
   Phosphor,
   Material

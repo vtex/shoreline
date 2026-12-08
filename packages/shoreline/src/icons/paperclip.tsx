@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconPaperclip as Material } from './material/paperclip'
 import { IconPaperclip as Phosphor } from './phosphor/paperclip'
 
-export const IconPaperclip = createThemedIcon(
+export const IconPaperclip = /* @__PURE__ */ createThemedIcon(
   'IconPaperclip',
   Phosphor,
   Material

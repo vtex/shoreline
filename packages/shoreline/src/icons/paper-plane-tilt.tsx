@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconPaperPlaneTilt as Material } from './material/paper-plane-tilt'
 import { IconPaperPlaneTilt as Phosphor } from './phosphor/paper-plane-tilt'
 
-export const IconPaperPlaneTilt = createThemedIcon(
+export const IconPaperPlaneTilt = /* @__PURE__ */ createThemedIcon(
   'IconPaperPlaneTilt',
   Phosphor,
   Material

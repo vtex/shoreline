@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconIdentificationCard as Material } from './material/identification-card'
 import { IconIdentificationCard as Phosphor } from './phosphor/identification-card'
 
-export const IconIdentificationCard = createThemedIcon(
+export const IconIdentificationCard = /* @__PURE__ */ createThemedIcon(
   'IconIdentificationCard',
   Phosphor,
   Material

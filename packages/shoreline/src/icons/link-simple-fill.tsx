@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconLinkSimpleFill as Material } from './material/link-simple-fill'
 import { IconLinkSimpleFill as Phosphor } from './phosphor/link-simple-fill'
 
-export const IconLinkSimpleFill = createThemedIcon(
+export const IconLinkSimpleFill = /* @__PURE__ */ createThemedIcon(
   'IconLinkSimpleFill',
   Phosphor,
   Material

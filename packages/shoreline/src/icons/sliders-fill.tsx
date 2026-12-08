@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconSlidersFill as Material } from './material/sliders-fill'
 import { IconSlidersFill as Phosphor } from './phosphor/sliders-fill'
 
-export const IconSlidersFill = createThemedIcon(
+export const IconSlidersFill = /* @__PURE__ */ createThemedIcon(
   'IconSlidersFill',
   Phosphor,
   Material

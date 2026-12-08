@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconTextItalic as Material } from './material/text-italic'
 import { IconTextItalic as Phosphor } from './phosphor/text-italic'
 
-export const IconTextItalic = createThemedIcon(
+export const IconTextItalic = /* @__PURE__ */ createThemedIcon(
   'IconTextItalic',
   Phosphor,
   Material

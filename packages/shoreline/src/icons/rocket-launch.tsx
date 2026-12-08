@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconRocketLaunch as Material } from './material/rocket-launch'
 import { IconRocketLaunch as Phosphor } from './phosphor/rocket-launch'
 
-export const IconRocketLaunch = createThemedIcon(
+export const IconRocketLaunch = /* @__PURE__ */ createThemedIcon(
   'IconRocketLaunch',
   Phosphor,
   Material

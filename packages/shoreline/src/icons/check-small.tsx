@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconCheckSmall as Material } from './material/check-small'
 import { IconCheckSmall as Phosphor } from './phosphor/check-small'
 
-export const IconCheckSmall = createThemedIcon(
+export const IconCheckSmall = /* @__PURE__ */ createThemedIcon(
   'IconCheckSmall',
   Phosphor,
   Material

@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconLinkBreak as Material } from './material/link-break'
 import { IconLinkBreak as Phosphor } from './phosphor/link-break'
 
-export const IconLinkBreak = createThemedIcon(
+export const IconLinkBreak = /* @__PURE__ */ createThemedIcon(
   'IconLinkBreak',
   Phosphor,
   Material

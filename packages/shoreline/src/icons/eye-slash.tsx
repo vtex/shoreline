@@ -3,4 +3,8 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconEyeSlash as Material } from './material/eye-slash'
 import { IconEyeSlash as Phosphor } from './phosphor/eye-slash'
 
-export const IconEyeSlash = createThemedIcon('IconEyeSlash', Phosphor, Material)
+export const IconEyeSlash = /* @__PURE__ */ createThemedIcon(
+  'IconEyeSlash',
+  Phosphor,
+  Material
+)

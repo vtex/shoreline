@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconEnvelopeSimpleFill as Material } from './material/envelope-simple-fill'
 import { IconEnvelopeSimpleFill as Phosphor } from './phosphor/envelope-simple-fill'
 
-export const IconEnvelopeSimpleFill = createThemedIcon(
+export const IconEnvelopeSimpleFill = /* @__PURE__ */ createThemedIcon(
   'IconEnvelopeSimpleFill',
   Phosphor,
   Material

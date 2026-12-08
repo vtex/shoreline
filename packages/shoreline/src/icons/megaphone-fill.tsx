@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconMegaphoneFill as Material } from './material/megaphone-fill'
 import { IconMegaphoneFill as Phosphor } from './phosphor/megaphone-fill'
 
-export const IconMegaphoneFill = createThemedIcon(
+export const IconMegaphoneFill = /* @__PURE__ */ createThemedIcon(
   'IconMegaphoneFill',
   Phosphor,
   Material

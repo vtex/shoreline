@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconDotsThreeVertical as Material } from './material/dots-three-vertical'
 import { IconDotsThreeVertical as Phosphor } from './phosphor/dots-three-vertical'
 
-export const IconDotsThreeVertical = createThemedIcon(
+export const IconDotsThreeVertical = /* @__PURE__ */ createThemedIcon(
   'IconDotsThreeVertical',
   Phosphor,
   Material

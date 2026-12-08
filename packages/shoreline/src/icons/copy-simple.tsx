@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconCopySimple as Material } from './material/copy-simple'
 import { IconCopySimple as Phosphor } from './phosphor/copy-simple'
 
-export const IconCopySimple = createThemedIcon(
+export const IconCopySimple = /* @__PURE__ */ createThemedIcon(
   'IconCopySimple',
   Phosphor,
   Material

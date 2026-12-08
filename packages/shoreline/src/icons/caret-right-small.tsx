@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconCaretRightSmall as Material } from './material/caret-right-small'
 import { IconCaretRightSmall as Phosphor } from './phosphor/caret-right-small'
 
-export const IconCaretRightSmall = createThemedIcon(
+export const IconCaretRightSmall = /* @__PURE__ */ createThemedIcon(
   'IconCaretRightSmall',
   Phosphor,
   Material

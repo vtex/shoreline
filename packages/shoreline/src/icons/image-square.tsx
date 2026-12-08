@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconImageSquare as Material } from './material/image-square'
 import { IconImageSquare as Phosphor } from './phosphor/image-square'
 
-export const IconImageSquare = createThemedIcon(
+export const IconImageSquare = /* @__PURE__ */ createThemedIcon(
   'IconImageSquare',
   Phosphor,
   Material

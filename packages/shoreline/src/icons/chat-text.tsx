@@ -3,4 +3,8 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconChatText as Material } from './material/chat-text'
 import { IconChatText as Phosphor } from './phosphor/chat-text'
 
-export const IconChatText = createThemedIcon('IconChatText', Phosphor, Material)
+export const IconChatText = /* @__PURE__ */ createThemedIcon(
+  'IconChatText',
+  Phosphor,
+  Material
+)

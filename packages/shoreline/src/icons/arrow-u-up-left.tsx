@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconArrowUUpLeft as Material } from './material/arrow-u-up-left'
 import { IconArrowUUpLeft as Phosphor } from './phosphor/arrow-u-up-left'
 
-export const IconArrowUUpLeft = createThemedIcon(
+export const IconArrowUUpLeft = /* @__PURE__ */ createThemedIcon(
   'IconArrowUUpLeft',
   Phosphor,
   Material

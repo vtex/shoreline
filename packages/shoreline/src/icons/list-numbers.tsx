@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconListNumbers as Material } from './material/list-numbers'
 import { IconListNumbers as Phosphor } from './phosphor/list-numbers'
 
-export const IconListNumbers = createThemedIcon(
+export const IconListNumbers = /* @__PURE__ */ createThemedIcon(
   'IconListNumbers',
   Phosphor,
   Material

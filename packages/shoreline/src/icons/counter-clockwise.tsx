@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconCounterClockwise as Material } from './material/counter-clockwise'
 import { IconCounterClockwise as Phosphor } from './phosphor/counter-clockwise'
 
-export const IconCounterClockwise = createThemedIcon(
+export const IconCounterClockwise = /* @__PURE__ */ createThemedIcon(
   'IconCounterClockwise',
   Phosphor,
   Material

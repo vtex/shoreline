@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconUniteFill as Material } from './material/unite-fill'
 import { IconUniteFill as Phosphor } from './phosphor/unite-fill'
 
-export const IconUniteFill = createThemedIcon(
+export const IconUniteFill = /* @__PURE__ */ createThemedIcon(
   'IconUniteFill',
   Phosphor,
   Material

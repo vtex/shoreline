@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconWarningCircle as Material } from './material/warning-circle'
 import { IconWarningCircle as Phosphor } from './phosphor/warning-circle'
 
-export const IconWarningCircle = createThemedIcon(
+export const IconWarningCircle = /* @__PURE__ */ createThemedIcon(
   'IconWarningCircle',
   Phosphor,
   Material

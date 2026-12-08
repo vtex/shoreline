@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconChartLineUp as Material } from './material/chart-line-up'
 import { IconChartLineUp as Phosphor } from './phosphor/chart-line-up'
 
-export const IconChartLineUp = createThemedIcon(
+export const IconChartLineUp = /* @__PURE__ */ createThemedIcon(
   'IconChartLineUp',
   Phosphor,
   Material

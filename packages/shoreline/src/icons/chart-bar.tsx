@@ -3,4 +3,8 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconChartBar as Material } from './material/chart-bar'
 import { IconChartBar as Phosphor } from './phosphor/chart-bar'
 
-export const IconChartBar = createThemedIcon('IconChartBar', Phosphor, Material)
+export const IconChartBar = /* @__PURE__ */ createThemedIcon(
+  'IconChartBar',
+  Phosphor,
+  Material
+)

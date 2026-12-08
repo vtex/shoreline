@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconCreditCard as Material } from './material/credit-card'
 import { IconCreditCard as Phosphor } from './phosphor/credit-card'
 
-export const IconCreditCard = createThemedIcon(
+export const IconCreditCard = /* @__PURE__ */ createThemedIcon(
   'IconCreditCard',
   Phosphor,
   Material

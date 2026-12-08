@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconSparkleFill as Material } from './material/sparkle-fill'
 import { IconSparkleFill as Phosphor } from './phosphor/sparkle-fill'
 
-export const IconSparkleFill = createThemedIcon(
+export const IconSparkleFill = /* @__PURE__ */ createThemedIcon(
   'IconSparkleFill',
   Phosphor,
   Material

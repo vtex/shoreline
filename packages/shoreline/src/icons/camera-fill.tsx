@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconCameraFill as Material } from './material/camera-fill'
 import { IconCameraFill as Phosphor } from './phosphor/camera-fill'
 
-export const IconCameraFill = createThemedIcon(
+export const IconCameraFill = /* @__PURE__ */ createThemedIcon(
   'IconCameraFill',
   Phosphor,
   Material

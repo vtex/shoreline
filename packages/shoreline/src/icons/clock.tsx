@@ -3,4 +3,8 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconClock as Material } from './material/clock'
 import { IconClock as Phosphor } from './phosphor/clock'
 
-export const IconClock = createThemedIcon('IconClock', Phosphor, Material)
+export const IconClock = /* @__PURE__ */ createThemedIcon(
+  'IconClock',
+  Phosphor,
+  Material
+)

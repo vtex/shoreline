@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconCurrencyCircleDollar as Material } from './material/currency-circle-dollar'
 import { IconCurrencyCircleDollar as Phosphor } from './phosphor/currency-circle-dollar'
 
-export const IconCurrencyCircleDollar = createThemedIcon(
+export const IconCurrencyCircleDollar = /* @__PURE__ */ createThemedIcon(
   'IconCurrencyCircleDollar',
   Phosphor,
   Material

@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconGlobeHemisphereWest as Material } from './material/globe-hemisphere-west'
 import { IconGlobeHemisphereWest as Phosphor } from './phosphor/globe-hemisphere-west'
 
-export const IconGlobeHemisphereWest = createThemedIcon(
+export const IconGlobeHemisphereWest = /* @__PURE__ */ createThemedIcon(
   'IconGlobeHemisphereWest',
   Phosphor,
   Material

@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconHandbagSimple as Material } from './material/handbag-simple'
 import { IconHandbagSimple as Phosphor } from './phosphor/handbag-simple'
 
-export const IconHandbagSimple = createThemedIcon(
+export const IconHandbagSimple = /* @__PURE__ */ createThemedIcon(
   'IconHandbagSimple',
   Phosphor,
   Material

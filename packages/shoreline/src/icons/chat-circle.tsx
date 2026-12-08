@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconChatCircle as Material } from './material/chat-circle'
 import { IconChatCircle as Phosphor } from './phosphor/chat-circle'
 
-export const IconChatCircle = createThemedIcon(
+export const IconChatCircle = /* @__PURE__ */ createThemedIcon(
   'IconChatCircle',
   Phosphor,
   Material

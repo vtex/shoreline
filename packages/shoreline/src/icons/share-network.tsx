@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconShareNetwork as Material } from './material/share-network'
 import { IconShareNetwork as Phosphor } from './phosphor/share-network'
 
-export const IconShareNetwork = createThemedIcon(
+export const IconShareNetwork = /* @__PURE__ */ createThemedIcon(
   'IconShareNetwork',
   Phosphor,
   Material

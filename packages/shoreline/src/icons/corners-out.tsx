@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconCornersOut as Material } from './material/corners-out'
 import { IconCornersOut as Phosphor } from './phosphor/corners-out'
 
-export const IconCornersOut = createThemedIcon(
+export const IconCornersOut = /* @__PURE__ */ createThemedIcon(
   'IconCornersOut',
   Phosphor,
   Material

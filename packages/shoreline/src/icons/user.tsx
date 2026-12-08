@@ -3,4 +3,8 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconUser as Material } from './material/user'
 import { IconUser as Phosphor } from './phosphor/user'
 
-export const IconUser = createThemedIcon('IconUser', Phosphor, Material)
+export const IconUser = /* @__PURE__ */ createThemedIcon(
+  'IconUser',
+  Phosphor,
+  Material
+)

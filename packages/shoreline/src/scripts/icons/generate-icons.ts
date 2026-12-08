@@ -41,7 +41,7 @@ function materialComponent(name: string, entry: ReferenceEntry) {
   return `${HEADER}import type { ComponentPropsWithoutRef } from 'react'
 import { forwardRef } from 'react'
 
-export const Icon${name} = forwardRef<
+export const Icon${name} = /* @__PURE__ */ forwardRef<
   SVGSVGElement,
   ComponentPropsWithoutRef<'svg'>
 >(function Icon${name}(props, ref) {
@@ -110,7 +110,7 @@ function themedComponent(name: string) {
 import { Icon${name} as Material } from './material/${file}'
 import { Icon${name} as Phosphor } from './phosphor/${file}'
 
-export const Icon${name} = createThemedIcon('Icon${name}', Phosphor, Material)
+export const Icon${name} = /* @__PURE__ */ createThemedIcon('Icon${name}', Phosphor, Material)
 `
 }
 

@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconPlayCircle as Material } from './material/play-circle'
 import { IconPlayCircle as Phosphor } from './phosphor/play-circle'
 
-export const IconPlayCircle = createThemedIcon(
+export const IconPlayCircle = /* @__PURE__ */ createThemedIcon(
   'IconPlayCircle',
   Phosphor,
   Material

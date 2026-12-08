@@ -2,23 +2,24 @@
 import type { ComponentPropsWithoutRef } from 'react'
 import { forwardRef } from 'react'
 
-export const IconX = forwardRef<SVGSVGElement, ComponentPropsWithoutRef<'svg'>>(
-  function IconX(props, ref) {
-    return (
-      <svg
-        data-sl-icon
-        width="18"
-        height="18"
-        viewBox="0 -960 960 960"
-        fill="currentColor"
-        xmlns="http://www.w3.org/2000/svg"
-        ref={ref}
-        aria-hidden
-        focusable={false}
-        {...props}
-      >
-        <path d="m291-240-51-51 189-189-189-189 51-51 189 189 189-189 51 51-189 189 189 189-51 51-189-189-189 189Z" />
-      </svg>
-    )
-  }
-)
+export const IconX = /* @__PURE__ */ forwardRef<
+  SVGSVGElement,
+  ComponentPropsWithoutRef<'svg'>
+>(function IconX(props, ref) {
+  return (
+    <svg
+      data-sl-icon
+      width="18"
+      height="18"
+      viewBox="0 -960 960 960"
+      fill="currentColor"
+      xmlns="http://www.w3.org/2000/svg"
+      ref={ref}
+      aria-hidden
+      focusable={false}
+      {...props}
+    >
+      <path d="m291-240-51-51 189-189-189-189 51-51 189 189 189-189 51 51-189 189 189 189-51 51-189-189-189 189Z" />
+    </svg>
+  )
+})

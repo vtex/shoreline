@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconTextUnderline as Material } from './material/text-underline'
 import { IconTextUnderline as Phosphor } from './phosphor/text-underline'
 
-export const IconTextUnderline = createThemedIcon(
+export const IconTextUnderline = /* @__PURE__ */ createThemedIcon(
   'IconTextUnderline',
   Phosphor,
   Material

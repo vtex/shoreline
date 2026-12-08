@@ -2,7 +2,7 @@
 import type { ComponentPropsWithoutRef } from 'react'
 import { forwardRef } from 'react'
 
-export const IconGlobeHemisphereWest = forwardRef<
+export const IconGlobeHemisphereWest = /* @__PURE__ */ forwardRef<
   SVGSVGElement,
   ComponentPropsWithoutRef<'svg'>
 >(function IconGlobeHemisphereWest(props, ref) {

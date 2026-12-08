@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconXCircleFill as Material } from './material/x-circle-fill'
 import { IconXCircleFill as Phosphor } from './phosphor/x-circle-fill'
 
-export const IconXCircleFill = createThemedIcon(
+export const IconXCircleFill = /* @__PURE__ */ createThemedIcon(
   'IconXCircleFill',
   Phosphor,
   Material

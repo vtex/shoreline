@@ -3,4 +3,8 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconSignOut as Material } from './material/sign-out'
 import { IconSignOut as Phosphor } from './phosphor/sign-out'
 
-export const IconSignOut = createThemedIcon('IconSignOut', Phosphor, Material)
+export const IconSignOut = /* @__PURE__ */ createThemedIcon(
+  'IconSignOut',
+  Phosphor,
+  Material
+)

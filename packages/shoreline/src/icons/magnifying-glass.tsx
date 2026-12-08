@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconMagnifyingGlass as Material } from './material/magnifying-glass'
 import { IconMagnifyingGlass as Phosphor } from './phosphor/magnifying-glass'
 
-export const IconMagnifyingGlass = createThemedIcon(
+export const IconMagnifyingGlass = /* @__PURE__ */ createThemedIcon(
   'IconMagnifyingGlass',
   Phosphor,
   Material

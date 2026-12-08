@@ -3,4 +3,8 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconMapPin as Material } from './material/map-pin'
 import { IconMapPin as Phosphor } from './phosphor/map-pin'
 
-export const IconMapPin = createThemedIcon('IconMapPin', Phosphor, Material)
+export const IconMapPin = /* @__PURE__ */ createThemedIcon(
+  'IconMapPin',
+  Phosphor,
+  Material
+)

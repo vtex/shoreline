@@ -3,7 +3,7 @@ import { createThemedIcon } from './create-themed-icon'
 import { IconCloudArrowUp as Material } from './material/cloud-arrow-up'
 import { IconCloudArrowUp as Phosphor } from './phosphor/cloud-arrow-up'
 
-export const IconCloudArrowUp = createThemedIcon(
+export const IconCloudArrowUp = /* @__PURE__ */ createThemedIcon(
   'IconCloudArrowUp',
   Phosphor,
   Material
