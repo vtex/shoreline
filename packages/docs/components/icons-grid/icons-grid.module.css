@@ -1,10 +1,8 @@
+.search {
+  margin-bottom: 1rem;
+}
+
 .iconsGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-}
-
-.sectionTitle {
-  margin-top: 2rem;
-  font-size: 1.5rem;
-  font-weight: 600;
 }
