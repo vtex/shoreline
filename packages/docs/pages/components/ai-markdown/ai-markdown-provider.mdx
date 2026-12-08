@@ -1,6 +1,6 @@
 # AIMarkdownProvider
 
-<ComponentDescription>Sets the elements and the plugins of every AIMarkdown below it. Use it to change markdown for a whole thread, or for your whole app. It renders no element.</ComponentDescription>
+<ComponentDescription>Sets the elements, the plugins and the URL transform of every AIMarkdown below it. Use it to change markdown for a whole thread, or for your whole app. It renders no element.</ComponentDescription>
 
 ```tsx
 <AIMarkdownProvider components={{ blockquote: Callout }}>
@@ -18,7 +18,9 @@ A provider above `AIMessages` reaches the message text and the reasoning text. F
 </AIMarkdownProvider>
 ```
 
-Pass `components` and the plugin lists as stable values, for example constants outside the component. A new array on every render makes the provider build a new value, and every `AIMarkdown` below it renders again.
+`urlTransform` restricts the links and images of every `AIMarkdown` below, for example to allow images from one host only; see [Restrict URLs](/components/ai-markdown#restrict-urls). It is one function: the `urlTransform` prop of an `AIMarkdown` wins over the provider's, and an inner provider wins over an outer one, with no merging. It runs after the built-in protocol filter, so it can only restrict.
+
+Pass `components`, `urlTransform` and the plugin lists as stable values, for example constants outside the component. A new array on every render makes the provider build a new value, and every `AIMarkdown` below it renders again.
 
 ## Required props
 

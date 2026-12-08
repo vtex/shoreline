@@ -21,7 +21,7 @@ import '@vtex/shoreline/css'
 import '@vtex/shoreline-ai/css'
 ```
 
-Raw HTML in the source is not rendered: it shows as text. Links to an absolute `http` or `https` address on another origin open in a new tab; see [AIMarkdownLink](/components/ai-markdown/ai-markdown-link). Images load from any `http` or `https` host; to restrict the hosts, replace `img` with a component that checks the address. Single line breaks in a paragraph are kept.
+Raw HTML in the source is not rendered: it shows as text. Links to an absolute `http` or `https` address on another origin open in a new tab; see [AIMarkdownLink](/components/ai-markdown/ai-markdown-link). Images load from any `http` or `https` host; to restrict the hosts, pass [`urlTransform`](#restrict-urls). Single line breaks in a paragraph are kept.
 
 ## Components
 
@@ -166,6 +166,26 @@ Limits of the type of `components`:
 - For a tag outside the default set, an inline arrow function needs an annotation on its parameter, because there is no tag to take the props from.
 - A value must be a component. The type rejects a string such as `h1: 'h2'` under every key, known or not, `pre: 'pre'` included. A type test covers this.
 - The `pre` key accepts `AIMarkdownCodeBlock` and wrappers of it, even though its root is a `div`. The component for `pre` receives props without a `ref`.
+
+## Restrict URLs
+
+An image in the source loads as soon as it renders, with no click. If a model can be led to write private data into an image address, that data leaves with the request. `urlTransform` is called for every `href` of a link and every `src` of an image, with the address, the key (`'href'` or `'src'`) and the syntax tree node. Return the address to keep it, or an empty string, `null` or `undefined` to drop it. This example allows images only from `https://acme.dev` and relative addresses, and leaves links alone:
+
+```tsx
+import { AIMarkdown } from '@vtex/shoreline-ai'
+import type { AIMarkdownProps } from '@vtex/shoreline-ai'
+
+const onlyAcmeImages: AIMarkdownProps['urlTransform'] = (url, key) =>
+  key !== 'src' || url.startsWith('/') || url.startsWith('https://acme.dev/')
+    ? url
+    : ''
+
+function Answer(props: { source: string }) {
+  return <AIMarkdown urlTransform={onlyAcmeImages}>{props.source}</AIMarkdown>
+}
+```
+
+Your function runs after the built-in filter that removes `javascript:` and similar protocols, so it can only restrict: it never sees a blocked address, and it cannot allow one back. It applies to links as well as images. Set it on one `AIMarkdown` or, for every one below, on [AIMarkdownProvider](/components/ai-markdown/ai-markdown-provider). The prop wins over the provider and an inner provider wins over an outer one; there is a single function, so they do not combine. Pass a stable function, defined outside the component or wrapped in `useCallback`, so `AIMarkdown` does not render again.
 
 ## Plugins
 

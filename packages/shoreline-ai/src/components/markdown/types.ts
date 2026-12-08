@@ -4,7 +4,12 @@ import type {
   JSXElementConstructor,
   ReactNode,
 } from 'react'
-import type { Components, ExtraProps, Options } from 'react-markdown'
+import type {
+  Components,
+  ExtraProps,
+  Options,
+  UrlTransform,
+} from 'react-markdown'
 
 /**
  * Element map. Keys are HTML tag names; keys outside the default set are
@@ -40,6 +45,24 @@ export interface AIMarkdownOptions {
    * @default []
    */
   rehypePlugins?: Options['rehypePlugins']
+  /**
+   * Changes every URL of the markdown: `href` of links and `src` of images,
+   * with the key as the second argument. It runs after the built-in filter
+   * that removes `javascript:` and similar protocols, so it can only restrict
+   * what that filter lets through, never allow more. Return an empty string,
+   * `null` or `undefined` to drop the attribute value. One function applies:
+   * the prop wins over the provider's, and an inner provider wins over an outer one. Pass a stable function (module-level or `useCallback`) so
+   * `AIMarkdown` does not re-render.
+   * @default undefined
+   *
+   * @example
+   * // Images only from one https origin; relative URLs and links pass.
+   * const onlyAcmeImages: UrlTransform = (url, key) =>
+   *   key !== 'src' || url.startsWith('/') || url.startsWith('https://acme.dev/')
+   *     ? url
+   *     : ''
+   */
+  urlTransform?: UrlTransform
 }
 
 export type AIMarkdownProps = AIMarkdownOptions &
@@ -63,6 +86,24 @@ export interface AIMarkdownProviderOptions {
    * @default []
    */
   rehypePlugins?: Options['rehypePlugins']
+  /**
+   * For every `AIMarkdown` below, changes every URL of the markdown: `href` of links and `src` of images,
+   * with the key as the second argument. It runs after the built-in filter
+   * that removes `javascript:` and similar protocols, so it can only restrict
+   * what that filter lets through, never allow more. Return an empty string,
+   * `null` or `undefined` to drop the attribute value. One function applies:
+   * an `AIMarkdown` prop wins over this one, and an inner provider wins over an outer one. Pass a stable function (module-level or `useCallback`) so
+   * `AIMarkdown` does not re-render.
+   * @default undefined
+   *
+   * @example
+   * // Images only from one https origin; relative URLs and links pass.
+   * const onlyAcmeImages: UrlTransform = (url, key) =>
+   *   key !== 'src' || url.startsWith('/') || url.startsWith('https://acme.dev/')
+   *     ? url
+   *     : ''
+   */
+  urlTransform?: UrlTransform
 }
 
 export type AIMarkdownProviderProps = AIMarkdownProviderOptions
