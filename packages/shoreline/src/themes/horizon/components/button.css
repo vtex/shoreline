@@ -11,7 +11,7 @@
  *
  * The Button never resizes icons: the size is explicit in the icon used, so a
  * `small` Button takes the `Small` icons (16px) and the other sizes take the
- * regular ones (20px). An IconButton is a square with its icon centred. The
+ * regular ones. An IconButton is a square with its icon centred. The
  * `secondary` variant gets an inner contour and a soft hover. The disabled
  * state is not overridden on purpose: it keeps the semantic tokens shared
  * with the form controls.
@@ -46,8 +46,8 @@
 
   &[data-size="large"] {
     --sl-element-height: 2.25rem;
-    --sl-element-space-top: var(--sl-space-2);
-    --sl-element-space-bottom: var(--sl-space-2);
+    --sl-element-space-top: calc(var(--sl-space-1) + var(--sl-space-05));
+    --sl-element-space-bottom: calc(var(--sl-space-1) + var(--sl-space-05));
     --sl-element-space-right: var(--sl-space-4);
     --sl-element-space-left: var(--sl-space-4);
     --sl-button-spinner-size: var(--sl-space-4);

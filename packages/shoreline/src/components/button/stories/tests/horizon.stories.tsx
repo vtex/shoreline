@@ -30,7 +30,7 @@ const sizes = {
   },
 } as const
 
-/** IconSmall in a small Button, Icon in the other sizes. The Button never resizes it: Horizon draws Material icons (Icon 18px, IconSmall 16px). */
+/** IconSmall in a small Button, Icon in the other sizes. The Button never resizes it. */
 function SizedIcon({ size }: { size: keyof typeof sizes }) {
   return size === 'small' ? <IconCheckSmall /> : <IconCheck />
 }
@@ -95,6 +95,20 @@ export const Horizon = {
         spec.radius
       )
       await expect(Number.parseFloat(style.fontSize)).toBe(spec.font)
+
+      // The content is centred in the height, with or without an icon.
+      for (const button of [text, withIcon]) {
+        const box = button.getBoundingClientRect()
+        const content = (
+          button.querySelector('[data-sl-button-content]') as Element
+        ).getBoundingClientRect()
+
+        await expect(
+          Math.abs(
+            content.top + content.height / 2 - (box.top + box.height / 2)
+          )
+        ).toBeLessThan(0.5)
+      }
 
       // The icon keeps the size of its own SVG.
       const icon = withIcon.querySelector('svg') as SVGElement
