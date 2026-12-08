@@ -9,7 +9,8 @@ const { css, flat, rules, ruleFor } = loadCss('ai-markdown.css')
 
 const levels = [1, 2, 3, 4, 5, 6]
 
-// Space above a heading, by level: 40px, 32px, then 24px.
+// Space above a heading by level, as measured on the design reference:
+// 40px for h1 and h6, 32px for h2, 24px for h3 to h5.
 const HEADING_SPACE: Record<number, number> = {
   1: 10,
   2: 8,

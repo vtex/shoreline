@@ -171,7 +171,15 @@ Inside a reasoning step (`[data-sl-ai-reasoning-content]`) the markdown is small
 - The space between paragraphs and around headings, levels 1 and 2 included, is `--sl-space-2`, and list items are `--sl-space-1` apart.
 - Links keep the accent color of an answer.
 
-A text font set on an ancestor of the thread also changes reasoning steps. To give reasoning steps their own value, set it on `[data-sl-ai-reasoning-content]`, which is closer to the text:
+A markdown variable set on an ancestor of the thread also changes reasoning steps. To change only the answer text, scope the variable to the text element of an assistant message. The reasoning panel is not inside that element, so it keeps its own values. The `assistant` part of the selector matters because a user message renders its text in the same element:
+
+```css
+[data-sl-ai-message-role="assistant"] [data-sl-ai-message-text] {
+  --sl-ai-markdown-text-font: var(--sl-text-body-font); /* answer text only */
+}
+```
+
+The other option is to set the variable on the thread, which reaches messages and reasoning, and to give reasoning steps their own value on `[data-sl-ai-reasoning-content]`, which is closer to the text:
 
 ```css
 [data-thread] {
