@@ -9,7 +9,8 @@
     "registry": "https://registry.npmjs.org"
   },
   "files": [
-    "dist"
+    "dist",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "exports": {
     ".": {
@@ -56,6 +57,7 @@
     "dev": "concurrently \"tsup --watch\" \"pnpm run dev:css\"",
     "build": "pnpm run prebuild && concurrently \"tsup\" \"pnpm run build:css\"",
     "build:css": "node -r sucrase/register src/scripts/build-css.ts",
+    "generate:icons": "node -r sucrase/register src/scripts/icons/generate-icons.ts",
     "dev:css": "node -r sucrase/register src/scripts/dev-css.ts"
   },
   "repository": {
