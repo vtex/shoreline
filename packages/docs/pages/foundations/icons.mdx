@@ -11,6 +11,7 @@ import { IconName } from '@vtex/shoreline'
 Icons imported from `@vtex/shoreline` follow the active theme. Wrap your app in `ThemeProvider` and the same `IconName` renders the Phosphor drawing in Sunrise and the Material drawing in Horizon. See [Themes](/guides/styling/themes).
 
 ```jsx
+import '@vtex/shoreline/themes/horizon'
 import { ThemeProvider, IconCheck } from '@vtex/shoreline'
 
 <ThemeProvider theme="horizon">
@@ -24,6 +25,7 @@ To always render one set, import from a fixed entry. These icons ignore the them
 
 ```js
 import { IconCheck } from '@vtex/shoreline/icons/phosphor'
+// or
 import { IconCheck } from '@vtex/shoreline/icons/material'
 ```
 
@@ -44,6 +46,6 @@ Mixing the root import and a fixed entry in the same app ships two copies of tho
 import { IconWandShine } from '@vtex/shoreline/icons/material'
 ```
 
-Use the switch below to compare the sets.
+Use the switch below to compare the sets. It previews the drawings only; it does not change the theme of the page.
 
 <IconsGrid />

@@ -1,10 +1,8 @@
 import { useState } from 'react'
 import type { ComponentPropsWithoutRef, ComponentType } from 'react'
 import type { CSSProperties } from '@vtex/shoreline-utils'
-import * as SlPackage from '@vtex/shoreline'
+import * as PhosphorPackage from '@vtex/shoreline/icons/phosphor'
 import * as MaterialPackage from '@vtex/shoreline/icons/material'
-import { ThemeProvider } from '@vtex/shoreline'
-import type { ThemeProviderProps } from '@vtex/shoreline'
 
 import { IconCard } from './icon-card'
 import { variables } from '../../shoreline/theme'
@@ -15,21 +13,25 @@ type IconComponent = ComponentType
 const isIcon = (name: string) =>
   name.startsWith('Icon') && name !== 'IconButton'
 
-const iconNames = Object.keys(SlPackage).filter(isIcon)
+const iconNames = Object.keys(PhosphorPackage).filter(isIcon)
 
 // Icons that only exist in the Material set (AI Workspace).
 const aiWorkspaceNames = Object.keys(MaterialPackage)
   .filter(isIcon)
   .filter((name) => !iconNames.includes(name))
 
-const themes: ThemeProviderProps['theme'][] = ['sunrise', 'horizon']
+type Theme = 'sunrise' | 'horizon'
+
+const themes: Theme[] = ['sunrise', 'horizon']
 
 export function IconsGrid(props: IconsGridProps) {
   const { children, ...restProps } = props
-  const [theme, setTheme] = useState<ThemeProviderProps['theme']>('sunrise')
+  const [theme, setTheme] = useState<Theme>('sunrise')
+
+  const set = theme
 
   return (
-    <ThemeProvider theme={theme}>
+    <>
       <div className={styles.switch}>
         {themes.map((item) => (
           <button
@@ -49,7 +51,9 @@ export function IconsGrid(props: IconsGridProps) {
         {...restProps}
       >
         {iconNames.map((icon) => {
-          const Component = SlPackage[icon] as IconComponent | undefined
+          const Component = (
+            set === 'sunrise' ? PhosphorPackage : MaterialPackage
+          )[icon] as IconComponent | undefined
 
           if (!Component) return null
 
@@ -72,7 +76,7 @@ export function IconsGrid(props: IconsGridProps) {
           )
         })}
       </div>
-    </ThemeProvider>
+    </>
   )
 }
 
