@@ -178,7 +178,9 @@ import { AIMarkdown } from '@vtex/shoreline-ai'
 import type { AIMarkdownProps } from '@vtex/shoreline-ai'
 
 const onlyAcmeImages: AIMarkdownProps['urlTransform'] = (url, key) =>
-  key !== 'src' || url.startsWith('/') || url.startsWith('https://acme.dev/')
+  key !== 'src' ||
+  (url.startsWith('/') && !url.startsWith('//')) ||
+  url.startsWith('https://acme.dev/')
     ? url
     : ''
 
@@ -187,7 +189,7 @@ function Answer(props: { source: string }) {
 }
 ```
 
-Your function runs after the built-in filter that removes `javascript:` and similar protocols, so it can only restrict: it never sees a blocked address, and it cannot allow one back. It applies to links as well as images. Set it on one `AIMarkdown` or, for every one below, on [AIMarkdownProvider](/components/ai-markdown/ai-markdown-provider). The prop wins over the provider and an inner provider wins over an outer one; there is a single function, so they do not combine. Pass a stable function, defined outside the component or wrapped in `useCallback`, so `AIMarkdown` does not render again.
+An address that starts with `//` is relative to the protocol and loads from another host, so the example keeps it out. Your function runs after the built-in filter that removes `javascript:` and similar protocols, so it can only restrict: it never sees a blocked address, and it cannot allow one back. It applies to links as well as images. Set it on one `AIMarkdown` or, for every one below, on [AIMarkdownProvider](/components/ai-markdown/ai-markdown-provider). The prop wins over the provider and an inner provider wins over an outer one; there is a single function, so they do not combine. Pass a stable function, defined outside the component or wrapped in `useCallback`, so `AIMarkdown` does not render again.
 
 ## Plugins
 

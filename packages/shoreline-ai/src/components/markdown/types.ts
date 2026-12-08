@@ -56,9 +56,13 @@ export interface AIMarkdownOptions {
    * @default undefined
    *
    * @example
-   * // Images only from one https origin; relative URLs and links pass.
+   * // Images only from one https origin; same-site paths and links pass.
+   * // A `//host/path` address is protocol-relative: it loads from another
+   * // host, so it is not a same-site path.
    * const onlyAcmeImages: UrlTransform = (url, key) =>
-   *   key !== 'src' || url.startsWith('/') || url.startsWith('https://acme.dev/')
+   *   key !== 'src' ||
+   *   (url.startsWith('/') && !url.startsWith('//')) ||
+   *   url.startsWith('https://acme.dev/')
    *     ? url
    *     : ''
    */
@@ -97,9 +101,13 @@ export interface AIMarkdownProviderOptions {
    * @default undefined
    *
    * @example
-   * // Images only from one https origin; relative URLs and links pass.
+   * // Images only from one https origin; same-site paths and links pass.
+   * // A `//host/path` address is protocol-relative: it loads from another
+   * // host, so it is not a same-site path.
    * const onlyAcmeImages: UrlTransform = (url, key) =>
-   *   key !== 'src' || url.startsWith('/') || url.startsWith('https://acme.dev/')
+   *   key !== 'src' ||
+   *   (url.startsWith('/') && !url.startsWith('//')) ||
+   *   url.startsWith('https://acme.dev/')
    *     ? url
    *     : ''
    */
