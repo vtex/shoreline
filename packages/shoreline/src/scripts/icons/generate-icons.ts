@@ -131,7 +131,8 @@ export const Icon${name} = /* @__PURE__ */ createThemedIcon('Icon${name}', Phosp
  *
  * Pairs every hand-authored `phosphor/*.tsx` with its `group: 'shoreline'`
  * entry of `material/reference.json`, then writes `phosphor/index.ts`, one
- * theme-aware wrapper per name at the icons root, and the root `index.ts`.
+ * theme-aware wrapper per name at the icons root, a plain re-export for each
+ * Material-only (`ai-workspace`) icon, and the root `index.ts`.
  * Files are listed in file-name order (`arrow-down-small.tsx` before
  * `arrow-down.tsx`).
  */
@@ -171,13 +172,32 @@ function pairIcons(reference: Reference) {
   return files.map((file) => byFile.get(file) as string)
 }
 
-function generateThemedIcons(names: string[], written: string[]) {
-  // `phosphor/index.ts` and the root `index.ts` list the same relative paths.
-  const index = `${HEADER}${names
-    .map((name) => `export { Icon${name} } from './${toKebab(name)}'`)
-    .join('\n')}\n`
+/**
+ * Icons that exist only in the Material set (group `ai-workspace`). They have
+ * no Phosphor drawing, so the root exports them as they are: Material under
+ * every theme.
+ */
+function materialOnlyComponent(name: string) {
+  return `${HEADER}export { Icon${name} } from './material/${toKebab(name)}'
+`
+}
 
-  write(join(ICONS_DIR, 'phosphor', 'index.ts'), index, written)
+function exportLines(names: string[]) {
+  return names
+    .map((name) => `export { Icon${name} } from './${toKebab(name)}'`)
+    .join('\n')
+}
+
+function generateThemedIcons(
+  names: string[],
+  materialOnly: string[],
+  written: string[]
+) {
+  write(
+    join(ICONS_DIR, 'phosphor', 'index.ts'),
+    `${HEADER}${exportLines(names)}\n`,
+    written
+  )
 
   for (const name of names) {
     write(
@@ -187,10 +207,20 @@ function generateThemedIcons(names: string[], written: string[]) {
     )
   }
 
-  write(join(ICONS_DIR, 'index.ts'), index, written)
-  syncPackageIndex(names, written)
+  for (const name of materialOnly) {
+    write(
+      join(ICONS_DIR, `${toKebab(name)}.tsx`),
+      materialOnlyComponent(name),
+      written
+    )
+  }
 
-  return names.length
+  const all = [...names, ...materialOnly]
+
+  write(join(ICONS_DIR, 'index.ts'), `${HEADER}${exportLines(all)}\n`, written)
+  syncPackageIndex(all, written)
+
+  return all.length
 }
 
 const START_MARKER = '// <generated-icons>'
@@ -243,7 +273,11 @@ export function generateIcons() {
   const names = pairIcons(reference)
   const written: string[] = []
   const material = generateMaterialIcons(reference, written)
-  const themed = generateThemedIcons(names, written)
+  const materialOnly = Object.entries(reference)
+    .filter(([, entry]) => entry.group === 'ai-workspace')
+    .map(([name]) => name)
+    .sort()
+  const themed = generateThemedIcons(names, materialOnly, written)
 
   format(written)
 

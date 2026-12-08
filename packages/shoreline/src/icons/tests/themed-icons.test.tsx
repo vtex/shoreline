@@ -20,7 +20,7 @@ const names = entries
   .filter(([, entry]) => entry.group === 'shoreline')
   .map(([name]) => `Icon${name}`)
 
-const aiWorkspaceNames = entries
+const materialOnlyNames = entries
   .filter(([, entry]) => entry.group === 'ai-workspace')
   .map(([name]) => `Icon${name}`)
 
@@ -47,7 +47,13 @@ describe('themed root icons', () => {
     )
 
     expect(names).toHaveLength(phosphorFiles.length)
-    expect(Object.keys(root).sort()).toEqual([...names].sort())
+    expect(Object.keys(root).sort()).toEqual(
+      [...names, ...materialOnlyNames].sort()
+    )
+  })
+
+  it('Phosphor entry lists only the Phosphor icons', () => {
+    expect(Object.keys(phosphor).sort()).toEqual([...names].sort())
   })
 
   it('without a provider every root icon renders the Phosphor markup', () => {
@@ -145,20 +151,27 @@ describe('themed root icons', () => {
     ).toBe('IconBell')
   })
 
-  it('AI Workspace icons are not root exports', () => {
-    const exports = Object.keys(pkg)
+  it('Material-only icons are root exports and always render Material', () => {
+    expect(materialOnlyNames.length).toBeGreaterThan(0)
 
-    expect(aiWorkspaceNames.length).toBeGreaterThan(0)
+    for (const name of materialOnlyNames) {
+      expect(Object.keys(pkg)).toContain(name)
 
-    for (const name of aiWorkspaceNames) {
-      expect(exports).not.toContain(name)
+      const expected = renderToStaticMarkup(createElement(materialIcons[name]))
+
+      expect(renderToStaticMarkup(createElement(rootIcons[name]))).toBe(
+        expected
+      )
+      expect(
+        renderToStaticMarkup(horizon(createElement(rootIcons[name])))
+      ).toBe(expected)
     }
   })
 
   it('every root icon is exported from src/index.ts', () => {
     const exports = Object.keys(pkg)
 
-    for (const name of names) {
+    for (const name of [...names, ...materialOnlyNames]) {
       expect(exports).toContain(name)
     }
   })

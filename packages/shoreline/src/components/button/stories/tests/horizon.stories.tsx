@@ -30,7 +30,7 @@ const sizes = {
   },
 } as const
 
-/** IconSmall (16px) in a small Button, Icon (20px) in the other sizes. */
+/** IconSmall in a small Button, Icon in the other sizes. The Button never resizes it: Horizon draws Material icons (Icon 18px, IconSmall 16px). */
 function SizedIcon({ size }: { size: keyof typeof sizes }) {
   return size === 'small' ? <IconCheckSmall /> : <IconCheck />
 }

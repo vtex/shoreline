@@ -30,7 +30,7 @@ Mixing the root import and a fixed entry in one app ships two copies of those ic
 
 Outlined, weight 400, optical size 20. Small icons use weight 500 drawn at 16. Fill icons use FILL 1. Exceptions: `TrendUpFill` is Sharp; `Ticket` and `Trash` have no matching Material symbol.
 
-The 17 AI Workspace icons exist only in the Material set.
+17 icons exist only in the Material set (group `ai-workspace` in `reference.json`). They have no Phosphor drawing, so `@vtex/shoreline` exports them as they are: Material under every theme. `@vtex/shoreline/icons/phosphor` does not list them.
 
 ## Adding an icon
 
