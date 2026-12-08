@@ -22,6 +22,12 @@ const warnings: unknown[][] = []
 
 /**
  * Records console.warn calls made while the story mounts, before play runs.
+ *
+ * The theme mismatch warning is a development check: the static build
+ * (`pnpm test:storybook`) runs in production mode and compiles it out, so the
+ * "no theme warning" assertions only take effect against `pnpm dev:storybook`
+ * (`test-storybook --url http://localhost:6006`). The warning itself is covered
+ * by `tests/theme-provider.test.tsx`.
  */
 function recordWarnings() {
   warnings.length = 0

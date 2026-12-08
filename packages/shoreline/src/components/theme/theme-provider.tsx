@@ -26,8 +26,9 @@ export function ThemeProvider(props: ThemeProviderProps) {
   const { theme = 'sunrise', children } = props
 
   useEffect(() => {
-    if (typeof process === 'undefined' || process.env.NODE_ENV === 'production')
-      return
+    // Bundlers replace `process.env.NODE_ENV` at build time, so this check does
+    // not need a `process` global (browser builds of Vite have none).
+    if (process.env.NODE_ENV === 'production') return
 
     const loaded = getComputedStyle(document.documentElement)
       .getPropertyValue('--sl-theme')
