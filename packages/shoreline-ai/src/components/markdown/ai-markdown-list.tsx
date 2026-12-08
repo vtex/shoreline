@@ -1,4 +1,4 @@
-import { createContext, useContext, useId } from 'react'
+import { createContext, useContext, useId, useMemo } from 'react'
 import type {
   ComponentPropsWithoutRef,
   ReactElement,
@@ -8,13 +8,40 @@ import type { ExtraProps } from 'react-markdown'
 import { Checkbox, Text, forwardRef } from '@vtex/shoreline'
 import type { CheckboxProps } from '@vtex/shoreline'
 
+import { isElement, textOf } from './hast-text'
+import type { HastNode } from './hast-text'
+
 /**
- * The id of the text of the task item being rendered, for its checkbox.
- * Internal: `AIMarkdownText` reads it to render a `div` inside a task item,
- * where the checkbox (a `label` holding `div`s) would be invalid in a `p`.
- * Every list item provides it, so a nested plain item resets it.
+ * What the checkbox of the task item being rendered is named by. Internal.
+ * `name` is the text of the item itself, nested lists left out; it is
+ * undefined when the item has no syntax tree `node`, and then the checkbox
+ * points at the text of the whole item through `id`. `AIMarkdownText` reads
+ * the context only to render a `div` inside a task item, where the checkbox
+ * (a `label` holding `div`s) would be invalid in a `p`. Every list item
+ * provides it, so a nested plain item resets it.
  */
-export const TaskLabelContext = createContext<string | undefined>(undefined)
+export const TaskLabelContext = createContext<
+  { id: string; name: string | undefined } | undefined
+>(undefined)
+
+/**
+ * The text of a list item before its first nested list. A loose item holds
+ * paragraphs: its name is the first one.
+ */
+function ownText(node: HastNode | undefined): string | undefined {
+  if (!node) return undefined
+
+  const nested = node.children.findIndex(
+    (child) => isElement(child, 'ul') || isElement(child, 'ol')
+  )
+  const own = nested === -1 ? node.children : node.children.slice(0, nested)
+  const paragraph = own.find((child) => isElement(child, 'p'))
+  const text = (paragraph ? textOf(paragraph) : own.map(textOf).join(''))
+    .replace(/\s+/g, ' ')
+    .trim()
+
+  return text || undefined
+}
 
 const hasClass = (className: string | undefined, name: string) =>
   className?.split(/\s+/).includes(name) ?? false
@@ -112,9 +139,14 @@ export const AIMarkdownListItem = forwardRef<
   HTMLLIElement,
   AIMarkdownListItemProps
 >(function AIMarkdownListItem(props, ref) {
-  const { node: _node, children, ...otherProps } = props
+  const { node, children, ...otherProps } = props
   const textId = useId()
   const isTask = hasClass(otherProps.className, 'task-list-item')
+  const name = isTask ? ownText(node) : undefined
+  const label = useMemo(
+    () => (isTask ? { id: textId, name } : undefined),
+    [isTask, textId, name]
+  )
 
   return (
     <li
@@ -123,11 +155,11 @@ export const AIMarkdownListItem = forwardRef<
       data-task={isTask ? '' : undefined}
       {...otherProps}
     >
-      <TaskLabelContext.Provider value={isTask ? textId : undefined}>
+      <TaskLabelContext.Provider value={label}>
         <Text
           as="div"
           variant="body"
-          id={isTask ? textId : undefined}
+          id={isTask && name === undefined ? textId : undefined}
           data-sl-ai-markdown-list-item-content
         >
           {children}
@@ -152,7 +184,9 @@ export type AIMarkdownListItemProps = AIMarkdownListItemOptions &
 /**
  * Checkbox of a task list item. It is always disabled and reflects `checked`;
  * the `type` that react-markdown passes is ignored. Inside an
- * `AIMarkdownListItem` of a task, its accessible name is the item text.
+ * `AIMarkdownListItem` of a task, its accessible name is the text of the item
+ * itself, without nested lists, when the item has its syntax tree `node`;
+ * otherwise it is the whole content of the item.
  *
  * @status experimental
  *
@@ -166,12 +200,13 @@ export const AIMarkdownTaskCheckbox: (
   AIMarkdownTaskCheckboxProps
 >(function AIMarkdownTaskCheckbox(props, ref) {
   const { node: _node, type: _type, value, ...otherProps } = props
-  const labelId = useContext(TaskLabelContext)
+  const label = useContext(TaskLabelContext)
 
   return (
     <Checkbox
       ref={ref}
-      aria-labelledby={labelId}
+      aria-label={label?.name}
+      aria-labelledby={label?.name === undefined ? label?.id : undefined}
       data-sl-ai-markdown-task-checkbox
       value={value === undefined ? undefined : String(value)}
       {...otherProps}
