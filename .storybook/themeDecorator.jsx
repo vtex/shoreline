@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { ThemeProvider } from '../packages/shoreline/src/components/theme'
 import { defaultTheme } from '../packages/shoreline/src/themes/themes'
 
 /**
@@ -61,7 +62,7 @@ export function themeDecorator(storyFn, context) {
         padding: '1rem',
       }}
     >
-      {storyFn()}
+      <ThemeProvider theme={theme}>{storyFn()}</ThemeProvider>
     </div>
   )
 }
