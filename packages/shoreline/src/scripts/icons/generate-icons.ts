@@ -32,6 +32,11 @@ export function toKebab(name: string) {
   return name.replace(/(?!^)([A-Z])/g, '-$1').toLowerCase()
 }
 
+/** arrow-u-up-left -> ArrowUUpLeft */
+function toPascal(file: string) {
+  return file.replace(/(^|-)([a-z0-9])/g, (_, __, c) => c.toUpperCase())
+}
+
 function materialComponent(name: string, entry: ReferenceEntry) {
   const size = MATERIAL_SIZE[entry.kind]
   const paths = entry.paths
@@ -115,13 +120,15 @@ export const Icon${name} = /* @__PURE__ */ createThemedIcon('Icon${name}', Phosp
 }
 
 /**
+ * Validation runs first (`pairIcons`) so a mismatch writes nothing.
+ *
  * Pairs every hand-authored `phosphor/*.tsx` with its `group: 'shoreline'`
  * entry of `material/reference.json`, then writes `phosphor/index.ts`, one
  * theme-aware wrapper per name at the icons root, and the root `index.ts`.
  * Files are listed in file-name order (`arrow-down-small.tsx` before
  * `arrow-down.tsx`).
  */
-function generateThemedIcons(reference: Reference, written: string[]) {
+function pairIcons(reference: Reference) {
   const files = readdirSync(join(ICONS_DIR, 'phosphor'))
     .filter((file) => file.endsWith('.tsx'))
     .sort()
@@ -142,8 +149,10 @@ function generateThemedIcons(reference: Reference, written: string[]) {
     throw new Error(
       [
         'Phosphor and Material icon sets are out of sync.',
-        missingMaterial.length > 0 &&
-          `Phosphor icons without a group "shoreline" entry in material/reference.json: ${missingMaterial.join(', ')}`,
+        ...missingMaterial.map(
+          (file) =>
+            `no Material drawing for ${toPascal(file)}: add a group "shoreline" entry to material/reference.json`
+        ),
         missingPhosphor.length > 0 &&
           `group "shoreline" entries in material/reference.json without a phosphor/<name>.tsx: ${missingPhosphor.join(', ')}`,
       ]
@@ -152,7 +161,10 @@ function generateThemedIcons(reference: Reference, written: string[]) {
     )
   }
 
-  const names = files.map((file) => byFile.get(file) as string)
+  return files.map((file) => byFile.get(file) as string)
+}
+
+function generateThemedIcons(names: string[], written: string[]) {
   // `phosphor/index.ts` and the root `index.ts` list the same relative paths.
   const index = `${HEADER}${names
     .map((name) => `export { Icon${name} } from './${toKebab(name)}'`)
@@ -190,9 +202,10 @@ function format(paths: string[]) {
 
 export function generateIcons() {
   const reference = readReference()
+  const names = pairIcons(reference)
   const written: string[] = []
   const material = generateMaterialIcons(reference, written)
-  const themed = generateThemedIcons(reference, written)
+  const themed = generateThemedIcons(names, written)
 
   format(written)
 

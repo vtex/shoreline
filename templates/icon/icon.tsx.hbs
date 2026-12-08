@@ -1,9 +1,10 @@
-import React, { forwardRef, ComponentPropsWithoutRef } from 'react'
+import type { ComponentPropsWithoutRef } from 'react'
+import { forwardRef } from 'react'
 
-export const Icon{{pascalCase name}} = /* @__PURE__ */ forwardRef<SVGSVGElement, ComponentPropsWithoutRef<'svg'>>(function Icon{{pascalCase name}}(
-  props, 
-  ref
-) {
+export const Icon{{pascalCase name}} = /* @__PURE__ */ forwardRef<
+  SVGSVGElement,
+  ComponentPropsWithoutRef<'svg'>
+>(function Icon{{pascalCase name}}(props, ref) {
   return (
     <svg
       data-sl-icon
@@ -17,7 +18,14 @@ export const Icon{{pascalCase name}} = /* @__PURE__ */ forwardRef<SVGSVGElement,
       focusable={false}
       {...props}
     >
-      ...
+      <path
+        d="..."
+        vectorEffect="non-scaling-stroke"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   )
 })

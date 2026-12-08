@@ -20,6 +20,7 @@ function Probe() {
 
 describe('ThemeProvider', () => {
   let warn: ReturnType<typeof vi.spyOn>
+  let injectedStyle: HTMLStyleElement | null = null
 
   beforeEach(() => {
     warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
@@ -28,9 +29,8 @@ describe('ThemeProvider', () => {
   afterEach(() => {
     warn.mockRestore()
     vi.unstubAllEnvs()
-    for (const style of document.head.querySelectorAll('style')) {
-      style.remove()
-    }
+    injectedStyle?.remove()
+    injectedStyle = null
   })
 
   function loadCssTheme(name: string) {
@@ -38,6 +38,7 @@ describe('ThemeProvider', () => {
 
     style.textContent = `:root{--sl-theme: ${name}}`
     document.head.appendChild(style)
+    injectedStyle = style
   }
 
   it('useTheme returns "sunrise" without a provider', () => {
