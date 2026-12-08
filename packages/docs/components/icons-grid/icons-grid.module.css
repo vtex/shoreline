@@ -2,3 +2,29 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
 }
+
+.switch {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.switchButton {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--sl-color-gray-5, #ccc);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.switchButton[aria-pressed="true"] {
+  background: var(--sl-color-gray-3, #eee);
+  font-weight: 600;
+}
+
+.sectionTitle {
+  margin-top: 2rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+}

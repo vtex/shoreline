@@ -6,4 +6,44 @@ Provide visual support for merchants to complete tasks by bringing clarity to ac
 import { IconName } from '@vtex/shoreline'
 ```
 
+## Icons follow the theme
+
+Icons imported from `@vtex/shoreline` follow the active theme. Wrap your app in `ThemeProvider` and the same `IconName` renders the Phosphor drawing in Sunrise and the Material drawing in Horizon. See [Themes](/guides/styling/themes).
+
+```jsx
+import { ThemeProvider, IconCheck } from '@vtex/shoreline'
+
+<ThemeProvider theme="horizon">
+  <IconCheck />
+</ThemeProvider>
+```
+
+## Fixed icon sets
+
+To always render one set, import from a fixed entry. These icons ignore the theme.
+
+```js
+import { IconCheck } from '@vtex/shoreline/icons/phosphor'
+import { IconCheck } from '@vtex/shoreline/icons/material'
+```
+
+Mixing the root import and a fixed entry in the same app ships two copies of those icons. Pick one style per app.
+
+## Sizes
+
+| Set | Default and Fill | Small |
+|-----|------------------|-------|
+| Phosphor (Sunrise) | 20px | 16px |
+| Material (Horizon) | 18px | 16px |
+
+## AI Workspace icons
+
+17 icons exist only in the Material set and are exported only from `@vtex/shoreline/icons/material`.
+
+```js
+import { IconWandShine } from '@vtex/shoreline/icons/material'
+```
+
+Use the switch below to compare the sets.
+
 <IconsGrid />
