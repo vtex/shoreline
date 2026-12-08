@@ -123,6 +123,8 @@ console.log(late.length)
 
 A line break (`br`) renders the native element, with no component.
 
+Footnotes (`[^1]`) have no component and no styles: they render as plain `sup` and `section` elements, and the note heading is the English text "Footnotes". Their ids are unique per `AIMarkdown`, so two answers that both use `[^1]` on one page do not link to each other's notes.
+
 ## Replace an element
 
 Pass `components` to change the element for one `AIMarkdown`, or to [AIMarkdownProvider](/components/ai-markdown/ai-markdown-provider) to change it for every `AIMarkdown` below. Your app mounts the provider; nothing in the package mounts one. To change the markdown of a chat, see [Markdown in messages](/components/ai-messages#markdown). The keys are tag names. The default map is exported as `aiMarkdownComponents`; it is a constant, so do not change it.
