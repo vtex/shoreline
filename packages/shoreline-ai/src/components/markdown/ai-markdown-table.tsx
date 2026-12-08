@@ -22,8 +22,8 @@ import type {
   TableRowProps,
 } from '@vtex/shoreline'
 
-type Node = NonNullable<ExtraProps['node']>
-type Child = Node['children'][number]
+import { isElement, textOf } from './hast-text'
+import type { HastNode } from './hast-text'
 
 /**
  * `auto`, not `max-content`, as the upper bound: an auto track still sizes to
@@ -32,12 +32,8 @@ type Child = Node['children'][number]
  */
 const COLUMN_WIDTH = 'minmax(min-content, auto)'
 
-const isElement = (child: Child, tagName?: string): child is Node =>
-  child.type === 'element' &&
-  (tagName === undefined || child.tagName === tagName)
-
 /** The first row of the head, or of the body when there is no head. */
-function firstRow(node: Node | undefined): Node | undefined {
+function firstRow(node: HastNode | undefined): HastNode | undefined {
   const section =
     node?.children.find((child) => isElement(child, 'thead')) ??
     node?.children.find((child) => isElement(child, 'tbody'))
@@ -46,13 +42,6 @@ function firstRow(node: Node | undefined): Node | undefined {
     ? section.children.find((child) => isElement(child, 'tr'))
     : undefined
 }
-
-const textOf = (child: Child): string =>
-  child.type === 'text'
-    ? child.value
-    : child.type === 'element'
-      ? child.children.map(textOf).join('')
-      : ''
 
 /** Alignment values of an `td` / `th`, plus the Shoreline ones. */
 type CellAlign =

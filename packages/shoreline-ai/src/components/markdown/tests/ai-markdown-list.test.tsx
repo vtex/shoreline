@@ -10,6 +10,7 @@ import {
 } from '@vtex/shoreline-test-utils'
 
 import { AIMarkdown } from '../ai-markdown'
+import { AIMarkdownListItem, AIMarkdownTaskCheckbox } from '../ai-markdown-list'
 
 /**
  * These tests render the full `AIMarkdown` pipeline (react-markdown +
@@ -317,5 +318,75 @@ describe('AIMarkdown list elements', () => {
         'blockquote[data-sl-ai-markdown-blockquote] ul[data-sl-ai-markdown-list]'
       )
     ).toBeTruthy()
+  })
+
+  describe('task checkbox name', () => {
+    it('names a flat item by its text', () => {
+      render(<AIMarkdown>{'- [x] Step 1'}</AIMarkdown>)
+
+      expect(screen.getByRole('checkbox', { name: 'Step 1' })).toBeChecked()
+    })
+
+    it('does not include the text of nested items', () => {
+      render(
+        <AIMarkdown>
+          {'- [x] Step 1\n  - substep a\n  - substep b\n- [ ] Step 2\n'}
+        </AIMarkdown>
+      )
+
+      expect(screen.getByRole('checkbox', { name: 'Step 1' })).toBeChecked()
+      expect(screen.getByRole('checkbox', { name: 'Step 2' })).not.toBeChecked()
+    })
+
+    it('does not include a nested ordered list either', () => {
+      render(<AIMarkdown>{'- [ ] Step 1\n  1. one\n  2. two\n'}</AIMarkdown>)
+
+      expect(screen.getByRole('checkbox', { name: 'Step 1' })).toBeTruthy()
+    })
+
+    it('names a loose item by its first paragraph only', () => {
+      render(
+        <AIMarkdown>
+          {'- [x] First paragraph\n\n  Second paragraph\n\n  - nested\n'}
+        </AIMarkdown>
+      )
+
+      expect(
+        screen.getByRole('checkbox', { name: 'First paragraph' })
+      ).toBeTruthy()
+    })
+
+    it('flattens inline markup', () => {
+      render(<AIMarkdown>{'- [ ] **bold** text and `code`'}</AIMarkdown>)
+
+      expect(
+        screen.getByRole('checkbox', { name: 'bold text and code' })
+      ).toBeTruthy()
+    })
+
+    it('uses aria-label from the node, not aria-labelledby', () => {
+      render(<AIMarkdown>{'- [ ] Step 1\n  - sub'}</AIMarkdown>)
+
+      const box = screen.getByRole('checkbox', { name: 'Step 1' })
+
+      expect(box.getAttribute('aria-label')).toBe('Step 1')
+      expect(box.hasAttribute('aria-labelledby')).toBe(false)
+    })
+
+    it('keeps aria-labelledby when used without a node', () => {
+      render(
+        <ul>
+          <AIMarkdownListItem className="task-list-item">
+            <AIMarkdownTaskCheckbox />
+            Direct
+          </AIMarkdownListItem>
+        </ul>
+      )
+
+      const box = screen.getByRole('checkbox', { name: 'Direct' })
+
+      expect(box.hasAttribute('aria-label')).toBe(false)
+      expect(box.getAttribute('aria-labelledby')).toBeTruthy()
+    })
   })
 })
