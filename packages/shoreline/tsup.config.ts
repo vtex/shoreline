@@ -1,7 +1,11 @@
 import { defineConfig } from 'tsup'
 
 export default defineConfig({
-  entry: ['src/index.ts'],
+  entry: {
+    index: 'src/index.ts',
+    'icons/phosphor': 'src/icons/phosphor/index.ts',
+    'icons/material': 'src/icons/material/index.ts',
+  },
   format: ['cjs', 'esm'],
   external: ['react'],
   splitting: false,

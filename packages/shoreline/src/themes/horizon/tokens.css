@@ -7,6 +7,8 @@
  * design reference; everything else keeps the Sunrise value. See README.md.
  */
 :root {
+  --sl-theme: horizon;
+
   /* Space */
   --sl-space-0: 0rem;
   --sl-space-1: 0.25rem;

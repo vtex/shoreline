@@ -30,7 +30,7 @@ const sizes = {
   },
 } as const
 
-/** IconSmall (16px) in a small Button, Icon (20px) in the other sizes. */
+/** IconSmall in a small Button, Icon in the other sizes. The Button never resizes it. */
 function SizedIcon({ size }: { size: keyof typeof sizes }) {
   return size === 'small' ? <IconCheckSmall /> : <IconCheck />
 }
@@ -64,6 +64,11 @@ function Embedded() {
           <IconButton label={`${size} icon`} size={size}>
             <SizedIcon size={size} />
           </IconButton>
+          <IconButton label={`${size} link`} size={size} asChild>
+            <a href="https://vtex.com" aria-label={`${size} link`}>
+              <SizedIcon size={size} />
+            </a>
+          </IconButton>
         </div>
       ))}
       <ContextualHelp label="Help">Some help</ContextualHelp>
@@ -96,6 +101,20 @@ export const Horizon = {
       )
       await expect(Number.parseFloat(style.fontSize)).toBe(spec.font)
 
+      // The content is centred in the height, with or without an icon.
+      for (const button of [text, withIcon]) {
+        const box = button.getBoundingClientRect()
+        const content = (
+          button.querySelector('[data-sl-button-content]') as Element
+        ).getBoundingClientRect()
+
+        await expect(
+          Math.abs(
+            content.top + content.height / 2 - (box.top + box.height / 2)
+          )
+        ).toBeLessThan(0.5)
+      }
+
       // The icon keeps the size of its own SVG.
       const icon = withIcon.querySelector('svg') as SVGElement
 
@@ -107,7 +126,26 @@ export const Horizon = {
 
       await expect(getComputedStyle(spinner).width).toBe(`${spec.spinner}px`)
 
-      // An IconButton is a square with a centred icon.
+      // An IconButton is a square with a centred icon, whether it renders a
+      // button or a link (a link does not centre its content by itself).
+      for (const name of [`${size} icon`, `${size} link`]) {
+        const square = canvas.getByRole(
+          name.endsWith('link') ? 'link' : 'button',
+          { name }
+        )
+        const box = square.getBoundingClientRect()
+        const glyph = (
+          square.querySelector('svg') as SVGElement
+        ).getBoundingClientRect()
+
+        await expect(
+          Math.abs(glyph.left + glyph.width / 2 - (box.left + box.width / 2))
+        ).toBeLessThan(0.5)
+        await expect(
+          Math.abs(glyph.top + glyph.height / 2 - (box.top + box.height / 2))
+        ).toBeLessThan(0.5)
+      }
+
       const square = iconButton.getBoundingClientRect()
       const squareIcon = iconButton.querySelector('svg') as SVGElement
 

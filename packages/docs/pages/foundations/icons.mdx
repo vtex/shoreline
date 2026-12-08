@@ -7,3 +7,29 @@ import { IconName } from '@vtex/shoreline'
 ```
 
 <IconsGrid />
+
+## Sizes
+
+The size comes from the icon you choose, never from the component that holds it.
+
+| Theme   | Default and Fill | Small |
+| ------- | ---------------- | ----- |
+| Sunrise | 20px             | 16px  |
+| Horizon | 18px             | 16px  |
+
+## Icons follow the theme
+
+The grid above shows the icons of the theme selected in the top bar: the Phosphor set in Sunrise and the Material set in Horizon.
+
+In your app, the same import renders the drawing of the active theme. Load the theme CSS and wrap your app in `ThemeProvider`:
+
+```jsx
+import '@vtex/shoreline/themes/horizon'
+import { ThemeProvider, IconCheck } from '@vtex/shoreline'
+
+<ThemeProvider theme="horizon">
+  <IconCheck />
+</ThemeProvider>
+```
+
+Without a `ThemeProvider`, icons use the Sunrise set. See [Themes](/guides/styling/themes) for the full setup.

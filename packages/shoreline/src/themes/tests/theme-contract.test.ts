@@ -358,6 +358,12 @@ describe('token contract', () => {
     }
   })
 
+  it.each(themes)('%s declares its own name in --sl-theme', (theme) => {
+    const tokens = tokensByTheme.get(theme) as Map<string, string>
+
+    expect(tokens.get('--sl-theme')).toBe(theme)
+  })
+
   it('uses the AI Workspace reference values in horizon', () => {
     const tokens = tokensByTheme.get('horizon') as Map<string, string>
 

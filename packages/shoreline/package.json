@@ -4,18 +4,40 @@
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "icons/phosphor": [
+        "./dist/icons/phosphor.d.ts"
+      ],
+      "icons/material": [
+        "./dist/icons/material.d.ts"
+      ]
+    }
+  },
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org"
   },
   "files": [
-    "dist"
+    "dist",
+    "THIRD_PARTY_NOTICES.md",
+    "licenses"
   ],
   "exports": {
     ".": {
       "require": "./dist/index.js",
       "import": "./dist/index.mjs",
       "types": "./dist/index.d.ts"
+    },
+    "./icons/phosphor": {
+      "require": "./dist/icons/phosphor.js",
+      "import": "./dist/icons/phosphor.mjs",
+      "types": "./dist/icons/phosphor.d.ts"
+    },
+    "./icons/material": {
+      "require": "./dist/icons/material.js",
+      "import": "./dist/icons/material.mjs",
+      "types": "./dist/icons/material.d.ts"
     },
     "./css": "./dist/themes/sunrise/styles.css",
     "./css/unlayered": "./dist/themes/sunrise/styles-unlayered.css",
@@ -56,6 +78,7 @@
     "dev": "concurrently \"tsup --watch\" \"pnpm run dev:css\"",
     "build": "pnpm run prebuild && concurrently \"tsup\" \"pnpm run build:css\"",
     "build:css": "node -r sucrase/register src/scripts/build-css.ts",
+    "generate:icons": "node -r sucrase/register src/scripts/icons/generate-icons.ts",
     "dev:css": "node -r sucrase/register src/scripts/dev-css.ts"
   },
   "repository": {

@@ -53,6 +53,41 @@ Horizon is the theme for the new VTEX admin interfaces (AI Workspace, Studio and
 
 Every other token keeps its Sunrise value. Horizon also adjusts a few existing components the way AI Workspace does: links inherit the surrounding color and underline only on hover, the selected tab is a soft pill without an accent underline, free-standing content is centered at a maximum width, pages fill their container, the search placeholder is lighter, tags are inline-flex pills, and buttons are shorter (`small` 24px, `normal` 28px and `large` 36px) with an inner contour on the `secondary` variant. Everything else falls back to the Sunrise rules. Horizon is experimental: its component coverage is still being reviewed with Design, and its values may change in minor releases.
 
+### ThemeProvider
+
+Importing the Horizon CSS changes tokens and component styles. Icons also change drawing, and for that they need `ThemeProvider`.
+
+```jsx
+import '@vtex/shoreline/themes/horizon'
+import { ThemeProvider } from '@vtex/shoreline'
+
+export function App({ children }) {
+  return <ThemeProvider theme="horizon">{children}</ThemeProvider>
+}
+```
+
+In the Next.js App Router, render it in the root layout. It is a Server Component, so no `'use client'` file is needed.
+
+```tsx
+// app/layout.tsx
+import '@vtex/shoreline/themes/horizon'
+import { ThemeProvider } from '@vtex/shoreline'
+
+export default function RootLayout({ children }) {
+  return (
+    <html lang="en">
+      <body>
+        <ThemeProvider theme="horizon">{children}</ThemeProvider>
+      </body>
+    </html>
+  )
+}
+```
+
+`ThemeProvider` only provides the theme name to the components (read it with `useTheme`). The root icons (`@vtex/shoreline`) use it to pick Phosphor or Material. It does not load CSS.
+
+In development, `ThemeProvider` warns when its `theme` differs from the theme CSS that is loaded. Load the CSS of the same theme or change the prop.
+
 ## Comparing themes in Storybook
 
 The Shoreline Storybook has a **Theme** control in the toolbar. Selecting a theme swaps the theme stylesheet at runtime, so every story can be reviewed in each theme without rebuilding. Stories never import a theme themselves; the selection is centralized in the Storybook configuration.

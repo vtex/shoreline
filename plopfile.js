@@ -1,6 +1,8 @@
 const fileName = '{{kebabCase name}}'
 
 module.exports = (plop) => {
+  plop.setHelper('eq', (a, b) => a === b)
+
   plop.setGenerator('component', {
     description: 'Custom component',
     prompts: [
@@ -45,6 +47,10 @@ module.exports = (plop) => {
     ],
   })
 
+  const iconsDir = 'packages/shoreline/src/icons/phosphor'
+  const materialHint = () =>
+    'Add the Material drawing to src/icons/material/reference.json and run pnpm --filter @vtex/shoreline generate:icons'
+
   plop.setGenerator('icon', {
     description: 'Custom icon',
     prompts: [
@@ -57,26 +63,10 @@ module.exports = (plop) => {
     actions: [
       {
         type: 'add',
-        path: `packages/icons/src/${fileName}/${fileName}.tsx`,
+        path: `${iconsDir}/{{kebabCase name}}.tsx`,
         templateFile: 'templates/icon/icon.tsx.hbs',
       },
-      {
-        type: 'add',
-        path: `packages/icons/src/${fileName}/index.ts`,
-        templateFile: 'templates/icon/index.ts.hbs',
-      },
-      {
-        type: 'append',
-        path: `packages/icons/src/${fileName}/index.ts`,
-        pattern: '/* PLOP_INJECT_EXPORT */',
-        template: `export * from './{{kebabCase name}}'`,
-      },
-      {
-        type: 'append',
-        path: 'packages/icons/src/icons.ts',
-        pattern: '/* PLOP_INJECT_EXPORT */',
-        template: `export * from './{{kebabCase name}}'`,
-      },
+      materialHint,
     ],
   })
 
@@ -98,15 +88,10 @@ module.exports = (plop) => {
     actions: [
       {
         type: 'add',
-        path: `packages/icons/src/${fileName}/${fileName}-{{lowerCase variant}}.tsx`,
+        path: `${iconsDir}/{{kebabCase name}}-{{lowerCase variant}}.tsx`,
         templateFile: 'templates/icon/icon-variant.tsx.hbs',
       },
-      {
-        type: 'append',
-        path: `packages/icons/src/${fileName}/index.ts`,
-        pattern: '/* PLOP_INJECT_EXPORT */',
-        template: `export * from './{{kebabCase name}}-{{lowerCase variant}}'`,
-      },
+      materialHint,
     ],
   })
 }

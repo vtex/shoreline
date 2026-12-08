@@ -89,6 +89,21 @@ describe('horizon button stylesheet', () => {
     }
   })
 
+  it('gives the large size a vertical padding that fits its 24px line in 36px', () => {
+    const large = block(horizon().button, '&[data-size="large"]')
+    const padding = 'calc(var(--sl-space-1) + var(--sl-space-05))'
+
+    // 36px height - 24px line height = 6px above and 6px below.
+    expect(large).toContain(`--sl-element-space-top: ${padding}`)
+    expect(large).toContain(`--sl-element-space-bottom: ${padding}`)
+  })
+
+  it('makes the IconButton content fill the square so a link centres its icon too', () => {
+    expect(block(horizon().icon, '& > [data-sl-button-content]')).toContain(
+      'height: 100%'
+    )
+  })
+
   it('sets the radius and font of normal and large', () => {
     const { button } = horizon()
     const normal = block(button, '&[data-size="normal"]')
