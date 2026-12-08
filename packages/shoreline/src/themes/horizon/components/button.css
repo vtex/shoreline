@@ -117,8 +117,14 @@
 }
 
 /* After the Button sizes: same specificity, so order decides. The box is a
- * square (width follows the height) and the icon is centred in it. */
+ * square (width follows the height) and the icon is centred in it. The content
+ * fills the square so that its own centring also works in a link
+ * (`asChild`), which, unlike a `<button>`, does not centre what it holds. */
 [data-sl-icon-button] {
+  & > [data-sl-button-content] {
+    height: 100%;
+  }
+
   &[data-size="small"] {
     --sl-element-space-top: var(--sl-space-0);
     --sl-element-space-bottom: var(--sl-space-0);

@@ -64,6 +64,11 @@ function Embedded() {
           <IconButton label={`${size} icon`} size={size}>
             <SizedIcon size={size} />
           </IconButton>
+          <IconButton label={`${size} link`} size={size} asChild>
+            <a href="https://vtex.com" aria-label={`${size} link`}>
+              <SizedIcon size={size} />
+            </a>
+          </IconButton>
         </div>
       ))}
       <ContextualHelp label="Help">Some help</ContextualHelp>
@@ -121,7 +126,26 @@ export const Horizon = {
 
       await expect(getComputedStyle(spinner).width).toBe(`${spec.spinner}px`)
 
-      // An IconButton is a square with a centred icon.
+      // An IconButton is a square with a centred icon, whether it renders a
+      // button or a link (a link does not centre its content by itself).
+      for (const name of [`${size} icon`, `${size} link`]) {
+        const square = canvas.getByRole(
+          name.endsWith('link') ? 'link' : 'button',
+          { name }
+        )
+        const box = square.getBoundingClientRect()
+        const glyph = (
+          square.querySelector('svg') as SVGElement
+        ).getBoundingClientRect()
+
+        await expect(
+          Math.abs(glyph.left + glyph.width / 2 - (box.left + box.width / 2))
+        ).toBeLessThan(0.5)
+        await expect(
+          Math.abs(glyph.top + glyph.height / 2 - (box.top + box.height / 2))
+        ).toBeLessThan(0.5)
+      }
+
       const square = iconButton.getBoundingClientRect()
       const squareIcon = iconButton.querySelector('svg') as SVGElement
 

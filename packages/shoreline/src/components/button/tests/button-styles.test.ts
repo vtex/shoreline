@@ -98,6 +98,12 @@ describe('horizon button stylesheet', () => {
     expect(large).toContain(`--sl-element-space-bottom: ${padding}`)
   })
 
+  it('makes the IconButton content fill the square so a link centres its icon too', () => {
+    expect(block(horizon().icon, '& > [data-sl-button-content]')).toContain(
+      'height: 100%'
+    )
+  })
+
   it('sets the radius and font of normal and large', () => {
     const { button } = horizon()
     const normal = block(button, '&[data-size="normal"]')
