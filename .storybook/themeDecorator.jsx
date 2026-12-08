@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 import { ThemeProvider } from '../packages/shoreline/src/components/theme'
 import { defaultTheme } from '../packages/shoreline/src/themes/themes'
 
@@ -52,7 +52,9 @@ export function applyTheme(theme) {
 export function themeDecorator(storyFn, context) {
   const theme = context.globals.theme ?? defaultTheme
 
-  useEffect(() => {
+  // A layout effect runs before the passive effects of the children, so the
+  // theme CSS is in place when ThemeProvider checks it against its prop.
+  useLayoutEffect(() => {
     applyTheme(theme)
   }, [theme])
 
