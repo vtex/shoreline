@@ -1,0 +1,160 @@
+import { useState } from 'react'
+import { within, expect } from '@storybook/test'
+
+import { Button } from '../../index'
+import { ContextualHelp } from '../../../contextual-help'
+import { IconButton } from '../../../icon-button'
+import { RangeCalendar } from '../../../range-calendar'
+import { getLocalTimeZone, today } from '../../../utils'
+import { IconCheck, IconCheckSmall } from '../../../../icons'
+
+// Horizon sizes (Button tab of the AI Workspace gallery). The Button never
+// resizes icons: their size is explicit in the icon used (IconSmall in small).
+// The override must not leak into the buttons that other components build on
+// (ContextualHelp trigger, Calendar cells).
+const sizes = {
+  small: { height: 24, padding: 8, radius: 6, font: 12, spinner: 12 },
+  normal: {
+    height: 28,
+    padding: 10,
+    radius: 8,
+    font: 14,
+    spinner: 14,
+  },
+  large: {
+    height: 36,
+    padding: 16,
+    radius: 10,
+    font: 16,
+    spinner: 16,
+  },
+} as const
+
+/** IconSmall (16px) in a small Button, Icon (20px) in the other sizes. */
+function SizedIcon({ size }: { size: keyof typeof sizes }) {
+  return size === 'small' ? <IconCheckSmall /> : <IconCheck />
+}
+
+export default {
+  title: 'components/button/tests',
+  parameters: {
+    chromatic: { disableSnapshot: true },
+  },
+}
+
+function Embedded() {
+  const start = today(getLocalTimeZone()).set({ day: 10 })
+  const [value, setValue] = useState({ start, end: start.add({ days: 2 }) })
+
+  return (
+    <div style={{ display: 'grid', gap: 16 }}>
+      {(['small', 'normal', 'large'] as const).map((size) => (
+        <div
+          key={size}
+          style={{ display: 'flex', gap: 8, alignItems: 'center' }}
+        >
+          <Button size={size}>{size}</Button>
+          <Button size={size}>
+            <SizedIcon size={size} />
+            {`${size} with icon`}
+          </Button>
+          <Button size={size} loading>
+            {`${size} loading`}
+          </Button>
+          <IconButton label={`${size} icon`} size={size}>
+            <SizedIcon size={size} />
+          </IconButton>
+        </div>
+      ))}
+      <ContextualHelp label="Help">Some help</ContextualHelp>
+      <RangeCalendar value={value} onChange={setValue} />
+    </div>
+  )
+}
+
+export const Horizon = {
+  globals: { theme: 'horizon' },
+  render: () => <Embedded />,
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const canvas = within(canvasElement)
+
+    await expect(document.documentElement.getAttribute('data-sl-theme')).toBe(
+      'horizon'
+    )
+
+    for (const [size, spec] of Object.entries(sizes)) {
+      const text = canvas.getByRole('button', { name: size })
+      const withIcon = canvas.getByRole('button', { name: `${size} with icon` })
+      const loading = canvas.getByRole('button', { name: `${size} loading` })
+      const iconButton = canvas.getByRole('button', { name: `${size} icon` })
+      const style = getComputedStyle(withIcon)
+
+      await expect(text.getBoundingClientRect().height).toBe(spec.height)
+      await expect(Number.parseFloat(style.paddingLeft)).toBe(spec.padding)
+      await expect(Number.parseFloat(style.borderTopLeftRadius)).toBe(
+        spec.radius
+      )
+      await expect(Number.parseFloat(style.fontSize)).toBe(spec.font)
+
+      // The icon keeps the size of its own SVG.
+      const icon = withIcon.querySelector('svg') as SVGElement
+
+      await expect(icon.getBoundingClientRect().width).toBe(
+        Number(icon.getAttribute('width'))
+      )
+
+      const spinner = loading.querySelector('[data-sl-spinner] svg') as Element
+
+      await expect(getComputedStyle(spinner).width).toBe(`${spec.spinner}px`)
+
+      // An IconButton is a square with a centred icon.
+      const square = iconButton.getBoundingClientRect()
+      const squareIcon = iconButton.querySelector('svg') as SVGElement
+
+      await expect([square.width, square.height]).toEqual([
+        spec.height,
+        spec.height,
+      ])
+      await expect(squareIcon.getBoundingClientRect().width).toBe(
+        Number(squareIcon.getAttribute('width'))
+      )
+    }
+
+    // Large keeps a wider gap between the icon and the label.
+    const largeContent = canvas
+      .getByRole('button', { name: 'large with icon' })
+      .querySelector('[data-sl-button-content]') as HTMLElement
+
+    await expect(getComputedStyle(largeContent).columnGap).toBe('6px')
+
+    // The trigger keeps its own transparent, contour-free look.
+    const trigger = canvasElement.querySelector(
+      '[data-sl-contextual-help-trigger]'
+    ) as HTMLElement
+    const triggerStyle = getComputedStyle(trigger)
+
+    await expect(triggerStyle.backgroundColor).toBe('rgba(0, 0, 0, 0)')
+    await expect(triggerStyle.outlineStyle).toBe('none')
+
+    // A selected range stays one continuous band: square inner corners.
+    const cells = [
+      ...canvasElement.querySelectorAll<HTMLElement>(
+        '[data-sl-calendar-cell-button][data-selected="true"]'
+      ),
+    ]
+
+    await expect(cells).toHaveLength(3)
+
+    const [first, middle, last] = cells.map((cell) => getComputedStyle(cell))
+
+    await expect(middle.borderRadius).toBe('0px')
+    await expect([
+      first.borderTopRightRadius,
+      first.borderBottomRightRadius,
+    ]).toEqual(['0px', '0px'])
+    await expect([
+      last.borderTopLeftRadius,
+      last.borderBottomLeftRadius,
+    ]).toEqual(['0px', '0px'])
+  },
+}

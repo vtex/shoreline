@@ -1,0 +1,163 @@
+/*
+ * Horizon buttons (Button tab of the AI Workspace component gallery, as
+ * reviewed by Design).
+ *
+ * Shoreline keeps its three `size` values, so nothing leaves the API:
+ *
+ *   size     height  side padding  radius  label        gap   spinner
+ *   small    24px    8px           6px     12/16 medium 4px   12px
+ *   normal   28px    10px          8px     14/20 medium 4px   14px
+ *   large    36px    16px          10px    16/24 medium 6px   16px
+ *
+ * The Button never resizes icons: the size is explicit in the icon used, so a
+ * `small` Button takes the `Small` icons (16px) and the other sizes take the
+ * regular ones (20px). An IconButton is a square with its icon centred. The
+ * `secondary` variant gets an inner contour and a soft hover. The disabled
+ * state is not overridden on purpose: it keeps the semantic tokens shared
+ * with the form controls.
+ *
+ * Values without a token: `2.25rem` (the large height, also a literal in
+ * Sunrise), the 6px and 10px radii (written as multiples of the radius token)
+ * and the spinner track (`0.1em`, `10%`, `0.2`). The large label uses the font
+ * primitives because no semantic text token is 16/24 medium.
+ */
+[data-sl-button] {
+  &[data-size="small"] {
+    --sl-element-height: var(--sl-space-6);
+    --sl-element-space-right: var(--sl-space-2);
+    --sl-element-space-left: var(--sl-space-2);
+    --sl-button-spinner-size: var(--sl-space-3);
+    border-radius: calc(var(--sl-radius-1) * 0.75);
+    font: var(--sl-text-caption-1-font);
+    letter-spacing: var(--sl-text-caption-1-letter-spacing);
+  }
+
+  &[data-size="normal"] {
+    --sl-element-height: var(--sl-space-7);
+    --sl-element-space-top: var(--sl-space-1);
+    --sl-element-space-bottom: var(--sl-space-1);
+    --sl-element-space-right: calc(var(--sl-space-2) + var(--sl-space-05));
+    --sl-element-space-left: calc(var(--sl-space-2) + var(--sl-space-05));
+    --sl-button-spinner-size: calc(var(--sl-space-3) + var(--sl-space-05));
+    border-radius: var(--sl-radius-1);
+    font: var(--sl-text-emphasis-font);
+    letter-spacing: var(--sl-text-emphasis-letter-spacing);
+  }
+
+  &[data-size="large"] {
+    --sl-element-height: 2.25rem;
+    --sl-element-space-top: var(--sl-space-2);
+    --sl-element-space-bottom: var(--sl-space-2);
+    --sl-element-space-right: var(--sl-space-4);
+    --sl-element-space-left: var(--sl-space-4);
+    --sl-button-spinner-size: var(--sl-space-4);
+    --sl-button-gap: calc(var(--sl-space-1) + var(--sl-space-05));
+    border-radius: calc(var(--sl-radius-1) * 1.25);
+    font: var(--sl-font-weight-medium) var(--sl-font-size-3) /
+      var(--sl-line-height-3) var(--sl-font-family-sans);
+    letter-spacing: var(--sl-letter-spacing-1);
+  }
+
+  & > [data-sl-button-content] {
+    gap: var(--sl-button-gap, var(--sl-space-1));
+  }
+
+  /* The leading icon sits one gap closer to the edge, as in the other sizes. */
+  &[data-size="large"]:not([data-sl-icon-button])
+    > [data-sl-button-content]
+    :is([data-sl-icon], [data-sl-icon-small]):first-child {
+    margin-left: calc(var(--sl-button-gap) * -1);
+  }
+
+  /* The contour is an outline, which takes no room. The shared hover would
+   * outrank the shared pressed and disabled rules here, so the three states
+   * are pinned in that order. */
+  &[data-variant="secondary"] {
+    background: var(--sl-bg-base);
+    color: var(--sl-fg-base);
+    outline: var(--sl-border-base);
+    outline-offset: calc(var(--sl-space-05) / -2);
+
+    &:hover,
+    &:focus-visible {
+      background: var(--sl-bg-base-soft);
+      color: var(--sl-fg-base);
+    }
+
+    &:active {
+      background: var(--sl-bg-muted-pressed);
+      color: var(--sl-fg-muted-pressed);
+    }
+
+    &:disabled {
+      outline: none;
+      background: var(--sl-bg-base-disabled);
+      color: var(--sl-fg-base-disabled);
+    }
+  }
+
+  &[data-loading="true"] [data-sl-spinner] {
+    position: relative;
+    display: inline-flex;
+  }
+
+  &[data-loading="true"] [data-sl-spinner] svg {
+    width: var(--sl-button-spinner-size);
+    height: var(--sl-button-spinner-size);
+  }
+
+  &[data-loading="true"] [data-sl-spinner]::before {
+    content: "";
+    position: absolute;
+    inset: 10%;
+    border-radius: 50%;
+    box-shadow: currentColor 0 0 0 0.1em inset;
+    opacity: 0.2;
+  }
+}
+
+/* After the Button sizes: same specificity, so order decides. The box is a
+ * square (width follows the height) and the icon is centred in it. */
+[data-sl-icon-button] {
+  &[data-size="small"] {
+    --sl-element-space-top: var(--sl-space-0);
+    --sl-element-space-bottom: var(--sl-space-0);
+    --sl-element-space-right: var(--sl-space-0);
+    --sl-element-space-left: var(--sl-space-0);
+  }
+
+  &[data-size="normal"] {
+    --sl-element-space-top: var(--sl-space-0);
+    --sl-element-space-bottom: var(--sl-space-0);
+    --sl-element-space-right: var(--sl-space-0);
+    --sl-element-space-left: var(--sl-space-0);
+  }
+
+  &[data-size="large"] {
+    --sl-element-space-top: var(--sl-space-0);
+    --sl-element-space-bottom: var(--sl-space-0);
+    --sl-element-space-right: var(--sl-space-0);
+    --sl-element-space-left: var(--sl-space-0);
+  }
+}
+
+/*
+ * Buttons that other components build on keep their own look. Their rules
+ * have the same specificity as the Horizon rules above and sit earlier in
+ * the layer, so the Horizon rules would win. They are pinned again here.
+ */
+[data-sl-contextual-help] > [data-sl-contextual-help-trigger] {
+  background: transparent;
+  outline: none;
+
+  &:is(:hover, :focus-visible),
+  &[aria-expanded="true"] {
+    background: transparent;
+  }
+}
+
+/* A selected range is one continuous band; the start and end cells round
+ * their outer corners with longhands that keep winning. */
+[data-sl-calendar-cell-button][data-selected="true"] {
+  border-radius: 0;
+}

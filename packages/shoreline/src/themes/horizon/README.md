@@ -62,6 +62,7 @@ the states it needs (hover, focus, visited) instead of relying on order alone.
 
 | Component | Horizon | Source in AI Workspace |
 | --- | --- | --- |
+| Button, IconButton | `size` heights `24px` (`small`), `28px` (`normal`) and `36px` (`large`) with their own side padding (8 / 10 / 16px), radius (6 / 8 / 10px), label (12/16, 14/20 and 16/24 medium), gap (4 / 4 / 6px) and loading spinner (12 / 14 / 16px); the Button never resizes icons, so `small` takes the `Small` icons (16px) and the other sizes the regular ones (20px); `secondary` with an inner contour (`--sl-border-base`) and a soft hover; a faint track behind the spinner; the IconButton is a square with a centred icon. The disabled state is unchanged | Button tab of the component gallery, `vtex/admin-platform` pull request #1170 |
 | Link | inherits the surrounding color, emphasis font, underline only on hover; focus ring kept | `app/globals.css` |
 | Tab | no list border; the selected tab is a soft pill (`--sl-bg-base-soft` / `--sl-fg-base-soft`) without the accent underline, also on hover and focus | `app/globals.css` |
 | Content | centered with a `85rem` maximum width outside Page content and headers | `app/globals.css` |
@@ -89,7 +90,7 @@ sidebar, `[data-dialog-dismiss]` (no Shoreline element carries it),
   color token, status color redeclarations, the `--sl-bg-strong-disabled` alias
   and the `[data-sl-table-cell]` override from the AI Workspace stylesheet.
 - Typography changes (15px body, page-title/metric roles) and component API
-  changes (Button `shape`, `small`, `success`, `outline`): follow-up specs.
+  changes (Button `shape`, `success`, `outline`): follow-up specs.
 
 For design review: with the cool gray scale, `--sl-fg-base-disabled` (gray-5,
 `#b7c3d2`) on white is about 1.9:1 and `--sl-fg-base-soft` (gray-8, `#506077`)
