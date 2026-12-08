@@ -3,6 +3,33 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [1.14.0](https://github.com/vtex/shoreline/compare/@vtex/shoreline@1.13.0...@vtex/shoreline@1.14.0) (2026-12-08)
+
+
+### Bug Fixes
+
+* **theme:** keep embedded buttons unchanged in horizon ([d6267f2](https://github.com/vtex/shoreline/commit/d6267f2613037f5db00ad25ee55686942c6d237f))
+* **theme:** keep icon sizes explicit in horizon buttons ([56b454d](https://github.com/vtex/shoreline/commit/56b454da5dac4df98f60b22d04e0d0d9820480e4))
+* **toast:** apply success and critical variants to toast.promise ([868ba84](https://github.com/vtex/shoreline/commit/868ba84b748fb59417f8c2138edf7ea35bb1f5a1))
+* **toast:** reset duration on id reuse and keep promise states on one toast ([c5039a1](https://github.com/vtex/shoreline/commit/c5039a13712c086fcf9adff8cb3863e2ec505fee))
+
+
+### Features
+
+* **button:** add small size ([746ba43](https://github.com/vtex/shoreline/commit/746ba43d6062d2c46d843f53c882c74b06cb7ccd))
+* **theme:** add horizon button override ([75a1bde](https://github.com/vtex/shoreline/commit/75a1bde26f0a518f756577dcc5ac086a23dc3fa7))
+* **theme:** add horizon toast override ([5eb8c82](https://github.com/vtex/shoreline/commit/5eb8c822543476898c8354f62bea8072db82ecf8))
+* **theme:** align horizon button sizes with the design review ([8d930c7](https://github.com/vtex/shoreline/commit/8d930c7fdf8632d211e8d515154d3aef8506b8b5))
+* **toast:** accept description, icon, action, duration and id options ([acf29cb](https://github.com/vtex/shoreline/commit/acf29cbed008910f2b28356c9bd67e6706625251))
+* **toast:** accept per-state options in toast.promise ([9aca79e](https://github.com/vtex/shoreline/commit/9aca79e6cea6f888a5e614559ff7d6437aa28927))
+* **toast:** align the toast action through theme styles ([f7943e8](https://github.com/vtex/shoreline/commit/f7943e819732f50fde2f4d1ed5f7683e9ba63c7a))
+* **toast:** pause on keyboard focus and return focus on close ([fc4729d](https://github.com/vtex/shoreline/commit/fc4729d38061f1c92941454c449d922215c6416c))
+* **toast:** render description, action and custom icon ([96e7111](https://github.com/vtex/shoreline/commit/96e71114649383e73c131538778e157459aa189e))
+
+
+
+
+
 # [1.13.0](https://github.com/vtex/shoreline/compare/@vtex/shoreline@1.12.21...@vtex/shoreline@1.13.0) (2026-11-10)
 
 

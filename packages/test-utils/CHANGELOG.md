@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.0.127](https://github.com/vtex/shoreline/compare/@vtex/shoreline-test-utils@1.0.126...@vtex/shoreline-test-utils@1.0.127) (2026-12-08)
+
+**Note:** Version bump only for package @vtex/shoreline-test-utils
+
+
+
+
+
 ## [1.0.126](https://github.com/vtex/shoreline/compare/@vtex/shoreline-test-utils@1.0.125...@vtex/shoreline-test-utils@1.0.126) (2026-11-10)
 
 **Note:** Version bump only for package @vtex/shoreline-test-utils

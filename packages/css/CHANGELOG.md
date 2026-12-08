@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.1.23](https://github.com/vtex/shoreline/compare/@vtex/shoreline-css@1.1.22...@vtex/shoreline-css@1.1.23) (2026-12-08)
+
+**Note:** Version bump only for package @vtex/shoreline-css
+
+
+
+
+
 ## [1.1.22](https://github.com/vtex/shoreline/compare/@vtex/shoreline-css@1.1.21...@vtex/shoreline-css@1.1.22) (2026-11-10)
 
 **Note:** Version bump only for package @vtex/shoreline-css
