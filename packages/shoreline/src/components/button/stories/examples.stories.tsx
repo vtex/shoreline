@@ -1,8 +1,10 @@
 import {
   IconArrowUp,
   IconArrowUpRightSmall,
+  IconCheckSmall,
   IconPencil,
   IconPlus,
+  IconXSmall,
 } from '../../../icons'
 
 import { Button } from '../index'
@@ -41,16 +43,29 @@ export function UploadButton() {
   )
 }
 
-const sizes = ['small', 'normal', 'large'] as const
-
 /**
- * Icons before and after the label, in every size. In the Horizon theme the
- * Button sets the size of its icons; in Sunrise they keep their own size.
+ * Icons before and after the label, in every size. The Button never resizes
+ * icons, so a `small` Button takes the `Small` icons (16px) and the other sizes
+ * take the regular ones (20px).
  */
 export function WithIcon() {
   return (
     <Stack>
-      {sizes.map((size) => (
+      <Stack horizontal align="center">
+        <Button size="small" variant="primary">
+          <IconCheckSmall />
+          Save
+        </Button>
+        <Button size="small">
+          <IconXSmall />
+          Discard
+        </Button>
+        <Button size="small" variant="tertiary">
+          Preview site
+          <IconArrowUpRightSmall />
+        </Button>
+      </Stack>
+      {(['normal', 'large'] as const).map((size) => (
         <Stack key={size} horizontal align="center">
           <Button size={size} variant="primary">
             <IconPlus />

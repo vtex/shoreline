@@ -104,26 +104,30 @@ describe('horizon button stylesheet', () => {
     expect(large).toContain('letter-spacing: var(--sl-letter-spacing-1)')
   })
 
-  it('sizes the icons of every Button size', () => {
+  // The icon size is explicit in the icon used (Icon 20px, IconSmall 16px),
+  // so the Button never resizes it.
+  it('does not size the icons', () => {
+    const { css } = horizon()
+
+    expect(css).not.toContain('--sl-button-icon-size')
+    expect(css).not.toMatch(
+      /\[data-sl-icon(-small)?\][^{]*\{[^}]*\b(width|height):/
+    )
+  })
+
+  it('sizes the loading spinner of every size', () => {
     const { button } = horizon()
     const sizes = {
-      small: 'var(--sl-space-4)',
-      normal: 'calc(var(--sl-space-5) - var(--sl-space-05))',
-      large: 'var(--sl-space-5)',
+      small: 'var(--sl-space-3)',
+      normal: 'calc(var(--sl-space-3) + var(--sl-space-05))',
+      large: 'var(--sl-space-4)',
     }
 
     for (const [size, value] of Object.entries(sizes)) {
       expect(block(button, `&[data-size="${size}"]`)).toContain(
-        `--sl-button-icon-size: ${value}`
+        `--sl-button-spinner-size: ${value}`
       )
     }
-
-    const content = block(button, '& > [data-sl-button-content]')
-
-    expect(content).toContain('[data-sl-icon]')
-    expect(content).toContain('[data-sl-icon-small]')
-    expect(content).toContain('width: var(--sl-button-icon-size)')
-    expect(content).toContain('height: var(--sl-button-icon-size)')
   })
 
   it('widens the gap and the leading icon offset of large', () => {
@@ -157,18 +161,14 @@ describe('horizon button stylesheet', () => {
     expect(disabled).toBeGreaterThan(active)
   })
 
-  it('derives the loading spinner from the icon size', () => {
+  it('applies the spinner size to the loading spinner', () => {
     const spinner = block(
       horizon().button,
       '&[data-loading="true"] [data-sl-spinner] svg'
     )
 
-    expect(spinner).toContain(
-      'width: calc(var(--sl-button-icon-size) - var(--sl-space-1))'
-    )
-    expect(spinner).toContain(
-      'height: calc(var(--sl-button-icon-size) - var(--sl-space-1))'
-    )
+    expect(spinner).toContain('width: var(--sl-button-spinner-size)')
+    expect(spinner).toContain('height: var(--sl-button-spinner-size)')
   })
 
   it('keeps the ContextualHelp trigger transparent and without a contour', () => {

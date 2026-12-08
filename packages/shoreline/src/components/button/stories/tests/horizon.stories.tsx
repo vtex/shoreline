@@ -6,19 +6,19 @@ import { ContextualHelp } from '../../../contextual-help'
 import { IconButton } from '../../../icon-button'
 import { RangeCalendar } from '../../../range-calendar'
 import { getLocalTimeZone, today } from '../../../utils'
-import { IconCheck } from '../../../../icons'
+import { IconCheck, IconCheckSmall } from '../../../../icons'
 
-// Horizon sizes (Button tab of the AI Workspace gallery). The Button override
-// must not leak into the buttons that other components build on
+// Horizon sizes (Button tab of the AI Workspace gallery). The Button never
+// resizes icons: their size is explicit in the icon used (IconSmall in small).
+// The override must not leak into the buttons that other components build on
 // (ContextualHelp trigger, Calendar cells).
 const sizes = {
-  small: { height: 24, padding: 8, radius: 6, font: 12, icon: 16, spinner: 12 },
+  small: { height: 24, padding: 8, radius: 6, font: 12, spinner: 12 },
   normal: {
     height: 28,
     padding: 10,
     radius: 8,
     font: 14,
-    icon: 18,
     spinner: 14,
   },
   large: {
@@ -26,10 +26,14 @@ const sizes = {
     padding: 16,
     radius: 10,
     font: 16,
-    icon: 20,
     spinner: 16,
   },
 } as const
+
+/** IconSmall (16px) in a small Button, Icon (20px) in the other sizes. */
+function SizedIcon({ size }: { size: keyof typeof sizes }) {
+  return size === 'small' ? <IconCheckSmall /> : <IconCheck />
+}
 
 export default {
   title: 'components/button/tests',
@@ -51,14 +55,14 @@ function Embedded() {
         >
           <Button size={size}>{size}</Button>
           <Button size={size}>
-            <IconCheck />
+            <SizedIcon size={size} />
             {`${size} with icon`}
           </Button>
           <Button size={size} loading>
             {`${size} loading`}
           </Button>
           <IconButton label={`${size} icon`} size={size}>
-            <IconCheck />
+            <SizedIcon size={size} />
           </IconButton>
         </div>
       ))}
@@ -92,10 +96,12 @@ export const Horizon = {
       )
       await expect(Number.parseFloat(style.fontSize)).toBe(spec.font)
 
-      // The Button sizes its icons, whatever the SVG says.
+      // The icon keeps the size of its own SVG.
       const icon = withIcon.querySelector('svg') as SVGElement
 
-      await expect(icon.getBoundingClientRect().width).toBe(spec.icon)
+      await expect(icon.getBoundingClientRect().width).toBe(
+        Number(icon.getAttribute('width'))
+      )
 
       const spinner = loading.querySelector('[data-sl-spinner] svg') as Element
 
@@ -109,7 +115,9 @@ export const Horizon = {
         spec.height,
         spec.height,
       ])
-      await expect(squareIcon.getBoundingClientRect().width).toBe(spec.icon)
+      await expect(squareIcon.getBoundingClientRect().width).toBe(
+        Number(squareIcon.getAttribute('width'))
+      )
     }
 
     // Large keeps a wider gap between the icon and the label.
