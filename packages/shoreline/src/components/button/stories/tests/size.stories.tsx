@@ -1,10 +1,10 @@
 import { within, expect } from '@storybook/test'
 
-import { IconCheck } from '../../../../icons'
+import { IconCheck, IconCheckSmall } from '../../../../icons'
 import { IconButton } from '../../../icon-button'
 import { Button } from '../../index'
 
-// Storybook renders the default theme (Sunrise): 28 / 36 / 44px.
+// Pinned to Sunrise, whatever the toolbar says: 28 / 36 / 44px.
 const heights = { small: 28, normal: 36, large: 44 } as const
 
 export default {
@@ -36,10 +36,12 @@ export function Size() {
         <div key={size} style={{ display: 'flex', gap: 8 }}>
           <Button size={size}>{size}</Button>
           <IconButton label={`${size} icon`} size={size}>
-            <IconCheck />
+            {size === 'small' ? <IconCheckSmall /> : <IconCheck />}
           </IconButton>
         </div>
       ))}
     </div>
   )
 }
+
+Size.globals = { theme: 'sunrise' }

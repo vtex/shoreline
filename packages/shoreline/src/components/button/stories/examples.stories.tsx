@@ -1,5 +1,6 @@
 import {
   IconArrowUp,
+  IconArrowUpRight,
   IconArrowUpRightSmall,
   IconCheckSmall,
   IconPencil,
@@ -22,7 +23,7 @@ export function AsLink() {
   return (
     <Button asChild>
       <a href="https://vtex.com" target="_blank" rel="noreferrer">
-        Preview site <IconArrowUpRightSmall />
+        Preview site <IconArrowUpRight />
       </a>
     </Button>
   )
@@ -77,7 +78,7 @@ export function WithIcon() {
           </Button>
           <Button size={size} variant="tertiary">
             Preview site
-            <IconArrowUpRightSmall />
+            <IconArrowUpRight />
           </Button>
         </Stack>
       ))}

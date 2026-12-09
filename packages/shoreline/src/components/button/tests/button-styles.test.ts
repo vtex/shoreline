@@ -52,6 +52,13 @@ describe('horizon button stylesheet', () => {
     expect(horizon().css).not.toMatch(/var\(--sl-color-/)
   })
 
+  it('lets a button follow its content instead of the Sunrise 100px minimum', () => {
+    const { button } = horizon()
+    const root = button.slice(0, button.indexOf('&[data-size="small"]'))
+
+    expect(root).toMatch(/min-width:\s*auto/)
+  })
+
   it('sets the Horizon heights', () => {
     const { button } = horizon()
 
@@ -165,6 +172,18 @@ describe('horizon button stylesheet', () => {
     expect(secondary).toContain('background: var(--sl-bg-base)')
   })
 
+  it('draws disabled primary and critical like the other disabled variants', () => {
+    const rule = block(
+      horizon().button,
+      '&:is([data-variant="primary"], [data-variant="critical"]):disabled'
+    )
+
+    expect(rule).toContain('background: var(--sl-bg-base-disabled)')
+    expect(rule).toContain('color: var(--sl-fg-base-disabled)')
+    expect(rule).toContain('color: var(--sl-fg-base-soft)')
+    expect(rule).not.toMatch(/--sl-color-/)
+  })
+
   it('keeps secondary hover below pressed and disabled', () => {
     const secondary = block(horizon().button, '&[data-variant="secondary"]')
     const hover = secondary.indexOf('&:hover')
@@ -229,6 +248,12 @@ describe('horizon button stylesheet', () => {
 })
 
 describe('sunrise button stylesheets', () => {
+  it('keeps the 100px minimum width of the Sunrise button', () => {
+    expect(block(sunrise.button, '[data-sl-button]')).toMatch(
+      /min-width:\s*6\.25rem/
+    )
+  })
+
   it.each(Object.entries(sunrise))(
     'does not use primitive colour tokens in %s',
     (_name, css) => {
