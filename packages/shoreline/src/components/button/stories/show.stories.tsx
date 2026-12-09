@@ -1,5 +1,6 @@
 import { Fragment } from 'react'
 import {
+  IconArrowUpRight,
   IconArrowUpRightSmall,
   IconCheckSmall,
   IconTrash,
@@ -27,6 +28,8 @@ export function Show() {
   const getGrid = (size: 'small' | 'normal' | 'large') => {
     // Small buttons take the 16px icons.
     const LeadingIcon = size === 'small' ? IconCheckSmall : IconTrash
+    const TrailingIcon =
+      size === 'small' ? IconArrowUpRightSmall : IconArrowUpRight
 
     return (
       <div className="variants--grid">
@@ -57,7 +60,7 @@ export function Show() {
             <div>
               <Button size={size} variant={variant}>
                 Icon
-                <IconArrowUpRightSmall />
+                <TrailingIcon />
               </Button>
             </div>
           </Fragment>
