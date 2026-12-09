@@ -19,15 +19,15 @@
 | `normal` | Most scenarios. | 36px | 28px |
 | `large` | Header or footer of Page and Modal. | 44px | 36px |
 
-A Button is at least 100px wide, so a short label does not make a narrower Button.
+In Sunrise a Button is at least 100px wide, so a short label does not make a narrower Button. In Horizon the width follows the label and the side padding.
 
 In the Horizon theme each size also sets the side padding, the radius and the label. The icon is the one you choose:
 
 | Value | Side padding | Radius | Label | Gap | Icon to use |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `small` | 8px | 6px | 12/16 medium | 4px | `Small` (16px) |
-| `normal` | 10px | 8px | 14/20 medium | 4px | regular (20px) |
-| `large` | 16px | 10px | 16/24 medium | 6px | regular (20px) |
+| `normal` | 10px | 8px | 14/20 medium | 4px | regular (18px) |
+| `large` | 16px | 10px | 16/24 medium | 6px | regular (18px) |
 
 ### Label
 
@@ -41,7 +41,7 @@ In the Horizon theme each size also sets the side padding, the radius and the la
 
 - Include an icon before the label whenever the action can be represented by an icon, especially when it's part of a group of actions.
 - If the button opens a page in a new tab, include an `IconArrowUpRightSmall` after the label.
-- The Button doesn't resize icons: the size is explicit in the icon you use. In a `small` Button, use the `Small` icons (16px); in `normal` and `large`, use the regular ones (20px).
+- The Button doesn't resize icons: the size is explicit in the icon you use. In a `small` Button, use the `Small` icons (16px); in `normal` and `large`, use the regular ones (20px in Sunrise, 18px in Horizon). The Horizon design asks for a 20px icon in `large`; it waits for an `IconLarge`.
 - Use an IconButton if the the label of an action should not be visible.
 
 ## Position

@@ -54,6 +54,7 @@ function Embedded() {
           style={{ display: 'flex', gap: 8, alignItems: 'center' }}
         >
           <Button size={size}>{size}</Button>
+          <Button size={size}>{`${size} ok`}</Button>
           <Button size={size}>
             <SizedIcon size={size} />
             {`${size} with icon`}
@@ -89,6 +90,7 @@ export const Horizon = {
 
     for (const [size, spec] of Object.entries(sizes)) {
       const text = canvas.getByRole('button', { name: size })
+      const short = canvas.getByRole('button', { name: `${size} ok` })
       const withIcon = canvas.getByRole('button', { name: `${size} with icon` })
       const loading = canvas.getByRole('button', { name: `${size} loading` })
       const iconButton = canvas.getByRole('button', { name: `${size} icon` })
@@ -114,6 +116,19 @@ export const Horizon = {
           )
         ).toBeLessThan(0.5)
       }
+
+      // A short label is as wide as its content plus the side padding: the
+      // Sunrise 100px minimum does not apply.
+      const label = short.querySelector(
+        '[data-sl-button-content]'
+      ) as HTMLElement
+
+      await expect(getComputedStyle(short).minWidth).toBe('auto')
+      await expect(short.getBoundingClientRect().width).toBeLessThan(100)
+      await expect(short.getBoundingClientRect().width).toBeCloseTo(
+        label.getBoundingClientRect().width + spec.padding * 2,
+        1
+      )
 
       // The icon keeps the size of its own SVG.
       const icon = withIcon.querySelector('svg') as SVGElement

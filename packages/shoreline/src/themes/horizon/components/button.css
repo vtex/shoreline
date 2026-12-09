@@ -11,7 +11,8 @@
  *
  * The Button never resizes icons: the size is explicit in the icon used, so a
  * `small` Button takes the `Small` icons (16px) and the other sizes take the
- * regular ones. An IconButton is a square with its icon centred. The
+ * regular ones. The width follows the content (no 100px minimum, which only
+ * Sunrise keeps). An IconButton is a square with its icon centred. The
  * `secondary` variant gets an inner contour and a soft hover. The disabled
  * state is not overridden on purpose: it keeps the semantic tokens shared
  * with the form controls.
@@ -22,6 +23,10 @@
  * primitives because no semantic text token is 16/24 medium.
  */
 [data-sl-button] {
+  /* The width follows the content and the side padding. The 100px minimum of
+   * Sunrise would stretch a short label past the proposal. */
+  min-width: auto;
+
   &[data-size="small"] {
     --sl-element-height: var(--sl-space-6);
     --sl-element-space-right: var(--sl-space-2);
