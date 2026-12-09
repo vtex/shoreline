@@ -13,9 +13,10 @@
  * `small` Button takes the `Small` icons (16px) and the other sizes take the
  * regular ones. The width follows the content (no 100px minimum, which only
  * Sunrise keeps). An IconButton is a square with its icon centred. The
- * `secondary` variant gets an inner contour and a soft hover. The disabled
- * state is not overridden on purpose: it keeps the semantic tokens shared
- * with the form controls.
+ * `secondary` variant gets an inner contour and a soft hover. Disabled and
+ * loading `primary` and `critical` buttons take the light disabled look of the
+ * form controls, with the same semantic tokens; no token is changed, so no
+ * other component moves.
  *
  * Values without a token: `2.25rem` (the large height, also a literal in
  * Sunrise), the 6px and 10px radii (written as multiples of the radius token)
@@ -98,6 +99,18 @@
       outline: none;
       background: var(--sl-bg-base-disabled);
       color: var(--sl-fg-base-disabled);
+    }
+  }
+
+  /* Disabled, and so loading, looks the same in every variant: the light
+   * background and the muted text of the form controls. Sunrise keeps the
+   * strong grey background and the inverted text of these two variants. */
+  &:is([data-variant="primary"], [data-variant="critical"]):disabled {
+    background: var(--sl-bg-base-disabled);
+    color: var(--sl-fg-base-disabled);
+
+    & > [data-sl-button-overlay] {
+      color: var(--sl-fg-base-soft);
     }
   }
 

@@ -172,6 +172,18 @@ describe('horizon button stylesheet', () => {
     expect(secondary).toContain('background: var(--sl-bg-base)')
   })
 
+  it('draws disabled primary and critical like the other disabled variants', () => {
+    const rule = block(
+      horizon().button,
+      '&:is([data-variant="primary"], [data-variant="critical"]):disabled'
+    )
+
+    expect(rule).toContain('background: var(--sl-bg-base-disabled)')
+    expect(rule).toContain('color: var(--sl-fg-base-disabled)')
+    expect(rule).toContain('color: var(--sl-fg-base-soft)')
+    expect(rule).not.toMatch(/--sl-color-/)
+  })
+
   it('keeps secondary hover below pressed and disabled', () => {
     const secondary = block(horizon().button, '&[data-variant="secondary"]')
     const hover = secondary.indexOf('&:hover')

@@ -72,6 +72,26 @@ function Embedded() {
           </IconButton>
         </div>
       ))}
+      <div style={{ display: 'flex', gap: 8 }}>
+        <Button variant="secondary" disabled>
+          secondary off
+        </Button>
+        <Button variant="primary" disabled>
+          primary off
+        </Button>
+        <Button variant="critical" disabled>
+          critical off
+        </Button>
+        <Button variant="secondary" loading>
+          secondary busy
+        </Button>
+        <Button variant="primary" loading>
+          primary busy
+        </Button>
+        <Button variant="critical" loading>
+          critical busy
+        </Button>
+      </div>
       <ContextualHelp label="Help">Some help</ContextualHelp>
       <RangeCalendar value={value} onChange={setValue} />
     </div>
@@ -171,6 +191,25 @@ export const Horizon = {
       await expect(squareIcon.getBoundingClientRect().width).toBe(
         Number(squareIcon.getAttribute('width'))
       )
+    }
+
+    // Disabled and loading look the same in every variant: the light
+    // background and the muted text of the secondary one.
+    const look = (name: string) => {
+      const button = canvas.getByRole('button', { name })
+      const overlay = button.querySelector('[data-sl-button-overlay]')
+      const style = getComputedStyle(button)
+
+      return {
+        background: style.backgroundColor,
+        color: style.color,
+        overlay: overlay ? getComputedStyle(overlay).color : null,
+      }
+    }
+
+    for (const variant of ['primary', 'critical']) {
+      await expect(look(`${variant} off`)).toEqual(look('secondary off'))
+      await expect(look(`${variant} busy`)).toEqual(look('secondary busy'))
     }
 
     // Large keeps a wider gap between the icon and the label.
