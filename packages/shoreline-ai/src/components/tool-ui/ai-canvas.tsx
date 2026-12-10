@@ -17,6 +17,9 @@ import { useAIToolkit } from './tools-context'
 
 type ToolCallPart = Extract<PartState, { type: 'tool-call' }>
 
+// One object for a target without args, so its identity holds across renders.
+const NO_ARGS: Record<string, unknown> = {}
+
 interface LiveCall {
   part: ToolCallPart
   running: boolean
@@ -56,7 +59,10 @@ export const AICanvas = forwardRef<HTMLDivElement, AICanvasProps>(
 
     const toolName = canvas.toolName
     const entry = toolName ? tools[toolName] : undefined
-    const args = (parsed?.args ?? canvas.args ?? {}) as Record<string, unknown>
+    const args = (parsed?.args ?? canvas.args ?? NO_ARGS) as Record<
+      string,
+      unknown
+    >
     const result = parsed ? parsed.output : canvas.result
     const status: ToolStatus = parsed?.status ?? canvas.status ?? 'complete'
     const actions = useToolActions({
@@ -75,9 +81,13 @@ export const AICanvas = forwardRef<HTMLDivElement, AICanvasProps>(
 
     const content = children ?? (
       <AIToolBoundary
+        // A target opened without a call id still gets its own boundary, so
+        // a failure never carries over to the next tool.
+        key={toolCallId || `tool-${toolName}`}
         toolName={toolName}
         toolCallId={toolCallId ?? ''}
         args={args}
+        status={status}
         loading={<AIToolLoading />}
       >
         <Render

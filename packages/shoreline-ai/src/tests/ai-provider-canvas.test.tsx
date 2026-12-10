@@ -15,7 +15,7 @@ interface Handles {
   actions?: ReturnType<typeof useToolActions>
 }
 
-function Provider(props: { children: ReactNode }) {
+function Provider(props: { children: ReactNode; threadId?: string }) {
   const built = useMemo(
     () =>
       createRuntimeBuilder()
@@ -25,7 +25,11 @@ function Provider(props: { children: ReactNode }) {
   )
   const runtime = useRuntime(built)
 
-  return <AIProvider runtime={runtime}>{props.children}</AIProvider>
+  return (
+    <AIProvider runtime={runtime} threadId={props.threadId}>
+      {props.children}
+    </AIProvider>
+  )
 }
 
 function Probe(props: { handles: Handles }) {
@@ -129,5 +133,29 @@ describe('AIProvider canvas', () => {
 
     expect(handles.context?.canvas.toolName).toBe('other')
     expect(handles.context?.canvas.toolCallId).toBe('x')
+  })
+
+  it('resets the canvas and the auto-open ids when a controlled threadId changes', () => {
+    const handles: Handles = {}
+    const { rerender } = render(
+      <Provider threadId="a">
+        <Probe handles={handles} />
+      </Provider>
+    )
+
+    act(() => {
+      handles.context?.openCanvas({ toolName: 'doc', toolCallId: 'c1' })
+    })
+    expect(handles.context?.claimAutoOpen('c1')).toBe(true)
+    expect(handles.context?.canvas.open).toBe(true)
+
+    rerender(
+      <Provider threadId="b">
+        <Probe handles={handles} />
+      </Provider>
+    )
+
+    expect(handles.context?.canvas.open).toBe(false)
+    expect(handles.context?.claimAutoOpen('c1')).toBe(true)
   })
 })

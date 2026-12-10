@@ -8,6 +8,7 @@ export default {
   codeCopied: 'Código copiado',
   copied: 'Copiado!',
   toolLoading: 'Carregando ferramenta',
+  toolError: 'Não foi possível exibir esta ferramenta',
   // Formats. Only where the Intl default of the locale does not match the
   // design; a locale without these keys gets the Intl format.
   durationSecond: '{n}s',

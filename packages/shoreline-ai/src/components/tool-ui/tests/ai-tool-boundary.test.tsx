@@ -11,7 +11,7 @@ import {
 import { lazy, type ReactNode } from 'react'
 import { vi } from 'vitest'
 
-import type { AIToolErrorHandler } from '../../../types/public'
+import type { AIToolErrorHandler, ToolStatus } from '../../../types/public'
 import { MockRuntimeProvider } from '../../../test-utils/mock-runtime-provider'
 import { AIToolBoundary } from '../ai-tool-boundary'
 
@@ -30,6 +30,7 @@ function renderBoundary(children: ReactNode, onToolError?: AIToolErrorHandler) {
         toolName="forecast"
         toolCallId="call-1"
         args={{ city: 'Rio' }}
+        status="complete"
         loading={<span>Loading</span>}
       >
         {children}
@@ -74,7 +75,8 @@ describe('AIToolBoundary', () => {
     const fallback = container.querySelector('[data-sl-ai-tool-fallback]')
 
     expect(fallback).toHaveAttribute('data-status', 'error')
-    expect(fallback).toHaveTextContent('boom')
+    expect(fallback).toHaveTextContent('This tool could not be displayed')
+    expect(fallback).not.toHaveTextContent('boom')
     expect(onToolError).toHaveBeenCalledTimes(1)
     expect(onToolError).toHaveBeenCalledWith(new Error('boom'), {
       toolName: 'forecast',
@@ -85,10 +87,22 @@ describe('AIToolBoundary', () => {
   it('keeps a sibling slot rendered when one tool throws', () => {
     render(
       <MockRuntimeProvider>
-        <AIToolBoundary toolName="a" toolCallId="1" args={{}} loading={null}>
+        <AIToolBoundary
+          toolName="a"
+          toolCallId="1"
+          args={{}}
+          status="complete"
+          loading={null}
+        >
           <Boom />
         </AIToolBoundary>
-        <AIToolBoundary toolName="b" toolCallId="2" args={{}} loading={null}>
+        <AIToolBoundary
+          toolName="b"
+          toolCallId="2"
+          args={{}}
+          status="complete"
+          loading={null}
+        >
           <Ok />
         </AIToolBoundary>
       </MockRuntimeProvider>
@@ -129,6 +143,7 @@ describe('AIToolBoundary', () => {
           toolName="forecast"
           toolCallId="call-2"
           args={{}}
+          status="complete"
           loading={null}
         >
           <Ok />
@@ -155,6 +170,7 @@ describe('AIToolBoundary', () => {
           toolName="forecast"
           toolCallId="call-1"
           args={{}}
+          status="complete"
           loading={null}
         >
           <Gate fail={fail} />
@@ -168,5 +184,112 @@ describe('AIToolBoundary', () => {
 
     expect(first).not.toHaveBeenCalled()
     expect(second).toHaveBeenCalledTimes(1)
+  })
+
+  it('recovers when the next snapshot brings the args it needed', () => {
+    const onToolError = vi.fn()
+
+    function Choice(props: { args: Record<string, unknown> }) {
+      const options = props.args.options as string[]
+
+      return <span>{options.map((option) => option).join(', ')}</span>
+    }
+
+    const view = (args: Record<string, unknown>, status: ToolStatus) => (
+      <MockRuntimeProvider onToolError={onToolError}>
+        <AIToolBoundary
+          toolName="choice"
+          toolCallId="call-1"
+          args={args}
+          status={status}
+          loading={null}
+        >
+          <Choice args={args} />
+        </AIToolBoundary>
+      </MockRuntimeProvider>
+    )
+
+    const { rerender, container } = render(view({}, 'running'))
+
+    expect(
+      container.querySelector('[data-sl-ai-tool-fallback]')
+    ).toBeInTheDocument()
+
+    // Still failing on the next streaming frame: reported only once.
+    rerender(view({}, 'running'))
+    rerender(view({ partial: true }, 'running'))
+
+    expect(onToolError).toHaveBeenCalledTimes(1)
+
+    rerender(view({ options: ['a', 'b'] }, 'running'))
+
+    expect(screen.getByText('a, b')).toBeInTheDocument()
+    expect(
+      container.querySelector('[data-sl-ai-tool-fallback]')
+    ).not.toBeInTheDocument()
+  })
+
+  it('recovers when the status changes', () => {
+    let fail = true
+
+    function Gate() {
+      if (fail) throw new Error('not yet')
+
+      return <Ok />
+    }
+
+    const view = (status: ToolStatus) => (
+      <MockRuntimeProvider>
+        <AIToolBoundary
+          toolName="forecast"
+          toolCallId="call-1"
+          args={{}}
+          status={status}
+          loading={null}
+        >
+          <Gate />
+        </AIToolBoundary>
+      </MockRuntimeProvider>
+    )
+
+    const { rerender } = render(view('running'))
+
+    fail = false
+    rerender(view('complete'))
+
+    expect(screen.getByText('tool ready')).toBeInTheDocument()
+  })
+
+  it('reports a new failure after the tool recovered', () => {
+    const onToolError = vi.fn()
+
+    function Gate(props: { fail: boolean }) {
+      if (props.fail) throw new Error('again')
+
+      return <Ok />
+    }
+
+    const view = (args: Record<string, unknown>, fail: boolean) => (
+      <MockRuntimeProvider onToolError={onToolError}>
+        <AIToolBoundary
+          toolName="forecast"
+          toolCallId="call-1"
+          args={args}
+          status="running"
+          loading={null}
+        >
+          <Gate fail={fail} />
+        </AIToolBoundary>
+      </MockRuntimeProvider>
+    )
+
+    const { rerender } = render(view({}, true))
+
+    rerender(view({ a: 1 }, false))
+    expect(screen.getByText('tool ready')).toBeInTheDocument()
+
+    rerender(view({ a: 2 }, true))
+
+    expect(onToolError).toHaveBeenCalledTimes(2)
   })
 })
