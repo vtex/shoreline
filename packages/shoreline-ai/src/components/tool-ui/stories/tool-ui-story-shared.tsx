@@ -1,5 +1,5 @@
 import { Button, LocaleProvider } from '@vtex/shoreline'
-import { lazy, useEffect, type ReactNode } from 'react'
+import { lazy, useEffect, useRef, type ReactNode } from 'react'
 
 import { useAIThread } from '../../../hooks/use-ai-thread'
 import type { StreamTransport } from '../../../runtime/types'
@@ -19,10 +19,13 @@ type Choice = { question: string; options: string[] }
 type Report = { title: string }
 
 function ChoiceWidget(props: AIToolUIRenderProps<Choice>) {
-  const { args, actions } = props
+  const { args, actions, status } = props
 
   return (
-    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+    <div
+      data-tool-status={status}
+      style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}
+    >
       {args.options?.map((option) => (
         <Button
           key={option}
@@ -82,6 +85,12 @@ export const storyToolkit = defineAIToolkit({
   },
   broken: { render: BrokenWidget },
   never_widget: { render: NeverLoads },
+  never_trigger: {
+    mode: 'canvas',
+    label: 'Open report',
+    render: ReportCanvas,
+    trigger: NeverLoads,
+  },
   never_canvas: { mode: 'canvas', label: 'Open report', render: NeverLoads },
 })
 
@@ -149,6 +158,21 @@ export function AskButton(props: { text: string }) {
   const { sendMessage } = useAIThread()
 
   return <Button onClick={() => sendMessage({ text: props.text })}>Ask</Button>
+}
+
+/** Sends a message once on mount, so a show story can sit in a live run. */
+export function SendOnMount(props: { text: string }) {
+  const { sendMessage } = useAIThread()
+  const sent = useRef(false)
+
+  useEffect(() => {
+    if (sent.current) return
+
+    sent.current = true
+    sendMessage({ text: props.text })
+  }, [sendMessage, props.text])
+
+  return null
 }
 
 export function CanvasBeside(props: { children: ReactNode }) {

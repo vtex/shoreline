@@ -82,11 +82,15 @@ A tool that is in the toolkit renders at message level. A tool that is not in it
 
 ```tsx
 function Choice({ args, actions }: AIToolUIRenderProps<{ options: string[] }>) {
-  return args.options.map((option) => (
-    <button key={option} onClick={() => actions.sendMessage({ text: option })}>
-      {option}
-    </button>
-  ))
+  return (
+    <>
+      {args.options.map((option) => (
+        <button key={option} onClick={() => actions.sendMessage({ text: option })}>
+          {option}
+        </button>
+      ))}
+    </>
+  )
 }
 ```
 

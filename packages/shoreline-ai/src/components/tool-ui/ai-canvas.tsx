@@ -87,6 +87,7 @@ export const AICanvas = forwardRef<HTMLDivElement, AICanvasProps>(
           toolCallId={toolCallId ?? ''}
           toolName={toolName}
           isError={status === 'error'}
+          metadata={parsed?.metadata}
           actions={actions}
         />
       </AIToolBoundary>

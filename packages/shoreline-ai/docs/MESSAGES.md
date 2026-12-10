@@ -182,7 +182,7 @@ Local overrides take precedence over the toolkit passed to `<AIProvider tools>` 
 
 Set `showReasoningTools={false}` on `AIMessages`, `AIMessageAssistant`, or `AIMessageParts`. Reasoning text still renders inside the CoT panel; compact tool steps for tools that are not in the toolkit are omitted.
 
-Registered widget and canvas tools always render at message level regardless of this flag.
+Widget and canvas tools in the toolkit always render at message level regardless of this flag.
 
 ### Explicit resource variants
 
@@ -386,7 +386,7 @@ flowchart TD
   groupCoT --> reasoningText[AIReasoningText]
   groupCoT --> toolStep[AIReasoningToolStep]
   messageLevel --> textPart[AIMessageText]
-  messageLevel --> widgetTool[Registered widget]
+  messageLevel --> widgetTool[Toolkit widget]
   messageLevel --> canvasTool[Canvas trigger]
   messageLevel --> resources[AIMessageResources]
   messageLevel --> fallback[AIToolFallback]
