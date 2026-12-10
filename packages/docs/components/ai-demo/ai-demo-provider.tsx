@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, type ReactNode } from 'react'
+import { useMemo, type ComponentProps, type ReactNode } from 'react'
 import { LocaleProvider } from '@vtex/shoreline'
 import {
   AIProvider,
@@ -60,7 +60,10 @@ const attachments: AttachmentHandler = {
  * they work without a backend. In a real app you build the runtime from your
  * own transport. See the Runtime guide.
  */
-export function AIDemoProvider(props: { children: ReactNode }) {
+export function AIDemoProvider(props: {
+  children: ReactNode
+  tools?: ComponentProps<typeof AIProvider>['tools']
+}) {
   const built = useMemo(
     () =>
       createRuntimeBuilder()
@@ -73,7 +76,7 @@ export function AIDemoProvider(props: { children: ReactNode }) {
 
   return (
     <LocaleProvider locale="en-US">
-      <AIProvider runtime={runtime}>
+      <AIProvider runtime={runtime} tools={props.tools}>
         <div style={{ width: '100%', maxWidth: 720, margin: '0 auto' }}>
           {props.children}
         </div>

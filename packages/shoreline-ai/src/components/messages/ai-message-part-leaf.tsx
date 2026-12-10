@@ -3,8 +3,10 @@ import type { EnrichedPartState } from '@assistant-ui/react'
 
 import type { AIMessagePart } from '../../types/public'
 import { useAIMessagePartPlacement } from './ai-message-part-placement-context'
-import { renderDefaultParts, toolRegistry } from './default-parts'
+import { useAIToolkit } from '../tool-ui/tools-context'
+import { renderDefaultParts } from './default-parts'
 import { parseMessagePart } from './parser'
+import type { AIToolkit } from '../tool-ui/toolkit'
 import type { AIMessagePartMeta, AIMessagePartRenderer } from './types'
 import { useMessagePartIndex } from './use-message-part-index'
 
@@ -15,10 +17,11 @@ function resolvePartMeta(
     placement: AIMessagePartMeta['placement']
     threadIsRunning: boolean
     messageIsLast: boolean
+    tools: AIToolkit
   }
 ): AIMessagePartMeta {
   const toolRegistration =
-    part.type === 'tool' ? (toolRegistry.get(part.name) ?? null) : null
+    part.type === 'tool' ? (options.tools[part.name] ?? null) : null
 
   let isStreaming = false
 
@@ -49,6 +52,7 @@ export function AIMessagePartLeaf(props: {
   const index = useMessagePartIndex()
   const threadIsRunning = useAuiState((state) => state.thread.isRunning)
   const messageIsLast = useAuiState((state) => state.message.isLast)
+  const { tools } = useAIToolkit()
   const shorelinePart = parseMessagePart(auiPart)
 
   if (!shorelinePart) {
@@ -60,6 +64,7 @@ export function AIMessagePartLeaf(props: {
     placement,
     threadIsRunning,
     messageIsLast,
+    tools,
   })
 
   const custom = customPartRenderer?.(shorelinePart, meta)

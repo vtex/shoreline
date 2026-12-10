@@ -6,9 +6,7 @@ import type { AIMessagePart } from '../../types/public'
 import { defaultMessageGroupBy } from '../default-parts'
 import type { GroupByContext } from '../types'
 
-const emptyRegistry: GroupByContext = {
-  toolRegistry: new Map(),
-}
+const emptyRegistry: GroupByContext = { tools: {} }
 
 describe('defaultMessageGroupBy', () => {
   it('groups reasoning and unregistered tools into group-cot', () => {
@@ -34,16 +32,7 @@ describe('defaultMessageGroupBy', () => {
 
   it('keeps registered tools at message level', () => {
     const ctx: GroupByContext = {
-      toolRegistry: new Map([
-        [
-          'hitl-approve',
-          {
-            mode: 'widget',
-            render: () => null,
-            defaultOpen: false,
-          },
-        ],
-      ]),
+      tools: { 'hitl-approve': { render: () => null } },
     }
 
     const tool: AIMessagePart = {

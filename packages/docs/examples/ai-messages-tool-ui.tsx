@@ -1,17 +1,26 @@
 import { Text } from '@vtex/shoreline'
-import { AIMessages, makeAIToolUI, type AIMessage } from '@vtex/shoreline-ai'
+import { AIMessages, type AIMessage } from '@vtex/shoreline-ai'
 import { AIDemoMessages, AIDemoProvider } from '../components/ai-demo'
 
-const CheckStockUI = makeAIToolUI<{ sku: string }, { units: number }>({
-  component: 'check_stock',
-  mode: 'widget',
-  render: ({ args, result, status }) => (
-    <Text variant="caption1" as="div">
-      Stock of {args.sku}:{' '}
-      {status === 'complete' ? <>{result?.units} units</> : 'checking...'}
-    </Text>
-  ),
-})
+const tools = {
+  check_stock: {
+    mode: 'widget' as const,
+    render: ({
+      args,
+      result,
+      status,
+    }: {
+      args: { sku?: string }
+      result?: { units: number }
+      status: string
+    }) => (
+      <Text variant="caption1" as="div">
+        Stock of {args.sku}:{' '}
+        {status === 'complete' ? <>{result?.units} units</> : 'checking...'}
+      </Text>
+    ),
+  },
+}
 
 const messages: AIMessage[] = [
   {
@@ -33,9 +42,7 @@ const messages: AIMessage[] = [
 
 export default function Example() {
   return (
-    <AIDemoProvider>
-      {/* Mount the registered tool UI once, under the provider */}
-      <CheckStockUI />
+    <AIDemoProvider tools={tools}>
       <AIDemoMessages messages={messages}>
         <AIMessages />
       </AIDemoMessages>

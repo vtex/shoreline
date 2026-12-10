@@ -198,7 +198,6 @@ export type {
   AIMessagePartMeta,
   AIMessagePartRenderer,
   GroupByContext,
-  AIToolRegistration,
   RenderDefaultPartsOptions,
 } from './components/messages'
 export type {
@@ -323,7 +322,6 @@ export type {
 } from './components/reasoning'
 
 // Tool UI
-export { makeAIToolUI } from './components/tool-ui/make-ai-tool-ui'
 export { AICanvas } from './components/tool-ui/ai-canvas'
 export type {
   AICanvasOptions,

@@ -1,12 +1,13 @@
 import { MessagePrimitive, useAuiState } from '@assistant-ui/react'
 import type { EnrichedPartState, PartState } from '@assistant-ui/react'
-import { useState, type ReactNode } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
 import { forwardRef } from '@vtex/shoreline'
 
 import { AIMessagePartLeaf } from './ai-message-part-leaf'
 import { AIMessagePartPlacementProvider } from './ai-message-part-placement-context'
 import { AIReasoning } from '../reasoning/ai-reasoning'
-import { defaultMessageGroupBy, toolRegistry } from './default-parts'
+import { useAIToolkit } from '../tool-ui/tools-context'
+import { defaultMessageGroupBy } from './default-parts'
 import { parseMessagePart } from './parser'
 import { ReasoningGroupProvider } from '../reasoning/reasoning-group-context'
 import type { AIReasoningStatus } from '../reasoning/types'
@@ -25,16 +26,6 @@ export function getGroupDuration(part: GroupPartLike): number | undefined {
   return typeof timing === 'number' && Number.isFinite(timing) && timing >= 0
     ? timing
     : undefined
-}
-
-function auiGroupBy(part: PartState) {
-  const shorelinePart = parseMessagePart(part)
-
-  if (!shorelinePart) {
-    return null
-  }
-
-  return defaultMessageGroupBy(shorelinePart, { toolRegistry })
 }
 
 const defaultReasoning = <AIReasoning />
@@ -101,6 +92,20 @@ export const AIMessageParts = forwardRef<HTMLDivElement, AIMessagePartsProps>(
       reasoning = defaultReasoning,
       ...divProps
     } = props
+
+    const { tools } = useAIToolkit()
+    const auiGroupBy = useCallback(
+      (part: PartState) => {
+        const shorelinePart = parseMessagePart(part)
+
+        if (!shorelinePart) {
+          return null
+        }
+
+        return defaultMessageGroupBy(shorelinePart, { tools })
+      },
+      [tools]
+    )
 
     const running = useAuiState((state) => {
       const status = state.message.status
