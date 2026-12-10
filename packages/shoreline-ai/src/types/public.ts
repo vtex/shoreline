@@ -294,6 +294,66 @@ export type AIMessageInput =
 export type AIToolRenderMode = 'widget' | 'canvas'
 
 /**
+ * Which tool call `openCanvas` shows in `AICanvas`.
+ *
+ * @status experimental
+ * @example
+ * actions.openCanvas({ toolName: 'chart', toolCallId: 'call_1' })
+ */
+export type AICanvasTarget = {
+  /** Name of the tool in the toolkit. */
+  toolName: string
+  /**
+   * Id of the tool call.
+   * @default undefined
+   */
+  toolCallId?: string
+  /**
+   * Arguments of the tool call.
+   * @default undefined
+   */
+  args?: unknown
+  /**
+   * Result of the tool call.
+   * @default undefined
+   */
+  result?: unknown
+  /**
+   * Status of the tool call.
+   * @default undefined
+   */
+  status?: ToolStatus
+}
+
+/**
+ * Actions a tool UI can run.
+ *
+ * @status experimental
+ * @example
+ * <button onClick={() => actions.sendMessage({ text: 'Show more' })}>More</button>
+ */
+export interface AIToolActions {
+  /** Sends a message to the thread. */
+  sendMessage: (input: AIMessageInput) => void
+  /** Opens the canvas. Without a target it shows the current tool call. */
+  openCanvas: (target?: AICanvasTarget) => void
+  /** Closes the canvas. */
+  closeCanvas: () => void
+}
+
+/**
+ * Called when a tool UI throws while it renders.
+ *
+ * @status experimental
+ * @example
+ * const onToolError: AIToolErrorHandler = (error, { toolName }) => log(toolName, error)
+ */
+export type AIToolErrorHandler = (
+  error: unknown,
+  info: { toolName: string; toolCallId: string }
+) => void
+
+/**
  * Props received by the component that renders a tool call.
  *
  * @status experimental
@@ -318,6 +378,8 @@ export interface AIToolUIRenderProps<TArgs = unknown, TResult = unknown> {
    * @default undefined
    */
   metadata?: Record<string, unknown>
+  /** Actions the tool UI can run: send a message or control the canvas. */
+  actions: AIToolActions
 }
 
 /**
@@ -338,8 +400,13 @@ export interface AIToolUITriggerProps<TArgs = unknown, TResult = unknown> {
   result?: TResult
   status: ToolStatus
   toolName: string
+  toolCallId: string
+  /** Text of the trigger: the toolkit `label`, or the tool name. */
+  label: string
   isLoading: boolean
   openCanvas: () => void
+  /** Actions the trigger can run: send a message or control the canvas. */
+  actions: AIToolActions
 }
 
 /**

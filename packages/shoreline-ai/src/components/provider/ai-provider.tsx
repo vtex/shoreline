@@ -17,7 +17,7 @@ import { AssistantRuntimeProvider } from '@assistant-ui/react'
 import type { RunObserver } from '../../runtime/run-observer'
 import { getRuntimeCore } from '../../runtime/runtime-core'
 import { loadThreadMessages } from '../../runtime/load-thread-messages'
-import type { AIThreadError } from '../../types/public'
+import type { AIToolErrorHandler, AIThreadError } from '../../types/public'
 import type { AIRuntime } from '../../types/runtime'
 import type { AIThreadAdapter } from '../../types/threads'
 import { generateThreadId } from '../../utils/generate-id'
@@ -34,6 +34,8 @@ import {
   DEFAULT_CANVAS,
   type CanvasState,
 } from './ai-context'
+import type { AIToolkit } from '../tool-ui/toolkit'
+import { AIToolsContext } from '../tool-ui/tools-context'
 import { useThreadListState } from './use-thread-list-state'
 
 /**
@@ -76,6 +78,18 @@ export interface AIProviderOptions {
    */
   onRunError?: (error: AIThreadError) => void
   /**
+   * Tool UIs by tool name. Each provider has its own toolkit. Keep it stable
+   * between renders (for example with `defineAIToolkit` at module level).
+   * @default undefined
+   */
+  tools?: AIToolkit
+  /**
+   * Called when a tool UI throws while it renders. A new callback does not
+   * render the tool UIs again.
+   * @default undefined
+   */
+  onToolError?: AIToolErrorHandler
+  /**
    * Records every run so `useAIStreamDebug` and `AIStreamDebugPanel` can show
    * it. Turn it on only while debugging: when it is off nothing is recorded.
    * You can turn it on or off at any time: the thread is kept, and turning it
@@ -113,6 +127,8 @@ export interface AIProviderOptions {
  */
 export type AIProviderProps = AIProviderOptions
 
+const EMPTY_TOOLKIT: AIToolkit = {}
+
 const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
   function AIProviderInner(props, ref) {
     const {
@@ -122,6 +138,8 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
       onThreadChange,
       threads,
       onRunError,
+      tools,
+      onToolError,
     } = props
 
     const debugObserver = useStreamDebugObserver()
@@ -143,6 +161,9 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
     const [runError, setRunError] = useState<AIThreadError | null>(null)
     const onRunErrorRef = useRef(onRunError)
     onRunErrorRef.current = onRunError
+    const onToolErrorRef = useRef(onToolError)
+    onToolErrorRef.current = onToolError
+    const hasOnToolError = onToolError !== undefined
     const onThreadChangeRef = useRef(onThreadChange)
     onThreadChangeRef.current = onThreadChange
 
@@ -352,6 +373,19 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
       }
     }, [runtime, debugObserver])
 
+    const toolkit = tools ?? EMPTY_TOOLKIT
+    const stableOnToolError = useCallback<AIToolErrorHandler>(
+      (toolError, info) => onToolErrorRef.current?.(toolError, info),
+      []
+    )
+    const toolsValue = useMemo(
+      () => ({
+        tools: toolkit,
+        onToolError: hasOnToolError ? stableOnToolError : undefined,
+      }),
+      [toolkit, hasOnToolError, stableOnToolError]
+    )
+
     const handleOpenCanvas = useCallback((state: Omit<CanvasState, 'open'>) => {
       setCanvas({ ...state, open: true })
     }, [])
@@ -391,9 +425,11 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
       <AIContext.Provider value={contextValue}>
         <AIThreadListContext.Provider value={threadList}>
           <AssistantRuntimeProvider runtime={getRuntimeCore(runtime).engine}>
-            <div ref={ref} data-sl-ai-provider="">
-              {children}
-            </div>
+            <AIToolsContext.Provider value={toolsValue}>
+              <div ref={ref} data-sl-ai-provider="">
+                {children}
+              </div>
+            </AIToolsContext.Provider>
           </AssistantRuntimeProvider>
         </AIThreadListContext.Provider>
       </AIContext.Provider>

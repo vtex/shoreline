@@ -1,6 +1,6 @@
 import { createElement, useEffect } from 'react'
 
-import type { AIMessagePart } from '../../types/public'
+import type { AIMessagePart, AIToolActions } from '../../types/public'
 import { useAIContextInternal } from '../provider/ai-context'
 import { AICanvasTrigger } from '../tool-ui/ai-canvas-trigger'
 import { AIToolFallback } from '../tool-ui/ai-tool-fallback'
@@ -20,6 +20,13 @@ import type {
 /**
  * Default grouping: reasoning and unregistered tools belong to the CoT group.
  */
+// Temporary: replaced in Task 5/6
+const NOOP_ACTIONS: AIToolActions = {
+  sendMessage: () => {},
+  openCanvas: () => {},
+  closeCanvas: () => {},
+}
+
 export function defaultMessageGroupBy(
   part: AIMessagePart,
   ctx: GroupByContext
@@ -82,8 +89,11 @@ function CanvasToolRenderer(props: {
       result: part.output,
       status: part.status,
       toolName: part.name,
+      toolCallId,
+      label: part.name,
       isLoading: part.status === 'running',
       openCanvas: handleOpenCanvas,
+      actions: NOOP_ACTIONS,
     })
   }
 
@@ -111,6 +121,7 @@ function WidgetToolRenderer(props: {
     toolName: part.name,
     isError: part.status === 'error',
     metadata: part.metadata,
+    actions: NOOP_ACTIONS,
   })
 }
 

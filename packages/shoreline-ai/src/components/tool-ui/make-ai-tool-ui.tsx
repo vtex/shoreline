@@ -2,12 +2,20 @@ import type { ComponentType } from 'react'
 import { createElement, useContext } from 'react'
 import { makeAssistantToolUI } from '@assistant-ui/react'
 import type {
+  AIToolActions,
   AIToolRenderMode,
   AIToolUIRenderProps,
   AIToolUITriggerProps,
   ToolStatus,
 } from '../../types/public'
 import { AIContext } from '../provider/ai-context'
+
+// Temporary: replaced in Task 5/6
+const NOOP_ACTIONS: AIToolActions = {
+  sendMessage: () => {},
+  openCanvas: () => {},
+  closeCanvas: () => {},
+}
 
 /** Options of `makeAIToolUI`. */
 interface AIToolUIOptions<TArgs = unknown, TResult = unknown> {
@@ -86,6 +94,7 @@ export function makeAIToolUI<TArgs = unknown, TResult = unknown>(
           metadata: ((props.args ?? {}) as Record<string, unknown>).metadata as
             | Record<string, unknown>
             | undefined,
+          actions: NOOP_ACTIONS,
         })
       },
     })
@@ -124,8 +133,11 @@ export function makeAIToolUI<TArgs = unknown, TResult = unknown>(
         result: props.result as TResult | undefined,
         status,
         toolName: props.toolName ?? component,
+        toolCallId: props.toolCallId ?? '',
+        label: props.toolName ?? component,
         isLoading: status === 'running',
         openCanvas: handleOpenCanvas,
+        actions: NOOP_ACTIONS,
       }
 
       if (trigger) {
