@@ -47,8 +47,8 @@ export const AICanvas = forwardRef<HTMLDivElement, AICanvasProps>(
 
       const withStatus = {
         ...livePart,
-        status: { type: liveRunning ? 'running' : 'complete' },
-      } as unknown as PartState
+        status: { type: liveRunning ? 'running' : 'complete' } as const,
+      } as PartState
       const part = parseMessagePart(withStatus)
 
       return part?.type === 'tool' ? part : null
@@ -115,6 +115,27 @@ export const AICanvas = forwardRef<HTMLDivElement, AICanvasProps>(
   }
 )
 
+/**
+ * Mirrors the engine's per-part status rule (`toMessagePartStatus` in
+ * @assistant-ui/core): a tool call takes the message status only while it has
+ * no result, is preliminary, or waits on an interrupt or an approval.
+ * Otherwise it is complete, even when the message is still streaming.
+ */
+function liveToolStatus(part: ToolCallPart, messageIsRunning: boolean) {
+  if (!messageIsRunning) return false
+
+  const approval = part.approval
+
+  return (
+    part.result === undefined ||
+    part.isPreliminary === true ||
+    part.interrupt != null ||
+    (approval != null &&
+      approval.approved === undefined &&
+      approval.resolution === undefined)
+  )
+}
+
 function findLiveCall(
   messages: readonly ThreadMessage[],
   toolCallId: string | null
@@ -130,7 +151,10 @@ function findLiveCall(
       if (part.type === 'tool-call' && part.toolCallId === toolCallId) {
         return {
           part: part as ToolCallPart,
-          running: message.status?.type === 'running',
+          running: liveToolStatus(
+            part as ToolCallPart,
+            message.status?.type === 'running'
+          ),
         }
       }
     }

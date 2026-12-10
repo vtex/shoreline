@@ -126,6 +126,44 @@ describe('AICanvas live part', () => {
     )
   })
 
+  it('shows the result while the message is still streaming', async () => {
+    const { promise, release } = gate()
+    const tools: AIToolkit = {
+      doc: {
+        mode: 'canvas',
+        defaultOpen: true,
+        render: ({ status, result }) => (
+          <span>{status === 'running' ? 'running' : String(result)}</span>
+        ),
+      },
+    }
+    const body = () =>
+      document.querySelector('[data-sl-ai-canvas-body]')?.textContent
+
+    render(
+      <Harness
+        tools={tools}
+        steps={[
+          snapshot([toolPart('doc', 'c1', 'running')], 'streaming'),
+          snapshot(
+            [
+              toolPart('doc', 'c1', 'complete', {}, 'the result'),
+              { type: 'text', text: 'more' },
+            ],
+            'streaming'
+          ),
+          snapshot([toolPart('doc', 'c1', 'complete', {}, 'the result')]),
+        ]}
+        gate={promise}
+      />
+    )
+    await userEvent.click(screen.getByText('send'))
+
+    await waitFor(() => expect(body()).toBe('the result'))
+    expect(screen.getByText('more')).toBeTruthy()
+    await act(async () => release())
+  })
+
   it('renders stored args when the call is not in the thread', async () => {
     const seen: Array<Record<string, unknown>> = []
     const tools: AIToolkit = {
