@@ -118,7 +118,7 @@ export function parseMessagePart(part: PartState): AIMessagePart | null {
       args: part.args ?? {},
       output: part.result,
       status: mapToolStatus(part),
-      metadata,
+      metadata: { ...metadata, toolCallId: part.toolCallId },
     }
 
     if (part.isError) {
