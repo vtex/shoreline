@@ -112,7 +112,7 @@ export function makeAIToolUI<TArgs = unknown, TResult = unknown>(
       const handleOpenCanvas = () => {
         context?.openCanvas({
           toolCallId: props.toolCallId ?? '',
-          component,
+          toolName: component,
           args: props.args,
           result: props.result,
           status,

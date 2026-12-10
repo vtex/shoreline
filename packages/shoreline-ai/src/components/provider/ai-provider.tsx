@@ -17,7 +17,11 @@ import { AssistantRuntimeProvider } from '@assistant-ui/react'
 import type { RunObserver } from '../../runtime/run-observer'
 import { getRuntimeCore } from '../../runtime/runtime-core'
 import { loadThreadMessages } from '../../runtime/load-thread-messages'
-import type { AIToolErrorHandler, AIThreadError } from '../../types/public'
+import type {
+  AICanvasTarget,
+  AIToolErrorHandler,
+  AIThreadError,
+} from '../../types/public'
 import type { AIRuntime } from '../../types/runtime'
 import type { AIThreadAdapter } from '../../types/threads'
 import { generateThreadId } from '../../utils/generate-id'
@@ -156,6 +160,8 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
       : uncontrolledThreadId
 
     const [canvas, setCanvas] = useState<CanvasState>(DEFAULT_CANVAS)
+    // Tool call ids that `claimAutoOpen` has handed out for this thread.
+    const autoOpened = useRef<Set<string>>(new Set())
     const [isOpeningThread, setIsOpeningThread] = useState(false)
     const [error, setError] = useState<AIThreadError | null>(null)
     const [runError, setRunError] = useState<AIThreadError | null>(null)
@@ -239,6 +245,8 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
       (next: string | null, options: { load: boolean }) => {
         activeThreadId.current = next
         setRunError(null)
+        setCanvas(DEFAULT_CANVAS)
+        autoOpened.current.clear()
         getRuntimeCore(runtime).engine.thread.reset([])
         openThreadMessages(options.load ? next : null)
       },
@@ -386,8 +394,23 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
       [toolkit, hasOnToolError, stableOnToolError]
     )
 
-    const handleOpenCanvas = useCallback((state: Omit<CanvasState, 'open'>) => {
-      setCanvas({ ...state, open: true })
+    const handleOpenCanvas = useCallback((target: AICanvasTarget) => {
+      setCanvas({
+        open: true,
+        toolName: target.toolName,
+        toolCallId: target.toolCallId ?? null,
+        args: target.args,
+        result: target.result,
+        status: target.status,
+      })
+    }, [])
+
+    const claimAutoOpen = useCallback((toolCallId: string) => {
+      if (autoOpened.current.has(toolCallId)) return false
+
+      autoOpened.current.add(toolCallId)
+
+      return true
     }, [])
 
     const handleCloseCanvas = useCallback(() => {
@@ -406,6 +429,7 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
         canvas,
         openCanvas: handleOpenCanvas,
         closeCanvas: handleCloseCanvas,
+        claimAutoOpen,
       }),
       [
         runtime,
@@ -418,6 +442,7 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
         canvas,
         handleOpenCanvas,
         handleCloseCanvas,
+        claimAutoOpen,
       ]
     )
 
