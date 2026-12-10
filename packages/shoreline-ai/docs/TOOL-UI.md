@@ -150,3 +150,31 @@ Canvas state is `{ open, toolCallId, toolName, args?, result?, status? }`.
 
 - **Trigger**: the default open button for canvas tools. Use it inside your own `trigger`.
 - **Fallback**: the presentational UI for a tool that failed or has no UI. The boundary uses it for you.
+
+## Migrating from `makeAIToolUI`
+
+The toolkit replaces the registration API. What changed:
+
+- **Removed:** `makeAIToolUI`, `getToolRegistration`, `toolRegistry` and the `AIToolRegistration` type. Describe each tool in a toolkit with `defineAIToolkit` and pass it to `<AIProvider tools={tools}>` instead of mounting a registration component.
+- **`GroupByContext.toolRegistry` is now `GroupByContext.tools`:** the toolkit of the provider, keyed by tool name.
+- **`AIMessagePartMeta.toolRegistration` is now `AIToolDefinition | null`:** the toolkit entry of the tool part, or `null` for a tool that is not in the toolkit.
+- **`render` and `trigger` props gain a required `actions`:** `AIToolUIRenderProps` and `AIToolUITriggerProps` now carry `actions` (`sendMessage`, `openCanvas`, `closeCanvas`). Code that builds these props by hand must pass it.
+- **`useAIContext().openCanvas` takes a target:** `{ toolName, toolCallId?, args?, result?, status? }`, instead of a canvas state with `component`.
+- **`canvas.component` is now `canvas.toolName`:** the canvas state names the tool, and `<AICanvas>` looks it up in the toolkit.
+
+```tsx
+// Before
+const CheckStockUI = makeAIToolUI({ component: 'check_stock', render: CheckStock })
+
+<AIProvider runtime={runtime}>
+  <CheckStockUI />
+  {children}
+</AIProvider>
+
+// After
+const tools = defineAIToolkit({ check_stock: { render: CheckStock } })
+
+<AIProvider runtime={runtime} tools={tools}>
+  {children}
+</AIProvider>
+```

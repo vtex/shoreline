@@ -11,9 +11,9 @@
 
 ## Reasoning groups
 
-Consecutive reasoning parts and tool calls with no registered UI form one group. `AIMessageParts` draws each group with the `reasoning` template, `<AIReasoning />` by default, and gives it the status, the duration and the parts of the group. Pass your own template to change the panel; see [AIReasoning](/components/ai-reasoning) and the [custom template example](/components/ai-reasoning#custom-template).
+Consecutive reasoning parts and tool calls that are not in the toolkit of `AIProvider` form one group. `AIMessageParts` draws each group with the `reasoning` template, `<AIReasoning />` by default, and gives it the status, the duration and the parts of the group. Pass your own template to change the panel; see [AIReasoning](/components/ai-reasoning) and the [custom template example](/components/ai-reasoning#custom-template).
 
-Tools registered with `makeAIToolUI` are drawn in the message, outside the panel. Set `showReasoningTools={false}` to keep only the reasoning text in the panel; see [AIReasoningContent](/components/ai-reasoning/ai-reasoning-content#hide-the-tool-steps).
+Tools in the toolkit (`<AIProvider tools>`) are drawn in the message, outside the panel. Set `showReasoningTools={false}` to keep only the reasoning text in the panel; see [AIReasoningContent](/components/ai-reasoning/ai-reasoning-content#hide-the-tool-steps).
 
 ## Custom parts
 
@@ -36,7 +36,7 @@ Pass a function as `children`. It is called for each part with the part and a `m
 | `index` | The position of the part in the message |
 | `isStreaming` | Whether this part is still being written: a streaming reasoning step, a running tool, or a text part of the last message while the thread runs |
 | `placement` | `'cot'` inside a reasoning panel, `'message'` at the message level |
-| `toolRegistration` | The `makeAIToolUI` registration of a tool part, or `null` |
+| `toolRegistration` | The toolkit entry (`AIToolDefinition`) of a tool part, or `null` for a tool that is not in the toolkit |
 
 Prefer `meta.isStreaming` and `meta.placement` over reading the whole thread in a renderer. The function runs inside the scope of the part, so [AIMessageText](/components/ai-messages/ai-message-text), `AIReasoningText` and [AIMessageResources](/components/ai-messages/ai-message-resources) work in what it returns.
 
@@ -45,7 +45,7 @@ Prefer `meta.isStreaming` and `meta.placement` over reading the whole thread in 
 The package exports the two rules that `AIMessageParts` uses, so a renderer can reuse them:
 
 - `renderDefaultParts(part, meta, options?)` draws one part the default way. Call it to wrap the default drawing instead of replacing it. `options.showReasoningTools` hides the tool steps, like the prop.
-- `defaultMessageGroupBy(part, context)` decides which parts go into the reasoning panel: reasoning parts and tools with no registration in `context.toolRegistry`. It returns the group keys of the part, or `null` for a part drawn at the message level.
+- `defaultMessageGroupBy(part, context)` decides which parts go into the reasoning panel: reasoning parts and tools with no entry in `context.tools`, the toolkit of the provider. It returns the group keys of the part, or `null` for a part drawn at the message level.
 
 ```tsx
 import { AIMessageParts, renderDefaultParts } from '@vtex/shoreline-ai'

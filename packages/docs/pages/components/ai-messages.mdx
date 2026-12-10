@@ -132,7 +132,22 @@ Thumbs and their behavior belong to your app, so the package ships neither. Wrap
 
 ### Tool widgets
 
-Register a component for a tool with `makeAIToolUI` and mount the result once under the provider. A registered tool is drawn in the message, not in the reasoning panel. With `mode: 'canvas'` the message shows a trigger and the tool opens in `AICanvas`. A function child of `AIMessageParts` that handles the same tool wins over the registered component. To draw a tool inside the reasoning panel instead, see [AIReasoningContent](/components/ai-reasoning/ai-reasoning-content#draw-a-tool-your-way-inside-the-panel).
+Describe the UI of each tool in a toolkit with `defineAIToolkit` and pass it to the provider: `<AIProvider tools={tools}>`. There is no global registry: the toolkit lives and ends with its provider. A tool in the toolkit is drawn in the message, not in the reasoning panel. With `mode: 'canvas'` the message shows a trigger and the tool opens in `AICanvas`. A function child of `AIMessageParts` that handles the same tool wins over the toolkit entry.
+
+```tsx
+import { AIProvider, defineAIToolkit } from '@vtex/shoreline-ai'
+
+// Build the toolkit once, outside the component.
+const tools = defineAIToolkit({
+  check_stock: { render: CheckStock },
+})
+
+<AIProvider runtime={runtime} tools={tools}>
+  {children}
+</AIProvider>
+```
+
+If a tool UI throws, only its slot shows a fallback with a generic message, and the error goes to the `onToolError` prop of `AIProvider`. To draw a tool inside the reasoning panel instead, see [AIReasoningContent](/components/ai-reasoning/ai-reasoning-content#draw-a-tool-your-way-inside-the-panel).
 
 <Preview name="ai-messages-tool-ui" />
 
