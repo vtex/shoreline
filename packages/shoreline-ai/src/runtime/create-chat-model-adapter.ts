@@ -195,7 +195,7 @@ export function createChatModelAdapterFromTransport(
         lastEmittedParts = parts
 
         return {
-          content: mapAIMessagePartsToContentParts(parts),
+          content: mapAIMessagePartsToContentParts(parts, runId),
           status: done
             ? (mapStreamStatus(snapshot.status) ?? {
                 type: 'complete' as const,
@@ -220,7 +220,7 @@ export function createChatModelAdapterFromTransport(
         thrown = toErrorMessage(error)
 
         yield {
-          content: mapAIMessagePartsToContentParts(textPart(thrown)),
+          content: mapAIMessagePartsToContentParts(textPart(thrown), runId),
           status: { type: 'incomplete' as const, reason: 'error' as const },
         }
       }

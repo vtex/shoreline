@@ -11,7 +11,7 @@ import {
 const metadata = { toolCallId: 'call-1', nested: { a: [1, 2] }, flag: true }
 
 function assistantRoundTrip(parts: AIMessagePart[]): AIMessagePart[] {
-  const content = mapAIMessagePartsToContentParts(parts)
+  const content = mapAIMessagePartsToContentParts(parts, 'msg-1')
   const message = {
     id: 'a1',
     role: 'assistant',
@@ -107,7 +107,7 @@ describe('message bridge round trip', () => {
   it.each(parts.filter(([, part]) => part.type === 'tool'))(
     'keeps tool metadata without putting it inside args (%s)',
     (_label, part) => {
-      const content = mapAIMessagePartsToContentParts([part])
+      const content = mapAIMessagePartsToContentParts([part], 'msg-1')
 
       expect((content[0] as ToolCallMessagePart).args).toEqual({ q: 'shoes' })
 
