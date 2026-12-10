@@ -3,18 +3,23 @@
  * Positioned freely by the consumer in their layout.
  */
 
+import { useAuiState } from '@assistant-ui/react'
+import type { PartState, ThreadMessage } from '@assistant-ui/react'
 import { IconButton, IconXSmall } from '@vtex/shoreline'
-import { forwardRef, type ReactNode } from 'react'
+import { forwardRef, useMemo, type ReactNode } from 'react'
 
-import type { AIToolActions } from '../../types/public'
+import type { ToolStatus } from '../../types/public'
+import { parseMessagePart } from '../messages/parser'
 import { useAIContext } from '../provider/ai-context'
+import { AIToolBoundary, AIToolLoading } from './ai-tool-boundary'
+import { useToolActions } from './use-tool-actions'
 import { useAIToolkit } from './tools-context'
 
-// Temporary: replaced in Task 5/6
-const NOOP_ACTIONS: AIToolActions = {
-  sendMessage: () => {},
-  openCanvas: () => {},
-  closeCanvas: () => {},
+type ToolCallPart = Extract<PartState, { type: 'tool-call' }>
+
+interface LiveCall {
+  part: ToolCallPart
+  running: boolean
 }
 
 export interface AICanvasOptions {
@@ -28,29 +33,63 @@ export const AICanvas = forwardRef<HTMLDivElement, AICanvasProps>(
     const { children } = props
     const { canvas, closeCanvas } = useAIContext()
     const { tools } = useAIToolkit()
+    const toolCallId = canvas.toolCallId
+    // Two cheap selectors: the part keeps its identity until it changes, and
+    // the running flag is a boolean, so unrelated thread updates do not render.
+    const livePart = useAuiState(
+      (state) => findLiveCall(state.thread.messages, toolCallId)?.part
+    )
+    const liveRunning = useAuiState(
+      (state) => findLiveCall(state.thread.messages, toolCallId)?.running
+    )
+    const parsed = useMemo(() => {
+      if (!livePart) return null
 
-    if (!canvas.open || !canvas.toolName) {
+      const withStatus = {
+        ...livePart,
+        status: { type: liveRunning ? 'running' : 'complete' },
+      } as unknown as PartState
+      const part = parseMessagePart(withStatus)
+
+      return part?.type === 'tool' ? part : null
+    }, [livePart, liveRunning])
+
+    const toolName = canvas.toolName
+    const entry = toolName ? tools[toolName] : undefined
+    const args = (parsed?.args ?? canvas.args ?? {}) as Record<string, unknown>
+    const result = parsed ? parsed.output : canvas.result
+    const status: ToolStatus = parsed?.status ?? canvas.status ?? 'complete'
+    const actions = useToolActions({
+      toolName: toolName ?? '',
+      toolCallId: toolCallId ?? '',
+      args,
+      result,
+      status,
+    })
+
+    if (!canvas.open || !toolName || !entry) {
       return null
     }
 
-    const registration = tools[canvas.toolName]
-
-    if (!registration) {
-      return null
-    }
-
-    const Render = registration.render
+    const Render = entry.render
 
     const content = children ?? (
-      <Render
-        args={canvas.args}
-        result={canvas.result}
-        status={canvas.status ?? 'running'}
-        toolCallId={canvas.toolCallId ?? ''}
-        toolName={canvas.toolName}
-        isError={canvas.status === 'error'}
-        actions={NOOP_ACTIONS}
-      />
+      <AIToolBoundary
+        toolName={toolName}
+        toolCallId={toolCallId ?? ''}
+        args={args}
+        loading={<AIToolLoading />}
+      >
+        <Render
+          args={args}
+          result={result}
+          status={status}
+          toolCallId={toolCallId ?? ''}
+          toolName={toolName}
+          isError={status === 'error'}
+          actions={actions}
+        />
+      </AIToolBoundary>
     )
 
     return (
@@ -58,7 +97,7 @@ export const AICanvas = forwardRef<HTMLDivElement, AICanvasProps>(
         ref={ref}
         data-sl-ai-canvas=""
         role="complementary"
-        aria-label={`Canvas: ${canvas.toolName}`}
+        aria-label={`Canvas: ${entry.label ?? toolName}`}
       >
         <div data-sl-ai-canvas-header="">
           <IconButton
@@ -75,3 +114,27 @@ export const AICanvas = forwardRef<HTMLDivElement, AICanvasProps>(
     )
   }
 )
+
+function findLiveCall(
+  messages: readonly ThreadMessage[],
+  toolCallId: string | null
+): LiveCall | null {
+  if (!toolCallId) return null
+
+  for (let m = messages.length - 1; m >= 0; m -= 1) {
+    const message = messages[m]
+
+    if (message.role !== 'assistant') continue
+
+    for (const part of message.content) {
+      if (part.type === 'tool-call' && part.toolCallId === toolCallId) {
+        return {
+          part: part as ToolCallPart,
+          running: message.status?.type === 'running',
+        }
+      }
+    }
+  }
+
+  return null
+}
