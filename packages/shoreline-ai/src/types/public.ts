@@ -289,7 +289,7 @@ export type AIMessageInput =
  *
  * @status experimental
  * @example
- * makeAIToolUI({ component: 'chart', mode: 'canvas', render: Chart })
+ * const tools = defineAIToolkit({ chart: { mode: 'canvas', render: Chart } })
  */
 export type AIToolRenderMode = 'widget' | 'canvas'
 

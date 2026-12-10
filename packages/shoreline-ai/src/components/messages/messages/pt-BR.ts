@@ -7,6 +7,7 @@ export default {
   messageCopied: 'Mensagem copiada',
   codeCopied: 'Código copiado',
   copied: 'Copiado!',
+  toolLoading: 'Carregando ferramenta',
   // Formats. Only where the Intl default of the locale does not match the
   // design; a locale without these keys gets the Intl format.
   durationSecond: '{n}s',

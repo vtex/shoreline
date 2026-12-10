@@ -7,13 +7,22 @@ import { Component, Suspense, type ReactNode } from 'react'
 import { Spinner } from '@vtex/shoreline'
 
 import type { AIToolErrorHandler } from '../../types/public'
+import {
+  useMessageCatalog,
+  useOptionalMessageMessages,
+} from '../messages/message-messages-context'
 import { AIToolFallback } from './ai-tool-fallback'
 import { useAIToolkit } from './tools-context'
 
 export function AIToolLoading() {
+  // Inside AIMessages the provider's overrides apply; the canvas sits outside.
+  const fromProvider = useOptionalMessageMessages()
+  const fromCatalog = useMessageCatalog()
+  const getMessage = fromProvider ?? fromCatalog
+
   return (
     <div data-sl-ai-tool-loading="">
-      <Spinner description="Loading tool" />
+      <Spinner description={getMessage('toolLoading')} />
     </div>
   )
 }
