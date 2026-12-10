@@ -45,10 +45,16 @@ function mapReasoningPart(part: AIReasoningPart): AssistantContentPart {
   }
 }
 
-function mapToolPart(part: AIToolPart, index: number): AssistantContentPart {
+function mapToolPart(
+  part: AIToolPart,
+  messageId: string,
+  index: number
+): AssistantContentPart {
+  // A call without an id gets one that is unique in the thread: the index
+  // restarts in every message, so the message id is part of it.
   const toolCallId =
     (part.metadata?.toolCallId as string | undefined) ??
-    `tool-${part.name}-${index}`
+    `tool-${messageId}-${part.name}-${index}`
 
   return {
     type: 'tool-call',
@@ -90,8 +96,13 @@ function mapResourcePart(
   }
 }
 
+/**
+ * Maps the parts of one assistant message. `messageId` scopes the fallback
+ * id of a tool call that has no `metadata.toolCallId`.
+ */
 export function mapAIMessagePartsToContentParts(
-  parts: AIMessagePart[]
+  parts: AIMessagePart[],
+  messageId: string
 ): AssistantContentPart[] {
   const mapped: AssistantContentPart[] = []
   let toolIndex = 0
@@ -105,7 +116,7 @@ export function mapAIMessagePartsToContentParts(
         mapped.push(mapReasoningPart(part))
         break
       case 'tool':
-        mapped.push(mapToolPart(part, toolIndex))
+        mapped.push(mapToolPart(part, messageId, toolIndex))
         toolIndex += 1
         break
       case 'resource':
@@ -161,7 +172,7 @@ export function mapAIMessagesToThreadMessages(
       }
     }
 
-    const content = mapAIMessagePartsToContentParts(message.parts)
+    const content = mapAIMessagePartsToContentParts(message.parts, message.id)
 
     const threadMessage: ThreadMessageLike = {
       id: message.id,
