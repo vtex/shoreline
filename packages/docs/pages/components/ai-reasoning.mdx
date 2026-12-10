@@ -69,7 +69,7 @@ While the group runs, the header counts the seconds itself. When it completes, i
 Every answer is assumed to have reasoning. While a message runs and has no text, reasoning or tool call yet, `AIMessageParts` renders the template once as a running header with no chevron and no body: mark, "Thinking…" and the elapsed time. When the first reasoning part arrives it is the same header: the elapsed time does not reset, the mark does not replay its enter animation (the root of that group has `data-continued`), and the chevron appears. If that first group arrives already complete and the runtime gives no duration, its label keeps the time counted so far.
 
 - If text arrives before any reasoning part, the header disappears. It never becomes a complete header with no body.
-- If a tool call with no registered UI arrives first, it opens a running reasoning group: the header stays and now has a chevron.
+- If a tool call that is not in the toolkit arrives first, it opens a running reasoning group: the header stays and now has a chevron.
 
 Because the header belongs to `AIMessageParts`, it shows wherever you compose `AIMessageParts`, also inside your own `AIMessageAssistant` children.
 
@@ -103,7 +103,7 @@ For a panel outside the grouping rules of `AIMessageParts`, use [AIReasoningRoot
 
 ### Tools in the panel
 
-Tools with no `makeAIToolUI` registration are listed in the panel as small steps. You can hide them, or draw them with your own component; see [AIReasoningContent](/components/ai-reasoning/ai-reasoning-content#tool-steps).
+Tools that are not in the toolkit of `AIProvider` are listed in the panel as small steps. You can hide them, or draw them with your own component; see [AIReasoningContent](/components/ai-reasoning/ai-reasoning-content#tool-steps).
 
 ### Change the mark or the label
 
