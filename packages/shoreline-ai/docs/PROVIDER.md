@@ -13,6 +13,8 @@
   onThreadChange={setActiveThreadId}
   threads={threads}
   onRunError={(error) => toast(error.message)}
+  tools={tools}
+  onToolError={(error, info) => log(info.toolName, error)}
 >
   {children}
 </AIProvider>
@@ -25,6 +27,8 @@
 | `onThreadChange` | `undefined` | Called when the active thread id changes |
 | `threads` | `undefined` | Thread operations backed by your server, see [`threads`](#threads-adapter) |
 | `onRunError` | `undefined` | Called once when a run fails, see [`onRunError`](#onrunerror) |
+| `tools` | `undefined` | Tool UIs by tool name, from `defineAIToolkit`. Keep it stable, see [TOOL-UI.md](./TOOL-UI.md) |
+| `onToolError` | `undefined` | Called with `(error, { toolName, toolCallId })` when a tool UI throws while it renders |
 | `debugStream` | `false` | Records every run for the [debug panel](./DEBUG.md) |
 | `debugMaxRuns` | `20` | Runs kept when `debugStream` is on |
 | `debugMaxSteps` | `1000` | Steps kept per run when `debugStream` is on |
@@ -101,7 +105,7 @@ const { runtime, threadId, canvas, openCanvas, closeCanvas } = useAIContext()
 | `runtime` | The `AIRuntime` you passed. Opaque, do not call methods on it |
 | `threadId` | Active thread id |
 | `canvas` | Active canvas tool state |
-| `openCanvas` / `closeCanvas` | Used by canvas-mode tool UIs |
+| `openCanvas` / `closeCanvas` | Open the canvas with a target `{ toolName, toolCallId?, args?, result?, status? }`, or close it. Tool UIs get the same through `actions` |
 
 The transport reads the thread id from `RuntimeRunInput.threadId`, see [RUNTIME.md](./RUNTIME.md#streamtransport). To change the thread, use [`useAIThread().switchThread`](./HOOKS.md#useaithread) and do not keep the id anywhere else.
 
@@ -127,4 +131,4 @@ Each `<AIProvider>` is an independent instance. You can place two side by side o
 
 ## Canvas
 
-Place `<AICanvas />` in your layout for canvas-mode tools. See [TOOL-UI.md](./TOOL-UI.md).
+Place `<AICanvas />` in your layout for canvas-mode tools. The canvas follows the tool call by id, and switching or starting a thread closes it. See [TOOL-UI.md](./TOOL-UI.md#canvas-rules).

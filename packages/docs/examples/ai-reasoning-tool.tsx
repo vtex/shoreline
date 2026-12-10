@@ -13,7 +13,7 @@ import {
   demoConversation,
 } from '../components/ai-demo'
 
-// search_orders has no makeAIToolUI registration, so it belongs to the
+// search_orders is not in the toolkit, so it belongs to the
 // reasoning panel. The renderer draws it there with the app's own component.
 function SearchOrdersStep(props: { count: number }) {
   return (

@@ -4,7 +4,7 @@
 
 Shoreline-styled message rendering for AI apps: the **`AIMessage*`** family from `@vtex/shoreline-ai` (user bubble, assistant Chain of Thought, markdown text, tool widgets, resource attachments, reasoning header, message actions). Mount inside `<AIProvider>`, usually inside `AIThreadViewport`. The viewport gives the list its padding through `--sl-ai-messages-padding`, also when the list sits inside your own wrapper (see [THREAD.md](./THREAD.md#layout-and-spacing)).
 
-Related guides: [THREAD.md](./THREAD.md) (viewport layout), [PROVIDER.md](./PROVIDER.md), [HOOKS.md](./HOOKS.md) (message part hooks), [TOOL-UI.md](./TOOL-UI.md) (`makeAIToolUI`, canvas), [RUNTIME.md](./RUNTIME.md) (`AIMessage` / `AIMessagePart` model).
+Related guides: [THREAD.md](./THREAD.md) (viewport layout), [PROVIDER.md](./PROVIDER.md), [HOOKS.md](./HOOKS.md) (message part hooks), [TOOL-UI.md](./TOOL-UI.md) (`defineAIToolkit`, canvas), [RUNTIME.md](./RUNTIME.md) (`AIMessage` / `AIMessagePart` model).
 
 **Prerequisites:** `<AIProvider runtime={runtime}>` wrapping your chat UI. Import `@vtex/shoreline/css` and `@vtex/shoreline-ai/css`. Wrap with `LocaleProvider` so built-in labels use the `en-US` / `pt-BR` catalogs.
 
@@ -91,7 +91,7 @@ Full message shape and transport details: [RUNTIME.md](./RUNTIME.md). Read threa
 | `AIReasoningTrigger` | The chevron button that opens and closes the panel. The only toggle in the header |
 | `AIReasoningContent` | Collapsible body. Inside `AIReasoning` it renders the group's parts |
 | `AIReasoningText` | Reasoning text inside CoT |
-| `AIReasoningToolStep` | Compact step for unregistered tools in CoT |
+| `AIReasoningToolStep` | Compact step for tools that are not in the toolkit in CoT |
 | `AIThinkingIndicator` | The text loading effect: its children with a light band that sweeps across. No default text, no role |
 | `AIWorkingMark` | The small spinning mark (16px box, 14px glyph). Decorative (`aria-hidden`) |
 | `AIMessageActions` | Floating bar under a completed assistant message that has text. Without children: `AIMessageCopy` then `AIMessageDate`. With children: exactly them |
@@ -108,7 +108,7 @@ Full message shape and transport details: [RUNTIME.md](./RUNTIME.md). Read threa
 | Export | Purpose |
 |--------|---------|
 | `renderDefaultParts(part, meta, options?)` | Built-in renderer — use as fallback in hybrid overrides |
-| `defaultMessageGroupBy(part, ctx)` | The default grouping rule: reasoning and unregistered tools go to `group-cot`; everything else returns `null` (message level) |
+| `defaultMessageGroupBy(part, ctx)` | The default grouping rule: reasoning and tools that are not in the toolkit go to `group-cot`; everything else returns `null` (message level) |
 | `AIMessagesI18nProvider` | Provides the messages catalog. `AIMessages` mounts it; mount it yourself to render or test message parts outside `AIMessages` |
 
 ## Composition variants
@@ -119,7 +119,7 @@ Full message shape and transport details: [RUNTIME.md](./RUNTIME.md). Read threa
 <AIMessages />
 ```
 
-Renders every message with built-in `AIMessageUser` and `AIMessageAssistant` presets. User messages appear as a right-aligned bubble; assistant messages show CoT, text, registered tools, and attachments.
+Renders every message with built-in `AIMessageUser` and `AIMessageAssistant` presets. User messages appear as a right-aligned bubble; assistant messages show CoT, text, tools in the toolkit, and attachments.
 
 ### Explicit templates
 
@@ -176,11 +176,11 @@ import { AIMessageParts, renderDefaultParts } from '@vtex/shoreline-ai'
 </AIMessageParts>
 ```
 
-Local overrides take precedence over globally registered `makeAIToolUI` components on the same surface.
+Local overrides take precedence over the toolkit passed to `<AIProvider tools>` on the same surface.
 
 ### Hide CoT tool steps
 
-Set `showReasoningTools={false}` on `AIMessages`, `AIMessageAssistant`, or `AIMessageParts`. Reasoning text still renders inside the CoT panel; compact tool steps for unregistered tools are omitted.
+Set `showReasoningTools={false}` on `AIMessages`, `AIMessageAssistant`, or `AIMessageParts`. Reasoning text still renders inside the CoT panel; compact tool steps for tools that are not in the toolkit are omitted.
 
 Registered widget and canvas tools always render at message level regardless of this flag.
 
@@ -226,7 +226,7 @@ The running counter and the final duration share one format: seconds, minutes an
 Every answer is assumed to have reasoning. While a message is running and has no text, reasoning or tool call yet, `AIMessageParts` renders the running header with no chevron: mark, "Thinking…" and the elapsed time. Only the label is a live region (`role="status"`), so screen readers announce "Thinking…" once and not every tick of the elapsed time. When the first reasoning part arrives it is the same header (the elapsed time does not reset, and the mark does not replay its enter animation: that group's root has `data-continued`) and the chevron appears. If that first group arrives already complete in the same update, its label keeps the time counted so far ("Thought for 8s") when the runtime gives no duration.
 
 - If text arrives before any reasoning part, the pending header disappears. It never becomes a "complete" header with no body.
-- If an unregistered tool call arrives first, it opens a running reasoning group: the header stays and now has a chevron.
+- If a tool call that is not in the toolkit arrives first, it opens a running reasoning group: the header stays and now has a chevron.
 
 Because the pending header belongs to `AIMessageParts`, it shows wherever you compose `AIMessageParts`, including inside custom `AIMessageAssistant` children.
 
@@ -377,7 +377,7 @@ Use `AIMarkdown` outside the message stream for docs, previews, or non-streaming
 
 ## Chain of Thought and tool routing
 
-Assistant parts are grouped automatically. Reasoning and unregistered tools belong to the CoT group; text, resources, and registered tools render at message level.
+Assistant parts are grouped automatically. Reasoning and tools that are not in the toolkit belong to the CoT group; text, resources, and tools in the toolkit render at message level.
 
 ```mermaid
 flowchart TD
@@ -392,16 +392,16 @@ flowchart TD
   messageLevel --> fallback[AIToolFallback]
 ```
 
-| Part | `makeAIToolUI` registration | `showReasoningTools` | Renders at |
+| Part | In toolkit | `showReasoningTools` | Renders at |
 |------|----------------------------|----------------------|------------|
 | `reasoning` | — | — | CoT panel |
-| `tool` (no UI) | none | `true` | CoT step |
-| `tool` (no UI) | none | `false` | Omitted from CoT; fallback at message level |
-| `tool` | `widget` | any | Message level (inline widget) |
-| `tool` | `canvas` | any | Message level (trigger + `<AICanvas>`) |
+| `tool` (no UI) | no | `true` | CoT step |
+| `tool` (no UI) | no | `false` | Omitted from CoT; fallback at message level |
+| `tool` | yes, `widget` | any | Message level (inline widget) |
+| `tool` | yes, `canvas` | any | Message level (trigger + `<AICanvas>`) |
 | `text`, `resource` | — | — | Message level |
 
-Register tools at app setup with `makeAIToolUI` — see [TOOL-UI.md](./TOOL-UI.md). Mount registered tool components once under `<AIProvider>`.
+Describe tool UIs in a toolkit and pass it to `<AIProvider tools>` — see [TOOL-UI.md](./TOOL-UI.md).
 
 During streaming, adjacent CoT members coalesce into one collapse panel so reasoning and tool steps appear in arrival order.
 
@@ -416,7 +416,7 @@ type AIMessagePartMeta = {
   index: number
   isStreaming: boolean
   placement: 'cot' | 'message'
-  toolRegistration: AIToolRegistration | null
+  toolRegistration: AIToolDefinition | null
 }
 ```
 
@@ -425,7 +425,7 @@ type AIMessagePartMeta = {
 | `index` | 0-based position of the part in the message |
 | `isStreaming` | `true` while the part is actively updating |
 | `placement` | `'cot'` inside the reasoning panel; `'message'` at message level |
-| `toolRegistration` | Registry entry when the part is a registered tool; otherwise `null` |
+| `toolRegistration` | The `AIToolDefinition` from the provider toolkit; `null` for a tool that is not in it |
 
 Prefer `meta.isStreaming` and `meta.placement` in custom renderers instead of subscribing to the full thread state.
 
@@ -472,7 +472,7 @@ function LastAssistantSummary() {
 
 | Prop | Default | Purpose |
 |------|---------|---------|
-| `showReasoningTools` | `true` | Compact tool steps inside CoT for unregistered tools |
+| `showReasoningTools` | `true` | Compact tool steps inside CoT for tools that are not in the toolkit |
 | `messages` | — | Partial i18n override for the whole messages family |
 | `workingMark` | the My Assistant mark | Glyph of every reasoning mark in the list that has no children of its own |
 | `children` | — | Optional `AIMessageUser` + `AIMessageAssistant` templates |
@@ -584,6 +584,7 @@ Built-in locales: `en-US`, `pt-BR`.
 | `messageCopied` | Message copied | Mensagem copiada | Live-region announcement after a copy |
 | `copyCode` | Copy code | Copiar código | `AIMarkdownCodeBlockCopy` accessible name |
 | `codeCopied` | Code copied | Código copiado | Live-region announcement after a code block is copied |
+| `toolLoading` | Loading tool | Carregando ferramenta | Accessible name of the spinner while a lazy tool UI loads |
 
 `copied` is also the accessible name of the code block copy button for 2 seconds after a copy. Markdown can render outside `AIMessages`: with no `AIMessagesI18nProvider` above it, the copy button uses the default catalog and does not throw.
 
@@ -673,7 +674,7 @@ Inside `AIThreadViewport`, every `[data-sl-ai-message]` uses `content-visibility
 - Start with `<AIMessages />` and add explicit templates only when layout requirements grow.
 - Override individual parts via `AIMessageParts` function children — do not reimplement the full message list or CoT grouping.
 - Prefer explicit variants (`AIMessageResourceImage`, `AIMessageResourceFile`) over generic props when rendering resources in isolation.
-- Local `AIMessageParts` overrides win over global `makeAIToolUI` on the same surface.
+- Local `AIMessageParts` overrides win over the provider toolkit on the same surface.
 
 ### Performance
 
@@ -709,7 +710,7 @@ flowchart LR
   assistantMsg --> parts[AIMessageParts]
   parts --> cot[CoT group]
   parts --> leaf[Text Tools Resources]
-  toolUI[makeAIToolUI] --> leaf
+  toolUI[tools toolkit] --> leaf
 ```
 
 Mount `<AICanvas />` alongside the thread when using canvas-mode tools. Thread layout details: [THREAD.md](./THREAD.md).
