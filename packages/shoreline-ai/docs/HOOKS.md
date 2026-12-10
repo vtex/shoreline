@@ -268,7 +268,7 @@ type AIMessagePartMeta = {
   index: number
   isStreaming: boolean
   placement: 'cot' | 'message'
-  toolRegistration: AIToolRegistration | null
+  toolRegistration: AIToolDefinition | null
 }
 ```
 
@@ -277,7 +277,7 @@ type AIMessagePartMeta = {
 | `index` | 0-based part position in the message |
 | `isStreaming` | `true` while the part is actively updating |
 | `placement` | `'cot'` inside the reasoning panel; `'message'` at message level |
-| `toolRegistration` | Registry entry for registered tools; `null` otherwise |
+| `toolRegistration` | The `AIToolDefinition` from the provider toolkit; `null` for a tool that is not in it |
 
 ```tsx
 <AIMessageParts>

@@ -1,26 +1,28 @@
 import { Text } from '@vtex/shoreline'
-import { AIMessages, type AIMessage } from '@vtex/shoreline-ai'
+import {
+  AIMessages,
+  defineAIToolkit,
+  type AIMessage,
+  type AIToolUIRenderProps,
+} from '@vtex/shoreline-ai'
 import { AIDemoMessages, AIDemoProvider } from '../components/ai-demo'
 
-const tools = {
-  check_stock: {
-    mode: 'widget' as const,
-    render: ({
-      args,
-      result,
-      status,
-    }: {
-      args: { sku?: string }
-      result?: { units: number }
-      status: string
-    }) => (
-      <Text variant="caption1" as="div">
-        Stock of {args.sku}:{' '}
-        {status === 'complete' ? <>{result?.units} units</> : 'checking...'}
-      </Text>
-    ),
-  },
+function CheckStock(
+  props: AIToolUIRenderProps<{ sku?: string }, { units: number }>
+) {
+  const { args, result, status } = props
+
+  return (
+    <Text variant="caption1" as="div">
+      Stock of {args.sku}:{' '}
+      {status === 'complete' ? <>{result?.units} units</> : 'checking...'}
+    </Text>
+  )
 }
+
+const tools = defineAIToolkit({
+  check_stock: { render: CheckStock },
+})
 
 const messages: AIMessage[] = [
   {
