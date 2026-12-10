@@ -13,6 +13,7 @@ import { AIReasoningToolStep } from '../reasoning/ai-reasoning-tool-step'
 import { AIMessageResource } from './ai-message-resource'
 import { AIMessageResources } from './ai-message-resources'
 import { AIMessageText } from './ai-message-text'
+import { toolCallIdOf } from './parser'
 import type {
   AIMessageGroupKey,
   AIMessagePartMeta,
@@ -45,10 +46,6 @@ export function defaultMessageGroupBy(
   }
 
   return null
-}
-
-function toolCallIdOf(part: ToolPart) {
-  return (part.metadata?.toolCallId as string | undefined) ?? part.name
 }
 
 function CanvasToolRenderer(props: {
@@ -90,6 +87,7 @@ function CanvasToolRenderer(props: {
       toolName={part.name}
       toolCallId={toolCallId}
       args={args}
+      status={part.status}
       loading={<AICanvasTrigger label={label} isLoading />}
     >
       {entry.trigger ? (
@@ -135,6 +133,7 @@ function WidgetToolRenderer(props: {
       toolName={part.name}
       toolCallId={toolCallId}
       args={args}
+      status={part.status}
       loading={<AIToolLoading />}
     >
       {createElement(entry.render, {

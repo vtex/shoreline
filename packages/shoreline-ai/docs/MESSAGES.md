@@ -585,6 +585,7 @@ Built-in locales: `en-US`, `pt-BR`.
 | `copyCode` | Copy code | Copiar código | `AIMarkdownCodeBlockCopy` accessible name |
 | `codeCopied` | Code copied | Código copiado | Live-region announcement after a code block is copied |
 | `toolLoading` | Loading tool | Carregando ferramenta | Accessible name of the spinner while a lazy tool UI loads |
+| `toolError` | This tool could not be displayed | Não foi possível exibir esta ferramenta | Message of the fallback when a tool UI throws |
 
 `copied` is also the accessible name of the code block copy button for 2 seconds after a copy. Markdown can render outside `AIMessages`: with no `AIMessagesI18nProvider` above it, the copy button uses the default catalog and does not throw.
 

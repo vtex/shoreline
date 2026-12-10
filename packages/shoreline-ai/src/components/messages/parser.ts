@@ -144,3 +144,11 @@ export function parseMessagePart(part: PartState): AIMessagePart | null {
 
   return null
 }
+
+/**
+ * The engine call id of a parsed tool part. `parseMessagePart` stamps it on
+ * every tool part, so it is set for any part that reaches a renderer.
+ */
+export function toolCallIdOf(part: AIToolPart): string {
+  return (part.metadata?.toolCallId as string | undefined) ?? ''
+}

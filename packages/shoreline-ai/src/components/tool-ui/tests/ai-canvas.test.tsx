@@ -25,7 +25,7 @@ import type { AIToolkit } from '../toolkit'
 function toolPart(
   name: string,
   toolCallId: string,
-  status: 'running' | 'complete' = 'complete',
+  status: 'running' | 'complete' | 'error' = 'complete',
   args: Record<string, unknown> = {},
   output?: unknown
 ): AIMessagePart {
@@ -39,12 +39,23 @@ function snapshot(
   return { parts, status }
 }
 
-function Controls(props: { open?: Record<string, unknown> }) {
+function Controls(props: {
+  open?: Record<string, unknown>
+  openNext?: Record<string, unknown>
+}) {
   const { sendMessage } = useAIThread()
   const { openCanvas } = useAIContext()
 
   return (
     <>
+      {props.openNext && (
+        <button
+          type="button"
+          onClick={() => openCanvas(props.openNext as { toolName: string })}
+        >
+          open next
+        </button>
+      )}
       <button type="button" onClick={() => sendMessage({ text: 'go' })}>
         send
       </button>
@@ -72,15 +83,16 @@ function Harness(props: {
   steps?: RuntimeSnapshot[]
   gate?: Promise<void>
   open?: Record<string, unknown>
+  openNext?: Record<string, unknown>
 }) {
-  const { tools, steps = [snapshot([])], open } = props
+  const { tools, steps = [snapshot([])], open, openNext } = props
 
   return (
     <MockRuntimeProvider
       tools={tools}
       transport={createScriptedTransport(steps, { waitBeforeLast: props.gate })}
     >
-      <Controls open={open} />
+      <Controls open={open} openNext={openNext} />
       <AIMessages />
       <AICanvas />
     </MockRuntimeProvider>
@@ -216,7 +228,9 @@ describe('AICanvas live part', () => {
     await waitFor(() =>
       expect(document.querySelector('[data-sl-ai-canvas]')).toBeTruthy()
     )
-    expect(await screen.findByText(/boom/)).toBeTruthy()
+    expect(
+      await screen.findByText('This tool could not be displayed')
+    ).toBeTruthy()
     spy.mockRestore()
   })
 
@@ -234,5 +248,81 @@ describe('AICanvas live part', () => {
     expect(
       await screen.findByRole('complementary', { name: 'Canvas: Initiative' })
     ).toBeTruthy()
+  })
+
+  it('does not carry a failure over to the next tool opened without an id', async () => {
+    const tools: AIToolkit = {
+      broken: {
+        mode: 'canvas',
+        render: () => {
+          throw new Error('boom')
+        },
+      },
+      doc: { mode: 'canvas', render: () => <span>doc body</span> },
+    }
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    render(
+      <Harness
+        tools={tools}
+        open={{ toolName: 'broken' }}
+        openNext={{ toolName: 'doc' }}
+      />
+    )
+    await userEvent.click(screen.getByText('open'))
+    expect(
+      await screen.findByText('This tool could not be displayed')
+    ).toBeTruthy()
+
+    await userEvent.click(screen.getByText('open next'))
+
+    expect(await screen.findByText('doc body')).toBeTruthy()
+    spy.mockRestore()
+  })
+
+  it('shows the error status for an error result of the live call', async () => {
+    const seen: string[] = []
+    const tools: AIToolkit = {
+      doc: {
+        mode: 'canvas',
+        defaultOpen: true,
+        render: ({ status, isError }) => {
+          seen.push(status)
+
+          return <span>{isError ? 'failed' : status}</span>
+        },
+      },
+    }
+    const { promise, release } = gate()
+    const failed: AIMessagePart = {
+      ...toolPart('doc', 'c1', 'error'),
+      error: { message: 'no access' },
+    }
+
+    render(
+      <Harness
+        tools={tools}
+        steps={[
+          snapshot([toolPart('doc', 'c1', 'running')], 'streaming'),
+          snapshot([failed]),
+        ]}
+        gate={promise}
+      />
+    )
+    await userEvent.click(screen.getByText('send'))
+
+    await waitFor(() =>
+      expect(
+        document.querySelector('[data-sl-ai-canvas-body]')?.textContent
+      ).toBe('running')
+    )
+    await act(async () => release())
+
+    await waitFor(() =>
+      expect(
+        document.querySelector('[data-sl-ai-canvas-body]')?.textContent
+      ).toBe('failed')
+    )
+    expect(seen[seen.length - 1]).toBe('error')
   })
 })

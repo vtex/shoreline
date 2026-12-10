@@ -84,7 +84,7 @@ A tool that is in the toolkit renders at message level. A tool that is not in it
 function Choice({ args, actions }: AIToolUIRenderProps<{ options: string[] }>) {
   return (
     <>
-      {args.options.map((option) => (
+      {(args.options ?? []).map((option) => (
         <button key={option} onClick={() => actions.sendMessage({ text: option })}>
           {option}
         </button>
@@ -94,6 +94,8 @@ function Choice({ args, actions }: AIToolUIRenderProps<{ options: string[] }>) {
 }
 ```
 
+While a call starts, its args can still be empty or partial, so read them defensively (`args.options ?? []`).
+
 The result of a tool comes from your backend. A tool UI does not answer the tool: to give the model the user's choice, send a message.
 
 ## Lazy tools and the boundary
@@ -101,7 +103,8 @@ The result of a tool comes from your backend. A tool UI does not answer the tool
 Every slot of a tool UI (widget, trigger and canvas body) is wrapped in a boundary, so one slow or broken tool never breaks the message list.
 
 - **Loading.** `render` and `trigger` can be `React.lazy` components. While the code loads, the widget and the canvas body show a small spinner and the trigger shows the default trigger in its loading state. The spinner label is `toolLoading` in the messages catalog, see [MESSAGES.md](./MESSAGES.md).
-- **Errors.** If a tool UI throws, the slot shows `AIToolFallback` with status `error`, the rest of the chat stays, and `onToolError` is called once. The fallback resets when the `toolCallId` changes.
+- **Errors.** If a tool UI throws, the slot shows `AIToolFallback` with status `error` and a generic message (`toolError` in the messages catalog); the rest of the chat stays. The error itself goes to `onToolError`, once per failure: a tool that keeps throwing while its args stream is reported once, and a tool that recovers and fails again is reported again.
+- **Recovery.** The slot tries the tool again when its `args` or `status` change, so a tool that throws on the first streaming frame renders once the args it needs arrive. It also resets when the `toolCallId` changes.
 
 ```tsx
 import { lazy } from 'react'

@@ -63,7 +63,8 @@ export type AIMessageMessages = Partial<
     | 'messageCopied'
     | 'codeCopied'
     | 'copied'
-    | 'toolLoading',
+    | 'toolLoading'
+    | 'toolError',
     string
   >
 >

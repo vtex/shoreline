@@ -8,4 +8,5 @@ export default {
   codeCopied: 'Code copied',
   copied: 'Copied!',
   toolLoading: 'Loading tool',
+  toolError: 'This tool could not be displayed',
 }
