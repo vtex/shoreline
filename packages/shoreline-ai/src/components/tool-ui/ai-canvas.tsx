@@ -6,9 +6,16 @@
 import { IconButton, IconXSmall } from '@vtex/shoreline'
 import { forwardRef, type ReactNode } from 'react'
 
-import type { ToolStatus } from '../../types/public'
+import type { AIToolActions, ToolStatus } from '../../types/public'
 import { useAIContext } from '../provider/ai-context'
 import { getToolRegistration } from './make-ai-tool-ui'
+
+// Temporary: replaced in Task 5/6
+const NOOP_ACTIONS: AIToolActions = {
+  sendMessage: () => {},
+  openCanvas: () => {},
+  closeCanvas: () => {},
+}
 
 export interface AICanvasOptions {
   children?: ReactNode
@@ -41,6 +48,7 @@ export const AICanvas = forwardRef<HTMLDivElement, AICanvasProps>(
         toolCallId={canvas.toolCallId ?? ''}
         toolName={canvas.component}
         isError={canvas.status === 'error'}
+        actions={NOOP_ACTIONS}
       />
     )
 

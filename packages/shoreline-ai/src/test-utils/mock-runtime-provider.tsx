@@ -2,7 +2,8 @@ import { useMemo, type ReactNode } from 'react'
 
 import { AIProvider } from '../components/provider'
 import type { AttachmentHandler, StreamTransport } from '../runtime/types'
-import type { AIThreadError } from '../types/public'
+import type { AIThreadError, AIToolErrorHandler } from '../types/public'
+import type { AIToolkit } from '../components/tool-ui/toolkit'
 import type { AIThreadAdapter } from '../types/threads'
 import { createRuntimeBuilder } from '../runtime/builder'
 import { useRuntime } from '../runtime/use-runtime'
@@ -20,6 +21,10 @@ export type MockRuntimeProviderProps = {
   attachments?: AttachmentHandler
   /** Called when a run fails. */
   onRunError?: (error: AIThreadError) => void
+  /** Tool UIs passed to the provider. Keep it stable. */
+  tools?: AIToolkit
+  /** Called when a tool UI throws. */
+  onToolError?: AIToolErrorHandler
   /** Passed to the provider. */
   debugStream?: boolean
   /** Passed to the provider. */
@@ -39,6 +44,8 @@ export function MockRuntimeProvider(props: MockRuntimeProviderProps) {
     transport,
     attachments,
     onRunError,
+    tools,
+    onToolError,
     debugStream,
     debugMaxRuns,
     debugMaxSteps,
@@ -58,6 +65,8 @@ export function MockRuntimeProvider(props: MockRuntimeProviderProps) {
       runtime={runtime}
       threads={threads}
       onRunError={onRunError}
+      tools={tools}
+      onToolError={onToolError}
       debugStream={debugStream}
       debugMaxRuns={debugMaxRuns}
       debugMaxSteps={debugMaxSteps}
