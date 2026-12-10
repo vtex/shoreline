@@ -20,6 +20,9 @@ export type {
   AIToolRenderMode,
   AIToolUIRenderProps,
   AIToolUITriggerProps,
+  AIToolActions,
+  AICanvasTarget,
+  AIToolErrorHandler,
   StreamStatus,
   ToolStatus,
   AIThreadError,
@@ -322,6 +325,11 @@ export type {
 } from './components/reasoning'
 
 // Tool UI
+export { defineAIToolkit } from './components/tool-ui/toolkit'
+export type {
+  AIToolDefinition,
+  AIToolkit,
+} from './components/tool-ui/toolkit'
 export { AICanvas } from './components/tool-ui/ai-canvas'
 export type {
   AICanvasOptions,

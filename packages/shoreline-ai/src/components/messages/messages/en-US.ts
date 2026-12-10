@@ -7,4 +7,5 @@ export default {
   messageCopied: 'Message copied',
   codeCopied: 'Code copied',
   copied: 'Copied!',
+  toolLoading: 'Loading tool',
 }
