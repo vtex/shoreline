@@ -21,6 +21,9 @@ import {
 const meta: Meta<typeof AIMessages> = {
   title: 'shoreline-ai/tool-ui',
   component: AIMessages,
+  parameters: {
+    chromatic: { disableSnapshot: true },
+  },
   decorators: [
     (Story, context) => (
       <ToolStoryDecorator transport={context.parameters.toolTransport}>

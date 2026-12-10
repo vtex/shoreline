@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react'
 
 import '@vtex/shoreline-ai/css'
 
+import { createScriptedTransport } from '../../../test-utils'
 import { AIMessages } from '../../messages'
 import { AIThread, AIThreadViewport } from '../../thread'
 import {
@@ -11,6 +12,7 @@ import {
 import {
   CanvasBeside,
   OpenCanvasOnMount,
+  SendOnMount,
   ToolStoryDecorator,
   assistantMessage,
   toolPart,
@@ -23,8 +25,8 @@ const meta: Meta<typeof AIMessages> = {
     chromatic: { disableSnapshot: false },
   },
   decorators: [
-    (Story) => (
-      <ToolStoryDecorator>
+    (Story, context) => (
+      <ToolStoryDecorator transport={context.parameters.toolTransport}>
         <CanvasBeside>
           <div style={threadStoryShellStyle}>
             <AIThread>
@@ -60,9 +62,31 @@ export const WidgetLoading: Story = {
   ),
 }
 
+// Running states come from a live run held open: a seeded history message is
+// always complete, so its tool calls would never show as running.
+function heldRun(name: string, args: Record<string, unknown>) {
+  return createScriptedTransport(
+    [
+      {
+        parts: [toolPart(name, 'live-1', 'running', args)],
+        status: 'streaming',
+      },
+      { parts: [], status: 'ready' },
+    ],
+    { waitBeforeLast: new Promise<void>(() => {}) }
+  )
+}
+
+const widgetRunTransport = heldRun('pick_option', choiceArgs)
+const triggerRunTransport = heldRun('report_history', reportArgs)
+
 export const WidgetRunning: Story = {
+  parameters: { toolTransport: widgetRunTransport },
   render: () => (
-    <Seeded parts={[toolPart('pick_option', 'w-2', 'running', choiceArgs)]} />
+    <>
+      <SendOnMount text="Ship the order" />
+      <AIMessages />
+    </>
   ),
 }
 
@@ -80,15 +104,17 @@ export const WidgetErrorFallback: Story = {
 
 export const TriggerLoading: Story = {
   render: () => (
-    <Seeded parts={[toolPart('never_canvas', 't-1', 'complete', {})]} />
+    <Seeded parts={[toolPart('never_trigger', 't-1', 'complete', {})]} />
   ),
 }
 
 export const TriggerRunning: Story = {
+  parameters: { toolTransport: triggerRunTransport },
   render: () => (
-    <Seeded
-      parts={[toolPart('report_history', 't-2', 'running', reportArgs)]}
-    />
+    <>
+      <SendOnMount text="Build the report" />
+      <AIMessages />
+    </>
   ),
 }
 
