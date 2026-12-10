@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react'
 
 import '@vtex/shoreline-ai/css'
 
+import type { RuntimeSnapshot, StreamTransport } from '../../../runtime/types'
 import { createScriptedTransport } from '../../../test-utils'
 import { AIMessages } from '../../messages'
 import { AIThread, AIThreadViewport } from '../../thread'
@@ -111,7 +112,7 @@ export const TriggerOpensCanvas: Story = {
   },
 }
 
-const liveTransport = createScriptedTransport([
+const liveSteps: RuntimeSnapshot[] = [
   {
     parts: [
       toolPart('report', 'call-live', 'running', { title: 'Late orders' }),
@@ -131,7 +132,24 @@ const liveTransport = createScriptedTransport([
     ],
     status: 'ready',
   },
-])
+]
+
+// Ends the held run. Every run makes a new gate, so the story can replay.
+let releaseLiveRun = () => {}
+
+// Holds the run before its last snapshot, so the call first renders while
+// the run is live (what `defaultOpen` needs) until the play releases it.
+const liveTransport: StreamTransport = {
+  run(input) {
+    const gate = new Promise<void>((resolve) => {
+      releaseLiveRun = resolve
+    })
+
+    return createScriptedTransport(liveSteps, { waitBeforeLast: gate }).run(
+      input
+    )
+  },
+}
 
 export const ClosedCanvasStaysClosed: Story = {
   parameters: { toolTransport: liveTransport },
@@ -160,6 +178,7 @@ export const ClosedCanvasStaysClosed: Story = {
     await expect(canvasElement.querySelector('[data-sl-ai-canvas]')).toBeNull()
 
     // The run ends with a new snapshot of the same call: it must not reopen.
+    releaseLiveRun()
     await canvas.findByText('The report is ready.')
     await expect(canvasElement.querySelector('[data-sl-ai-canvas]')).toBeNull()
   },
