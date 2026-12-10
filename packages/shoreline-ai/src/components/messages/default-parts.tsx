@@ -1,5 +1,5 @@
 import { useAuiState } from '@assistant-ui/react'
-import { createElement, useEffect } from 'react'
+import { createElement, useEffect, useRef } from 'react'
 
 import type { AIMessagePart } from '../../types/public'
 import { useAIContextInternal } from '../provider/ai-context'
@@ -71,18 +71,19 @@ function CanvasToolRenderer(props: {
   })
   const defaultOpen = entry.defaultOpen === true
 
+  // Eligibility is decided once, when the call first appears: only a call
+  // that shows up during a live run opens. Later run changes never re-decide.
+  const decided = useRef(false)
+
   useEffect(() => {
-    if (defaultOpen && threadIsRunning && claimAutoOpen(toolCallId)) {
+    if (decided.current) return
+
+    decided.current = true
+
+    if (claimAutoOpen(toolCallId) && defaultOpen && threadIsRunning) {
       openCanvas({ toolName: part.name, toolCallId })
     }
-  }, [
-    defaultOpen,
-    threadIsRunning,
-    claimAutoOpen,
-    openCanvas,
-    toolCallId,
-    part.name,
-  ])
+  })
 
   return (
     <AIToolBoundary

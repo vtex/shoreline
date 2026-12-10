@@ -241,6 +241,38 @@ describe('tool rendering', () => {
     expect(screen.getByTestId('canvas').textContent).toBe('closed')
   })
 
+  it('does not auto-open a history call when a later run starts', async () => {
+    const threads: AIThreadAdapter = {
+      list: async () => [],
+      load: async () => [
+        {
+          id: 'm1',
+          createdAt: '2026-05-20T12:00:00.000Z',
+          role: 'assistant',
+          parts: [toolPart('doc', 'c1')],
+        },
+      ],
+    }
+    const { promise, release } = gate()
+
+    render(
+      <Harness
+        tools={canvasTools()}
+        threads={threads}
+        steps={[snapshot([{ type: 'text', text: 'hi' }])]}
+        gate={promise}
+      />
+    )
+    await userEvent.click(screen.getByText('open saved'))
+    await screen.findByRole('button', { name: 'Open doc' })
+
+    await userEvent.click(screen.getByText('send'))
+    await screen.findByText('go')
+    await act(async () => release())
+
+    expect(screen.getByTestId('canvas').textContent).toBe('closed')
+  })
+
   it('does not reopen a call the user closed', async () => {
     const { promise, release } = gate()
 
