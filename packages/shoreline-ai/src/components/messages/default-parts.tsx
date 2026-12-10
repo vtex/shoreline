@@ -61,7 +61,7 @@ function CanvasToolRenderer(props: {
   function handleOpenCanvas() {
     context.openCanvas({
       toolCallId,
-      component: part.name,
+      toolName: part.name,
       args: part.args,
       result: part.output,
       status: part.status,

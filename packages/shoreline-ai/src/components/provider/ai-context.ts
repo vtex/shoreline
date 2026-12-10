@@ -1,17 +1,21 @@
 import { createContext, useContext } from 'react'
 import invariant from 'tiny-invariant'
 
-import type { AIThreadError } from '../../types/public'
+import type {
+  AICanvasTarget,
+  AIThreadError,
+  ToolStatus,
+} from '../../types/public'
 import type { AIRuntime } from '../../types/runtime'
 import type { AIThreadListState } from '../../types/threads'
 
 interface CanvasState {
-  toolCallId: string | null
-  component: string | null
-  args: unknown
-  result: unknown
-  status: string
   open: boolean
+  toolCallId: string | null
+  toolName: string | null
+  args?: unknown
+  result?: unknown
+  status?: ToolStatus
 }
 
 /** Public AI provider context. */
@@ -19,7 +23,7 @@ export interface AIContextValue {
   runtime: AIRuntime
   threadId: string | null
   canvas: CanvasState
-  openCanvas: (state: Omit<CanvasState, 'open'>) => void
+  openCanvas: (target: AICanvasTarget) => void
   closeCanvas: () => void
 }
 
@@ -36,15 +40,17 @@ export interface AIContextValueInternal extends AIContextValue {
   error: AIThreadError | null
   /** Error of the last run, or `null` when it did not fail. */
   runError: AIThreadError | null
+  /**
+   * Returns `true` the first time it sees `toolCallId` and `false` after
+   * that, until the thread changes. Used to open a `defaultOpen` canvas once.
+   */
+  claimAutoOpen: (toolCallId: string) => boolean
 }
 
 const DEFAULT_CANVAS: CanvasState = {
-  toolCallId: null,
-  component: null,
-  args: undefined,
-  result: undefined,
-  status: 'idle',
   open: false,
+  toolCallId: null,
+  toolName: null,
 }
 
 export const AIContext = createContext<AIContextValueInternal | null>(null)

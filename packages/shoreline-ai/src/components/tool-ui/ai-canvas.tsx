@@ -6,7 +6,7 @@
 import { IconButton, IconXSmall } from '@vtex/shoreline'
 import { forwardRef, type ReactNode } from 'react'
 
-import type { AIToolActions, ToolStatus } from '../../types/public'
+import type { AIToolActions } from '../../types/public'
 import { useAIContext } from '../provider/ai-context'
 import { getToolRegistration } from './make-ai-tool-ui'
 
@@ -28,11 +28,11 @@ export const AICanvas = forwardRef<HTMLDivElement, AICanvasProps>(
     const { children } = props
     const { canvas, closeCanvas } = useAIContext()
 
-    if (!canvas.open || !canvas.component) {
+    if (!canvas.open || !canvas.toolName) {
       return null
     }
 
-    const registration = getToolRegistration(canvas.component)
+    const registration = getToolRegistration(canvas.toolName)
 
     if (!registration) {
       return null
@@ -44,9 +44,9 @@ export const AICanvas = forwardRef<HTMLDivElement, AICanvasProps>(
       <Render
         args={canvas.args}
         result={canvas.result}
-        status={canvas.status as ToolStatus}
+        status={canvas.status ?? 'running'}
         toolCallId={canvas.toolCallId ?? ''}
-        toolName={canvas.component}
+        toolName={canvas.toolName}
         isError={canvas.status === 'error'}
         actions={NOOP_ACTIONS}
       />
@@ -57,7 +57,7 @@ export const AICanvas = forwardRef<HTMLDivElement, AICanvasProps>(
         ref={ref}
         data-sl-ai-canvas=""
         role="complementary"
-        aria-label={`Canvas: ${canvas.component}`}
+        aria-label={`Canvas: ${canvas.toolName}`}
       >
         <div data-sl-ai-canvas-header="">
           <IconButton
