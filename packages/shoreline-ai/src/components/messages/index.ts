@@ -53,7 +53,6 @@ export type {
   AIMessagePartMeta,
   AIMessagePartRenderer,
   GroupByContext,
-  AIToolRegistration,
   RenderDefaultPartsOptions,
 } from './types'
 export type {

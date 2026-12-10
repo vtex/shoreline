@@ -1,29 +1,12 @@
-import type {
-  ComponentPropsWithoutRef,
-  ComponentType,
-  ReactElement,
-  ReactNode,
-} from 'react'
+import type { ComponentPropsWithoutRef, ReactElement, ReactNode } from 'react'
 
-import type {
-  AIMessagePart,
-  AIToolPart,
-  AIToolUIRenderProps,
-  AIToolUITriggerProps,
-  ToolStatus,
-} from '../../types/public'
+import type { AIMessagePart, AIToolPart, ToolStatus } from '../../types/public'
+import type { AIToolDefinition, AIToolkit } from '../tool-ui/toolkit'
 
 export type AIMessageGroupKey = `group-${string}`
 
-export type AIToolRegistration = {
-  mode: 'widget' | 'canvas'
-  render: ComponentType<AIToolUIRenderProps>
-  trigger?: ComponentType<AIToolUITriggerProps>
-  defaultOpen: boolean
-}
-
 export type GroupByContext = {
-  toolRegistry: ReadonlyMap<string, AIToolRegistration>
+  tools: AIToolkit
 }
 
 export type AIMessagePartMeta = {
@@ -31,7 +14,7 @@ export type AIMessagePartMeta = {
   isStreaming: boolean
   /** 'cot' = inside reasoning panel; 'message' = message level */
   placement: 'cot' | 'message'
-  toolRegistration: AIToolRegistration | null
+  toolRegistration: AIToolDefinition | null
 }
 
 export type AIMessagePartRenderer = (

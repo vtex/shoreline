@@ -8,7 +8,7 @@ import { forwardRef, type ReactNode } from 'react'
 
 import type { AIToolActions } from '../../types/public'
 import { useAIContext } from '../provider/ai-context'
-import { getToolRegistration } from './make-ai-tool-ui'
+import { useAIToolkit } from './tools-context'
 
 // Temporary: replaced in Task 5/6
 const NOOP_ACTIONS: AIToolActions = {
@@ -27,12 +27,13 @@ export const AICanvas = forwardRef<HTMLDivElement, AICanvasProps>(
   function AICanvas(props, ref) {
     const { children } = props
     const { canvas, closeCanvas } = useAIContext()
+    const { tools } = useAIToolkit()
 
     if (!canvas.open || !canvas.toolName) {
       return null
     }
 
-    const registration = getToolRegistration(canvas.toolName)
+    const registration = tools[canvas.toolName]
 
     if (!registration) {
       return null

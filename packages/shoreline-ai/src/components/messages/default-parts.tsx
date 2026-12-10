@@ -1,10 +1,13 @@
+import { useAuiState } from '@assistant-ui/react'
 import { createElement, useEffect } from 'react'
 
-import type { AIMessagePart, AIToolActions } from '../../types/public'
+import type { AIMessagePart } from '../../types/public'
 import { useAIContextInternal } from '../provider/ai-context'
 import { AICanvasTrigger } from '../tool-ui/ai-canvas-trigger'
+import { AIToolBoundary, AIToolLoading } from '../tool-ui/ai-tool-boundary'
 import { AIToolFallback } from '../tool-ui/ai-tool-fallback'
-import { getToolRegistration, toolRegistry } from '../tool-ui/make-ai-tool-ui'
+import type { AIToolDefinition } from '../tool-ui/toolkit'
+import { useToolActions } from '../tool-ui/use-tool-actions'
 import { AIReasoningText } from '../reasoning/ai-reasoning-text'
 import { AIReasoningToolStep } from '../reasoning/ai-reasoning-tool-step'
 import { AIMessageResource } from './ai-message-resource'
@@ -17,16 +20,12 @@ import type {
   RenderDefaultPartsOptions,
 } from './types'
 
-/**
- * Default grouping: reasoning and unregistered tools belong to the CoT group.
- */
-// Temporary: replaced in Task 5/6
-const NOOP_ACTIONS: AIToolActions = {
-  sendMessage: () => {},
-  openCanvas: () => {},
-  closeCanvas: () => {},
-}
+type ToolPart = Extract<AIMessagePart, { type: 'tool' }>
 
+/**
+ * Default grouping: reasoning and tools without a toolkit entry belong to the
+ * CoT group.
+ */
 export function defaultMessageGroupBy(
   part: AIMessagePart,
   ctx: GroupByContext
@@ -36,7 +35,7 @@ export function defaultMessageGroupBy(
   }
 
   if (part.type === 'tool') {
-    const registration = ctx.toolRegistry.get(part.name)
+    const registration = ctx.tools[part.name]
 
     if (!registration) {
       return ['group-cot']
@@ -48,85 +47,111 @@ export function defaultMessageGroupBy(
   return null
 }
 
-function CanvasToolRenderer(props: {
-  part: Extract<AIMessagePart, { type: 'tool' }>
-  registration: NonNullable<ReturnType<typeof getToolRegistration>>
-}) {
-  const { part, registration } = props
-  const context = useAIContextInternal()
-  const Trigger = registration.trigger
-  const toolCallId =
-    (part.metadata?.toolCallId as string | undefined) ?? part.name
+function toolCallIdOf(part: ToolPart) {
+  return (part.metadata?.toolCallId as string | undefined) ?? part.name
+}
 
-  function handleOpenCanvas() {
-    context.openCanvas({
-      toolCallId,
-      toolName: part.name,
-      args: part.args,
-      result: part.output,
-      status: part.status,
-    })
-  }
+function CanvasToolRenderer(props: {
+  part: ToolPart
+  entry: AIToolDefinition
+}) {
+  const { part, entry } = props
+  const { claimAutoOpen, openCanvas } = useAIContextInternal()
+  const threadIsRunning = useAuiState((state) => state.thread.isRunning)
+  const toolCallId = toolCallIdOf(part)
+  const args = part.args ?? {}
+  const label = entry.label ?? part.name
+  const isLoading = part.status === 'running'
+  const actions = useToolActions({
+    toolName: part.name,
+    toolCallId,
+    args,
+    result: part.output,
+    status: part.status,
+  })
+  const defaultOpen = entry.defaultOpen === true
 
   useEffect(() => {
-    if (
-      registration.defaultOpen &&
-      part.status === 'running' &&
-      context.canvas.toolCallId !== toolCallId
-    ) {
-      handleOpenCanvas()
+    if (defaultOpen && threadIsRunning && claimAutoOpen(toolCallId)) {
+      openCanvas({ toolName: part.name, toolCallId })
     }
   }, [
-    context.canvas.toolCallId,
-    part.status,
-    registration.defaultOpen,
+    defaultOpen,
+    threadIsRunning,
+    claimAutoOpen,
+    openCanvas,
     toolCallId,
+    part.name,
   ])
 
-  if (Trigger) {
-    return createElement(Trigger, {
-      args: part.args,
-      result: part.output,
-      status: part.status,
-      toolName: part.name,
-      toolCallId,
-      label: part.name,
-      isLoading: part.status === 'running',
-      openCanvas: handleOpenCanvas,
-      actions: NOOP_ACTIONS,
-    })
-  }
-
-  return createElement(AICanvasTrigger, {
-    label: part.name,
-    isLoading: part.status === 'running',
-    onClick: handleOpenCanvas,
-  })
+  return (
+    <AIToolBoundary
+      toolName={part.name}
+      toolCallId={toolCallId}
+      args={args}
+      loading={<AICanvasTrigger label={label} isLoading />}
+    >
+      {entry.trigger ? (
+        createElement(entry.trigger, {
+          args,
+          result: part.output,
+          status: part.status,
+          toolName: part.name,
+          toolCallId,
+          label,
+          isLoading,
+          openCanvas: () => actions.openCanvas(),
+          actions,
+        })
+      ) : (
+        <AICanvasTrigger
+          label={label}
+          isLoading={isLoading}
+          onClick={() => actions.openCanvas()}
+        />
+      )}
+    </AIToolBoundary>
+  )
 }
 
 function WidgetToolRenderer(props: {
-  part: Extract<AIMessagePart, { type: 'tool' }>
-  registration: NonNullable<ReturnType<typeof getToolRegistration>>
+  part: ToolPart
+  entry: AIToolDefinition
 }) {
-  const { part, registration } = props
-  const Render = registration.render
-  const toolCallId =
-    (part.metadata?.toolCallId as string | undefined) ?? part.name
-
-  return createElement(Render, {
-    args: part.args,
+  const { part, entry } = props
+  const toolCallId = toolCallIdOf(part)
+  const args = part.args ?? {}
+  const actions = useToolActions({
+    toolName: part.name,
+    toolCallId,
+    args,
     result: part.output,
     status: part.status,
-    toolCallId,
-    toolName: part.name,
-    isError: part.status === 'error',
-    metadata: part.metadata,
-    actions: NOOP_ACTIONS,
   })
+
+  return (
+    <AIToolBoundary
+      toolName={part.name}
+      toolCallId={toolCallId}
+      args={args}
+      loading={<AIToolLoading />}
+    >
+      {createElement(entry.render, {
+        args,
+        result: part.output,
+        status: part.status,
+        toolCallId,
+        toolName: part.name,
+        isError: part.status === 'error',
+        metadata: part.metadata,
+        actions,
+      })}
+    </AIToolBoundary>
+  )
 }
 
 /**
- * Built-in renderer for message parts, including tool registry lookup.
+ * Built-in renderer for message parts, including toolkit lookup.
  */
 export function renderDefaultParts(
   part: AIMessagePart,
@@ -152,26 +177,17 @@ export function renderDefaultParts(
   }
 
   if (part.type === 'tool') {
-    const registration =
-      meta.toolRegistration ?? getToolRegistration(part.name) ?? null
+    const registration = meta.toolRegistration
 
-    if (registration?.mode === 'widget') {
+    if (registration && registration.mode !== 'canvas') {
       return (
-        <WidgetToolRenderer
-          part={part}
-          registration={registration}
-          key={meta.index}
-        />
+        <WidgetToolRenderer part={part} entry={registration} key={meta.index} />
       )
     }
 
     if (registration?.mode === 'canvas') {
       return (
-        <CanvasToolRenderer
-          part={part}
-          registration={registration}
-          key={meta.index}
-        />
+        <CanvasToolRenderer part={part} entry={registration} key={meta.index} />
       )
     }
 
@@ -196,5 +212,3 @@ export function renderDefaultParts(
 
   return null
 }
-
-export { toolRegistry }
