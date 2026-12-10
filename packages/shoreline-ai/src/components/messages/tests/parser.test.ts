@@ -60,6 +60,35 @@ describe('parseMessagePart', () => {
     })
   })
 
+  describe('tool-call parts', () => {
+    function toolCall(overrides: {
+      toolCallId: string
+      args: Record<string, unknown>
+    }) {
+      return {
+        type: 'tool-call' as const,
+        toolName: 'search',
+        ...overrides,
+      }
+    }
+
+    it('copies the engine toolCallId into metadata', () => {
+      const part = parseMessagePart(
+        toolCall({ toolCallId: 'call-9', args: {} })
+      )
+
+      expect(part?.metadata?.toolCallId).toBe('call-9')
+    })
+
+    it('keeps args.metadata next to toolCallId', () => {
+      const part = parseMessagePart(
+        toolCall({ toolCallId: 'call-9', args: { metadata: { source: 'x' } } })
+      )
+
+      expect(part?.metadata).toEqual({ source: 'x', toolCallId: 'call-9' })
+    })
+  })
+
   it('maps legacy data-resource fallback', () => {
     expect(
       parseMessagePart({
