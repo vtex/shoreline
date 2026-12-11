@@ -1,11 +1,11 @@
 /**
- * <AICanvas> — renders the active canvas tool UI.
- * Positioned freely by the consumer in their layout.
+ * <AICanvas> — container that marks where the active canvas tool UI renders.
+ * Positioned freely by the consumer in their layout. It draws no chrome: the
+ * tool UI owns its header and its close control (`actions.closeCanvas`).
  */
 
 import { useAuiState } from '@assistant-ui/react'
 import type { PartState, ThreadMessage } from '@assistant-ui/react'
-import { IconButton, IconXSmall } from '@vtex/shoreline'
 import { forwardRef, useMemo, type ReactNode } from 'react'
 
 import type { ToolStatus } from '../../types/public'
@@ -34,7 +34,7 @@ export type AICanvasProps = AICanvasOptions
 export const AICanvas = forwardRef<HTMLDivElement, AICanvasProps>(
   function AICanvas(props, ref) {
     const { children } = props
-    const { canvas, closeCanvas } = useAIContext()
+    const { canvas } = useAIContext()
     const { tools } = useAIToolkit()
     const toolCallId = canvas.toolCallId
     // Two cheap selectors: the part keeps its identity until it changes, and
@@ -110,16 +110,6 @@ export const AICanvas = forwardRef<HTMLDivElement, AICanvasProps>(
         role="complementary"
         aria-label={`Canvas: ${entry.label ?? toolName}`}
       >
-        <div data-sl-ai-canvas-header="">
-          <IconButton
-            label="Close canvas"
-            variant="tertiary"
-            onClick={closeCanvas}
-            data-sl-ai-canvas-close=""
-          >
-            <IconXSmall />
-          </IconButton>
-        </div>
         <div data-sl-ai-canvas-body="">{content}</div>
       </div>
     )
