@@ -150,7 +150,8 @@ the composer's `quote`:
 2. **`sendMessage(input)`.** `append` with
    `metadata: { custom: { <nsSend>: input.metadata } }` when `input.metadata`
    is set. The send's metadata is stored on the user message itself, so every
-   later run of that message (reload, edit, resume) finds it. `runConfig` is not
+   later run of that message (reload, resume) finds it. An edit creates a new
+   user message through the engine's edit composer, which does not copy it. `runConfig` is not
    used: `reload` takes the composer's current `runConfig`, which is empty after
    each send (`message-runtime.js:69`).
 3. **Run start** (`create-chat-model-adapter.ts`, `optionsToRunInput`): merge the
@@ -176,12 +177,14 @@ the composer's `quote`:
 
 ### Retry, reload and edit
 
-Any rerun of a user message merges the screen's **current** context (read live
+Any rerun of a user message (reload, resume) merges the screen's **current** context (read live
 from the hooks) with that message's **own** send metadata (`custom[<nsSend>]`).
 It then overwrites the message's `messageMetadata` entry with the value
 actually sent. A message loaded from history has no `<nsSend>`, so a rerun of it
 sends only the current screen context. The package ships no retry UI; this rule
-holds for whatever rerun path a host builds on the engine.
+holds for whatever rerun path a host builds on the engine. An edit is a new
+message: it carries only the screen context (accepted at review, since the
+package ships no edit UI).
 
 ### Earlier messages in the run input
 

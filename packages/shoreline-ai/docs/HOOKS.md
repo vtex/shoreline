@@ -99,7 +99,7 @@ function ContentThread({ store, branch, page, locale }: ContentContext) {
 - Unmounting the component stops it from applying.
 - Merge rule: `{ ...first, …, ...last, ...sendMetadata }`, on top-level keys only. When several components call it, a later one wins on a shared key. The `metadata` of `sendMessage` wins over all of them, and a send that passes `cms` replaces the whole `cms` object.
 - The transport receives the merged value as `input.metadata` (see [RUNTIME.md](./RUNTIME.md#streamtransport)), and the user message shows it as `metadata` in `useAIThread().messages`.
-- Rerunning a message (reload or edit) keeps the `metadata` of its `sendMessage` and reads the screen value again, so a rerun after the screen changed sends the new context.
+- Reloading an answer keeps the `metadata` of the `sendMessage` that asked it and reads the screen value again, so a reload after the screen changed sends the new context. Editing a message sends a new message, which carries only the screen value.
 
 ## `useAIComposer()`
 
