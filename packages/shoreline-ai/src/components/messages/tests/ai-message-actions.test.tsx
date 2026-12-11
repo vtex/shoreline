@@ -28,7 +28,6 @@ type FakeMessage = {
 const aui = vi.hoisted(() => ({
   message: null as unknown,
   isRunning: false,
-  previousRole: 'user' as 'user' | 'assistant' | undefined,
 }))
 
 vi.mock('@assistant-ui/react', async (importOriginal) => {
@@ -39,11 +38,7 @@ vi.mock('@assistant-ui/react', async (importOriginal) => {
     useAuiState: ((selector: (state: unknown) => unknown) =>
       selector({
         message: aui.message,
-        thread: {
-          isRunning: aui.isRunning,
-          // The message under test sits at index 1, after `previousRole`.
-          messages: aui.previousRole ? [{ role: aui.previousRole }] : [],
-        },
+        thread: { isRunning: aui.isRunning },
       })) as typeof actual.useAuiState,
   }
 })
@@ -77,7 +72,6 @@ function renderActions(
 afterEach(() => {
   aui.message = null
   aui.isRunning = false
-  aui.previousRole = 'user'
 })
 
 describe('AIMessageActions', () => {
@@ -147,18 +141,12 @@ describe('AIMessageActions', () => {
     expect(document.querySelector(ACTIONS)).toBeNull()
   })
 
-  it('renders nothing for the opening answer of a thread', () => {
-    aui.previousRole = undefined
+  // A chat may open with an assistant message, or chain two of them: both
+  // are content the user can rate and copy.
+  it('renders for the opening answer of a thread', () => {
     renderActions({ ...complete, index: 0 })
 
-    expect(document.querySelector(ACTIONS)).toBeNull()
-  })
-
-  it('renders nothing for an answer that follows another answer', () => {
-    aui.previousRole = 'assistant'
-    renderActions(complete)
-
-    expect(document.querySelector(ACTIONS)).toBeNull()
+    expect(document.querySelector(ACTIONS)).not.toBeNull()
   })
 
   it.each(['incomplete', 'requires-action', 'running'])(

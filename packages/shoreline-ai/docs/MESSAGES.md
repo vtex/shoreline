@@ -290,7 +290,7 @@ With `prefers-reduced-motion: reduce` the text effect is plain gray text and the
 
 ### Actions bar
 
-`AIMessageActions` is a 24px bar, the last block of a completed assistant message that has text: it sits in the flow, 12px below the block before it, and is always visible. It renders nothing while the message runs, for user messages, or for `incomplete` messages (a cancelled or failed run, or a message waiting for a tool result), so a partial answer cannot be copied. It also renders nothing for an answer nobody asked for, such as the opening text of a chat: an assistant message that does not come right after a user message. It has no boolean props.
+`AIMessageActions` is a 24px bar, the last block of a completed assistant message that has text: it sits in the flow, 12px below the block before it, and is always visible. It renders nothing while the message runs, for user messages, or for `incomplete` messages (a cancelled or failed run, or a message waiting for a tool result), so a partial answer cannot be copied. It does render for an assistant message that opens the chat or follows another assistant message. To show a welcome text without actions, use `AIThreadEmpty`, or leave `AIMessageActions` out of your template. It has no boolean props.
 
 - No children: `AIMessageCopy` and then `AIMessageDate`.
 - With children: exactly the children, in that order. Include `AIMessageCopy` and `AIMessageDate` to keep them.
