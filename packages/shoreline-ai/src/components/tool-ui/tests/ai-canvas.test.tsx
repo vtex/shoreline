@@ -99,6 +99,37 @@ function Harness(props: {
   )
 }
 
+describe('AICanvas container', () => {
+  it('draws no header or close control of its own', async () => {
+    const tools: AIToolkit = {
+      doc: {
+        mode: 'canvas',
+        render: ({ actions }) => (
+          <button type="button" onClick={actions.closeCanvas}>
+            tool close
+          </button>
+        ),
+      },
+    }
+
+    render(<Harness tools={tools} open={{ toolName: 'doc' }} />)
+    await userEvent.click(screen.getByText('open'))
+
+    const canvas = await screen.findByRole('complementary')
+
+    expect(canvas.querySelector('[data-sl-ai-canvas-header]')).toBeNull()
+    expect(
+      screen.queryByRole('button', { name: 'Close canvas' })
+    ).not.toBeInTheDocument()
+
+    // The tool UI closes the canvas through its own control.
+    await userEvent.click(screen.getByText('tool close'))
+    await waitFor(() =>
+      expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
+    )
+  })
+})
+
 describe('AICanvas live part', () => {
   it('follows the call from running to complete', async () => {
     const { promise, release } = gate()

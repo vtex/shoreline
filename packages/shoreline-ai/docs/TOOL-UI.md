@@ -126,6 +126,22 @@ Build the toolkit once and create each `lazy` once per tool name, at module leve
 
 Place it in your layout, beside the thread. It renders the tool call named by `useAIContext().canvas`.
 
+`AICanvas` is only a container: it marks where the tool UI renders and draws no header or close button. Your tool UI owns its header, and closes the canvas with `actions.closeCanvas()`:
+
+```tsx
+render: ({ args, actions }) => (
+  <>
+    <header>
+      <h3>{args.title}</h3>
+      <IconButton label="Close" onClick={actions.closeCanvas}>
+        <IconXSmall />
+      </IconButton>
+    </header>
+    {/* tool body */}
+  </>
+)
+```
+
 ### Canvas rules
 
 - **Live call.** The canvas looks the call up by `toolCallId` in the thread, so it follows the call from `running` to `complete`.
@@ -178,3 +194,4 @@ const tools = defineAIToolkit({ check_stock: { render: CheckStock } })
   {children}
 </AIProvider>
 ```
+- **`<AICanvas>` has no header:** it no longer draws the header with the close button (`data-sl-ai-canvas-header`, `data-sl-ai-canvas-close`). Render your own header in the tool UI and call `actions.closeCanvas()`.

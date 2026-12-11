@@ -1,4 +1,4 @@
-import { Button, LocaleProvider } from '@vtex/shoreline'
+import { Button, IconButton, IconXSmall, LocaleProvider } from '@vtex/shoreline'
 import { lazy, useEffect, useRef, type ReactNode } from 'react'
 
 import { useAIThread } from '../../../hooks/use-ai-thread'
@@ -40,12 +40,29 @@ function ChoiceWidget(props: AIToolUIRenderProps<Choice>) {
 }
 
 function ReportCanvas(props: AIToolUIRenderProps<Report, { rows: number }>) {
-  const { args, result, status } = props
+  const { args, result, status, actions } = props
 
+  // The canvas is only a container: the tool UI draws its own header.
   return (
-    <div style={{ padding: 16 }}>
-      <h3 style={{ margin: 0 }}>{args.title}</h3>
-      <p>
+    <div>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: 8,
+        }}
+      >
+        <h3 style={{ margin: 0 }}>{args.title}</h3>
+        <IconButton
+          label="Close canvas"
+          variant="tertiary"
+          onClick={actions.closeCanvas}
+        >
+          <IconXSmall />
+        </IconButton>
+      </div>
+      <p style={{ padding: '0 16px' }}>
         {status === 'running'
           ? 'Building the report…'
           : `${result?.rows ?? 0} rows`}
