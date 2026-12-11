@@ -1,0 +1,35 @@
+# AIMarkdownCodeBlockCopy
+
+<ComponentDescription>The button of a code block that copies its code. After a copy the icon turns into a check for 2 seconds.</ComponentDescription>
+
+```tsx
+<AIMarkdownCodeBlock actions={<AIMarkdownCodeBlockCopy onCopied={track} />}>
+  <code>const a = 1</code>
+</AIMarkdownCodeBlock>
+```
+
+It reads the text of the code when you click, so a block that is still streaming does not render the button again. A trailing line break is removed. If the clipboard is not available or refuses, nothing changes. An `onClick` that calls `event.preventDefault()` cancels the copy. `onCopied` is called once, with the copied text.
+
+It throws when it is rendered outside an `AIMarkdownCodeBlock`.
+
+## Accessibility
+
+- Its accessible name is "Copy code" (`copyCode`), and "Copied!" (`copied`) for 2 seconds after a copy.
+- A visually hidden live region announces "Code copied" (`codeCopied`).
+
+It works with no `AIMessagesI18nProvider` above it: the texts come from the default catalog. Change them with `messages` on `AIMessages`, or wrap the markdown in [AIMessagesI18nProvider](/components/ai-messages/ai-messages-i18n-provider).
+
+## Optional props
+
+<PropsDocs name="ai-markdown-code-block-copy" />
+
+`AIMarkdownCodeBlockCopy` also accepts the props of a `button`, except `children`. Its names come from the message catalog; do not override them with `aria-label`, which would replace the catalog label. Its `ref` is the button.
+
+## Styling
+
+| Attribute | Region |
+|-----------|--------|
+| `[data-sl-ai-markdown-code-block-copy]` | The button. It has `data-copied` for 2 seconds after a copy |
+| `[data-sl-ai-markdown-code-block-copy-status]` | The hidden live region |
+
+The variables that change it are in [AIMarkdown](/components/ai-markdown#css-variables).

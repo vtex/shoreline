@@ -1,0 +1,124 @@
+/**
+ * Thread-level operations and message access.
+ *
+ * @status experimental
+ */
+
+import { useAui, useAuiState } from '@assistant-ui/react'
+import { useCallback, useMemo, useSyncExternalStore } from 'react'
+
+import { useAIContextInternal } from '../components/provider/ai-context'
+import { loadThreadMessages } from '../runtime/load-thread-messages'
+import { mapThreadMessageToAIMessage } from '../runtime/bridge/map-from-assistant-ui'
+import { SEND_METADATA_KEY } from '../runtime/bridge/message-metadata'
+import { getRuntimeCore } from '../runtime/runtime-core'
+import { mapAIMessageInputToContent } from '../runtime/map-message-input'
+import type { AIMessage, AIMessageInput, AIThreadError } from '../types/public'
+
+/**
+ * Returns the messages of the active thread and the actions to send, stop,
+ * switch, create and load threads. `isOpeningThread` and `error` come from
+ * `threads.load` of `AIProvider`.
+ *
+ * @status experimental
+ * @example
+ * const { messages, sendMessage, switchThread } = useAIThread()
+ *
+ * sendMessage({ text: 'Hello' })
+ */
+export function useAIThread(): {
+  messages: AIMessage[]
+  threadId: string | null
+  isOpeningThread: boolean
+  error: AIThreadError | null
+  isEmpty: boolean
+  sendMessage: (input: AIMessageInput) => void
+  stopGeneration: () => void
+  switchThread: (threadId: string) => void
+  createThread: () => string
+  loadMessages: (messages: AIMessage[]) => void
+} {
+  const {
+    threadId,
+    openThread: switchThread,
+    startThread: createThread,
+    runtime,
+    isOpeningThread,
+    error,
+  } = useAIContextInternal()
+  const aui = useAui()
+  const threadMessages = useAuiState((s) =>
+    aui.thread.source ? s.thread.messages : []
+  )
+
+  const { messageMetadata, messageMetadataListeners, messageMetadataVersion } =
+    getRuntimeCore(runtime)
+  const metadataVersion = useSyncExternalStore(
+    useCallback(
+      (notify: () => void) => {
+        messageMetadataListeners.add(notify)
+
+        return () => {
+          messageMetadataListeners.delete(notify)
+        }
+      },
+      [messageMetadataListeners]
+    ),
+    () => messageMetadataVersion.current
+  )
+
+  const messages: AIMessage[] = useMemo(
+    () =>
+      threadMessages.map((message) =>
+        mapThreadMessageToAIMessage(message, messageMetadata)
+      ),
+    // biome-ignore lint/correctness/useExhaustiveDependencies: re-map when metadata is recorded
+    [threadMessages, messageMetadata, metadataVersion]
+  )
+
+  const isEmpty = threadMessages.length === 0
+
+  const sendMessage = useCallback(
+    (input: AIMessageInput) => {
+      if (!aui.thread.source) return
+
+      const content = mapAIMessageInputToContent(input)
+
+      aui.thread.append({
+        role: 'user',
+        content,
+        ...(input.metadata && {
+          metadata: { custom: { [SEND_METADATA_KEY]: input.metadata } },
+        }),
+        startRun: true,
+      })
+    },
+    [aui]
+  )
+
+  const stopGeneration = useCallback(() => {
+    if (!aui.thread.source) return
+
+    aui.thread.cancelRun()
+  }, [aui])
+
+  const loadMessages = useCallback(
+    (history: AIMessage[]) => {
+      loadThreadMessages(runtime, history)
+    },
+    [runtime]
+  )
+
+  return {
+    messages,
+    threadId,
+    isOpeningThread,
+    error,
+    isEmpty,
+    sendMessage,
+    stopGeneration,
+    switchThread,
+    createThread,
+    loadMessages,
+  }
+}

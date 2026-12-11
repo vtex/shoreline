@@ -141,6 +141,124 @@ const files = [
    */
   join(dirname(''), '../charts/src/components/bar-chart/bar-chart.tsx'),
   /**
+   * Shoreline AI
+   */
+  ...[
+    'ai-composer',
+    'ai-composer-input',
+    'ai-composer-add-attachment',
+    'ai-composer-attachments',
+    'ai-composer-context-item',
+    'ai-composer-skeleton',
+  ].map((file) => ({
+    file: join(
+      dirname(''),
+      `../shoreline-ai/src/components/composer/${file}.tsx`
+    ),
+    types: join(
+      dirname(''),
+      '../shoreline-ai/src/components/composer/types.ts'
+    ),
+  })),
+  ...[
+    'ai-thread',
+    'ai-thread-viewport',
+    'ai-thread-viewport-footer',
+    'ai-thread-empty',
+    'ai-thread-scroll-to-bottom',
+  ].map((file) => ({
+    file: join(
+      dirname(''),
+      `../shoreline-ai/src/components/thread/${file}.tsx`
+    ),
+    types: join(dirname(''), '../shoreline-ai/src/components/thread/types.ts'),
+  })),
+  ...[
+    'ai-messages',
+    'ai-message-user',
+    'ai-message-assistant',
+    'ai-message-root',
+    'ai-message-parts',
+    'ai-message-text',
+    'ai-message-actions',
+    'ai-message-action',
+    'ai-message-copy',
+    'ai-message-date',
+    'ai-message-resources',
+    'ai-message-resource',
+    'ai-thinking-indicator',
+    'ai-working-mark',
+    // Exports AIMessagesI18nProvider
+    'message-messages-context',
+  ].map((file) => ({
+    file: join(
+      dirname(''),
+      `../shoreline-ai/src/components/messages/${file}.tsx`
+    ),
+    types: join(
+      dirname(''),
+      '../shoreline-ai/src/components/messages/types.ts'
+    ),
+  })),
+  ...[
+    ['ai-markdown'],
+    ['ai-markdown-provider'],
+    ['ai-markdown-text'],
+    ['ai-markdown-heading'],
+    ['ai-markdown-inline', 'AIMarkdownStrong'],
+    ['ai-markdown-inline', 'AIMarkdownEmphasis'],
+    ['ai-markdown-inline', 'AIMarkdownDelete'],
+    ['ai-markdown-link'],
+    ['ai-markdown-list', 'AIMarkdownOrderedList'],
+    ['ai-markdown-list', 'AIMarkdownUnorderedList'],
+    ['ai-markdown-list', 'AIMarkdownListItem'],
+    ['ai-markdown-list', 'AIMarkdownTaskCheckbox'],
+    ['ai-markdown-table', 'AIMarkdownTable'],
+    ['ai-markdown-table', 'AIMarkdownTableHeader'],
+    ['ai-markdown-table', 'AIMarkdownTableBody'],
+    ['ai-markdown-table', 'AIMarkdownTableRow'],
+    ['ai-markdown-table', 'AIMarkdownTableHeaderCell'],
+    ['ai-markdown-table', 'AIMarkdownTableCell'],
+    ['ai-markdown-blockquote'],
+    ['ai-markdown-inline-code'],
+    ['ai-markdown-code-block', 'AIMarkdownCodeBlock'],
+    ['ai-markdown-code-block', 'AIMarkdownCodeBlockCopy'],
+    ['ai-markdown-divider'],
+    ['ai-markdown-image'],
+  ].map(([file, name]) => ({
+    file: join(
+      dirname(''),
+      `../shoreline-ai/src/components/markdown/${file}.tsx`
+    ),
+    types: join(
+      dirname(''),
+      '../shoreline-ai/src/components/markdown/types.ts'
+    ),
+    // Several components share one file: pick the one this entry documents.
+    name,
+  })),
+  ...[
+    'ai-reasoning',
+    'ai-reasoning-root',
+    'ai-reasoning-header',
+    'ai-reasoning-mark',
+    'ai-reasoning-label',
+    'ai-reasoning-elapsed',
+    'ai-reasoning-trigger',
+    'ai-reasoning-content',
+    'ai-reasoning-text',
+    'ai-reasoning-tool-step',
+  ].map((file) => ({
+    file: join(
+      dirname(''),
+      `../shoreline-ai/src/components/reasoning/${file}.tsx`
+    ),
+    types: join(
+      dirname(''),
+      '../shoreline-ai/src/components/reasoning/types.ts'
+    ),
+  })),
+  /**
    * Date
    */
   getPath('components', 'calendar', 'calendar'),
@@ -167,8 +285,13 @@ export default {
 async function main() {
   const refs = {}
 
-  files.forEach((file) => {
-    const ref = getReferences(file)[0]
+  files.forEach((entry) => {
+    const { file, types, name } =
+      typeof entry === 'string' ? { file: entry } : entry
+    const references = getReferences(file, types)
+    const ref = name
+      ? references.find((reference) => reference.name === name)
+      : references[0]
 
     if (ref) {
       refs[kebabCase(ref?.name)] = ref

@@ -1,0 +1,23 @@
+# AIMarkdownDivider
+
+<ComponentDescription>A horizontal rule of markdown, drawn with the Shoreline Divider.</ComponentDescription>
+
+```tsx
+<AIMarkdownDivider />
+```
+
+The line comes from the Shoreline `Divider`. The space above and below it is `--sl-ai-markdown-divider-space` (default `var(--sl-space-2)`).
+
+## Optional props
+
+<PropsDocs name="ai-markdown-divider" />
+
+`AIMarkdownDivider` accepts the props of the Shoreline `Divider` and forwards its `ref` to it. It also accepts `node`, the syntax tree node that the renderer passes. It is never put in the DOM.
+
+## Styling
+
+| Attribute | Region |
+|-----------|--------|
+| `[data-sl-ai-markdown-divider]` | The divider |
+
+The variables that change it are in [AIMarkdown](/components/ai-markdown#css-variables).

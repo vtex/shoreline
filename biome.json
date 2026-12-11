@@ -11,6 +11,7 @@
       "packages/docs/__examples__/*",
       "packages/docs/__props__/*",
       "packages/docs/public/themes/*",
+      "packages/docs/__styles__/*",
       ".next",
       "dist",
       "package.json"

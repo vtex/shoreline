@@ -1,0 +1,25 @@
+# AIMarkdownImage
+
+<ComponentDescription>An image of markdown. It loads lazily, decodes asynchronously and never grows wider than its container.</ComponentDescription>
+
+```tsx
+<AIMarkdownImage src="chart.png" alt="Sales chart" />
+```
+
+An image loads as soon as it renders. To allow only some hosts, pass `urlTransform` to `AIMarkdown` or `AIMarkdownProvider`; see [Restrict URLs](/components/ai-markdown#restrict-urls). It runs on the `src` before this component gets it.
+
+`alt` defaults to an empty string, so an image with no alternative text is decorative. `loading="lazy"` and `decoding="async"` can be overridden.
+
+## Optional props
+
+<PropsDocs name="ai-markdown-image" />
+
+`AIMarkdownImage` accepts the props of `img` and forwards its `ref` to it. It also accepts `node`, the syntax tree node that the renderer passes. It is never put in the DOM.
+
+## Styling
+
+| Attribute | Region |
+|-----------|--------|
+| `[data-sl-ai-markdown-image]` | The image |
+
+The variables that change it are in [AIMarkdown](/components/ai-markdown#css-variables).

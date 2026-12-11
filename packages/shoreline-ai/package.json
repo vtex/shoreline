@@ -1,0 +1,63 @@
+{
+  "name": "@vtex/shoreline-ai",
+  "version": "0.1.0-beta.6",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "require": "./dist/index.js",
+      "import": "./dist/index.mjs",
+      "types": "./dist/index.d.ts"
+    },
+    "./css": {
+      "development": "./src/styles/index.css",
+      "default": "./dist/css/index.css"
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "prebuild": "rm -rf dist",
+    "build": "pnpm run prebuild && tsup && mkdir -p dist/css/components && cp src/styles/index.css dist/css/index.css && cp src/styles/components/ai-composer.css dist/css/components/ai-composer.css && cp src/styles/components/ai-thread.css dist/css/components/ai-thread.css && cp src/styles/components/ai-messages.css dist/css/components/ai-messages.css && cp src/styles/components/ai-markdown.css dist/css/components/ai-markdown.css && cp src/styles/components/ai-reasoning.css dist/css/components/ai-reasoning.css && cp src/styles/components/ai-canvas.css dist/css/components/ai-canvas.css && cp src/styles/components/ai-stream-debug.css dist/css/components/ai-stream-debug.css",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit -p tsconfig.typecheck.json"
+  },
+  "repository": {
+    "directory": "packages/shoreline-ai",
+    "type": "git",
+    "url": "git+https://github.com/vtex/shoreline.git"
+  },
+  "bugs": {
+    "url": "https://github.com/vtex/shoreline/issues"
+  },
+  "peerDependencies": {
+    "@vtex/shoreline": ">=1.0.0",
+    "react": ">=18.3",
+    "react-dom": ">=18.3",
+    "typescript": ">=5"
+  },
+  "devDependencies": {
+    "@types/node": "20.14.9",
+    "@types/react": "18.3.3",
+    "@types/react-dom": "18.3.0",
+    "@vtex/shoreline": "workspace:*",
+    "@vtex/shoreline-test-utils": "workspace:*"
+  },
+  "dependencies": {
+    "@assistant-ui/react": "0.15.32",
+    "@react-aria/interactions": "3.22.3",
+    "react-collapsed": "^4.2.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "tiny-invariant": "^1.3.3"
+  }
+}

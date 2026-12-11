@@ -1,0 +1,25 @@
+# AIMarkdownOrderedList
+
+<ComponentDescription>A numbered list of markdown. It forwards start, reversed and type.</ComponentDescription>
+
+```tsx
+<AIMarkdownOrderedList start={3}>
+  <AIMarkdownListItem>Third</AIMarkdownListItem>
+</AIMarkdownOrderedList>
+```
+
+The list is a flex column with `--sl-ai-markdown-list-gap` (default `var(--sl-space-2)`, 8px) between items, and starts with `--sl-ai-markdown-list-indent` of padding. The markers are `decimal`. A nested list has less padding.
+
+## Optional props
+
+<PropsDocs name="ai-markdown-ordered-list" />
+
+`AIMarkdownOrderedList` accepts the props of `ol` and forwards its `ref` to it. It also accepts `node`, the syntax tree node that the renderer passes. It is never put in the DOM.
+
+## Styling
+
+| Attribute | Region |
+|-----------|--------|
+| `[data-sl-ai-markdown-list][data-type="ordered"]` | The list |
+
+The variables that change it are in [AIMarkdown](/components/ai-markdown#css-variables).
