@@ -104,13 +104,21 @@ const {
 | `isEmpty` | `true` when the thread has no messages |
 | `isOpeningThread` | `true` while the `threads.load` of the provider loads a thread |
 | `error` | `{ type: 'thread_open', message }` when `threads.load` fails, otherwise `null`. Run errors are in `useAIStatus` |
-| `sendMessage` | Adds a message of the user and starts a run, for example `sendMessage({ text: 'Hello' })` |
+| `sendMessage` | Adds a message of the user and starts a run, for example `sendMessage({ text: 'Hello' })`. Pass `metadata` to send data with this message only |
 | `stopGeneration` | Cancels the active run |
 | `switchThread` | Cancels the active run and loads another thread with `threads.load` |
 | `createThread` | Cancels the active run, clears the thread and returns the new id |
 | `loadMessages` | Replaces the messages of the thread |
 
 The thread layout uses `isEmpty` and `isOpeningThread` for its [empty state](/components/ai-thread/ai-thread-empty). See the [Runtime guide](/guides/shoreline-ai-runtime#threads) for threads.
+
+## useAIMessageMetadata
+
+```ts
+useAIMessageMetadata({ cms: { store, branch, page, locale } })
+```
+
+Adds metadata to every message sent while the component is mounted, from the composer or from `sendMessage`. The value is read when a message is sent. When several components call it, a later one wins on a shared key, and the `metadata` of `sendMessage` wins over all of them, on top-level keys only. The transport receives the merged value as `input.metadata`, and the user message shows it as `metadata`. An assistant message produced by a run has no `metadata`.
 
 ## useAIStatus
 

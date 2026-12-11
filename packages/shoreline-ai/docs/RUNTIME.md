@@ -77,6 +77,7 @@ What to notice:
 - A failed request throws. An error event ends the run with `status: 'error'` and an `errorMessage`. Both reach `useAIStatus().error` and `onRunError`.
 - `debug: event` puts the raw event in the [debug panel](./DEBUG.md).
 - `threadId` tells the backend which conversation the run belongs to.
+- `metadata` holds what the screen and the send added to the message; send it with the question when your backend needs it.
 
 ```ts
 import type { AIMessagePart, StreamTransport } from '@vtex/shoreline-ai'
@@ -222,6 +223,7 @@ interface RuntimeRunInput {
   abortSignal: AbortSignal
   runResponseId: string // id of the assistant message this run creates
   threadId: string // id of the thread, from AIProvider
+  metadata: Record<string, unknown> // metadata of this run, {} when none
 }
 
 interface RuntimeSnapshot {
@@ -239,6 +241,7 @@ interface RuntimeSnapshot {
 | `abortSignal` | Aborts when the user cancels or switches thread. Stop your request on it |
 | `runResponseId` | Id of the assistant message, useful to match logs with the UI |
 | `threadId` | Id of the thread the run belongs to. It comes from `AIProvider`: when no thread is open, the provider creates the id before the run starts and reports it with `onThreadChange`, see [PROVIDER.md](./PROVIDER.md#controlled-and-uncontrolled-thread-id). Send it to your backend so it knows the conversation |
+| `metadata` | Metadata of the run: the metadata of every mounted `useAIMessageMetadata`, merged with the `metadata` of `sendMessage`, which wins. `trigger.message.metadata` holds the same value, and earlier user messages in `messages` carry their own. `{}` when there is none, see [HOOKS.md](./HOOKS.md#useaimessagemetadata) |
 | `yield` | A partial snapshot while the answer grows |
 | `return` | The final snapshot when the answer ends |
 
