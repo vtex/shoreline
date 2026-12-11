@@ -13,6 +13,14 @@ vi.mock('@assistant-ui/react', () => ({
   useAuiState: () => [],
 }))
 
+vi.mock('../runtime/runtime-core', () => ({
+  getRuntimeCore: () => ({
+    messageMetadata: new Map(),
+    messageMetadataListeners: new Set(),
+    messageMetadataVersion: { current: 0 },
+  }),
+}))
+
 vi.mock('../components/provider/ai-context', () => ({
   useAIContextInternal: () => ({
     threadId: 'thread-a',
@@ -36,5 +44,27 @@ describe('useAIThread.sendMessage', () => {
         ]),
       })
     )
+  })
+
+  it('sends metadata on the message', () => {
+    append.mockClear()
+    const { result } = renderHook(() => useAIThread())
+
+    result.current.sendMessage({ text: 'Hi', metadata: { a: 1 } })
+
+    expect(append).toHaveBeenCalledWith(
+      expect.objectContaining({
+        metadata: { custom: { shorelineAISend: { a: 1 } } },
+      })
+    )
+  })
+
+  it('appends without metadata when none is given', () => {
+    append.mockClear()
+    const { result } = renderHook(() => useAIThread())
+
+    result.current.sendMessage({ text: 'Hi' })
+
+    expect(append.mock.calls[0][0]).not.toHaveProperty('metadata')
   })
 })

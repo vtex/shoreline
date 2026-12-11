@@ -48,6 +48,13 @@ export interface RuntimeRunInput {
    * reports it with `onThreadChange`.
    */
   threadId: string
+  /**
+   * Metadata of this run: the metadata of every mounted
+   * `useAIMessageMetadata`, merged with the `metadata` of `sendMessage`, which
+   * wins. `trigger.message.metadata` holds the same value. `{}` when there is
+   * none.
+   */
+  metadata: Record<string, unknown>
 }
 
 /**

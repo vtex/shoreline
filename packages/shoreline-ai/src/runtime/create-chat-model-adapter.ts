@@ -7,6 +7,7 @@ import type {
   ChatModelRunOptions,
   ChatModelRunResult,
   ThreadMessage,
+  ThreadUserMessage,
 } from '@assistant-ui/react'
 
 import type { AIMessagePart } from '../types/public'
@@ -19,6 +20,11 @@ import {
   mapThreadMessagesToAIMessages,
   mapThreadUserMessageToAIMessage,
 } from './bridge/map-from-assistant-ui'
+import {
+  mergeMetadata,
+  readCustomMetadata,
+  SEND_METADATA_KEY,
+} from './bridge/message-metadata'
 import {
   mapAIMessagePartsToContentParts,
   mapStreamStatus,
@@ -46,6 +52,29 @@ function isFailedAssistantMessage(message: ThreadMessage): boolean {
   )
 }
 
+/**
+ * Merges the metadata of the mounted screens with the send's own, records it
+ * for the user message and tells the readers. Returns the merged value.
+ */
+function recordRunMetadata(
+  message: ThreadUserMessage,
+  channel: RuntimeChannel
+): Record<string, unknown> {
+  const merged = mergeMetadata([
+    ...[...channel.metadataSources].map((source) => source.current),
+    readCustomMetadata(message.metadata?.custom, SEND_METADATA_KEY),
+  ])
+
+  if (Object.keys(merged).length > 0) {
+    channel.messageMetadata.set(message.id, merged)
+    channel.messageMetadataVersion.current += 1
+
+    for (const listener of channel.messageMetadataListeners) listener()
+  }
+
+  return merged
+}
+
 function optionsToRunInput(
   options: ChatModelRunOptions,
   channel: RuntimeChannel
@@ -54,14 +83,19 @@ function optionsToRunInput(
 
   if (!lastUser) return null
 
+  const metadata = recordRunMetadata(lastUser, channel)
+  const recorded = channel.messageMetadata
+
   return {
     messages: mapThreadMessagesToAIMessages(
-      options.messages.filter((message) => !isFailedAssistantMessage(message))
+      options.messages.filter((message) => !isFailedAssistantMessage(message)),
+      recorded
     ),
     trigger: {
       type: 'message',
-      message: mapThreadUserMessageToAIMessage(lastUser),
+      message: mapThreadUserMessageToAIMessage(lastUser, recorded),
     },
+    metadata,
     abortSignal: options.abortSignal,
     runResponseId: options.unstable_assistantMessageId ?? generateId('asst'),
     threadId: resolveThreadId(channel),

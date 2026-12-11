@@ -11,6 +11,14 @@ vi.mock('@assistant-ui/react', () => ({
   useAuiState: () => [],
 }))
 
+vi.mock('../runtime/runtime-core', () => ({
+  getRuntimeCore: () => ({
+    messageMetadata: new Map(),
+    messageMetadataListeners: new Set(),
+    messageMetadataVersion: { current: 0 },
+  }),
+}))
+
 vi.mock('../components/provider/ai-context', () => ({
   useAIContextInternal: () => ({
     threadId: 'thread-a',

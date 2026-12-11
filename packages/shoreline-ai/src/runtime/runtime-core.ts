@@ -26,6 +26,19 @@ export interface RuntimeChannel {
    * Written by the attachment adapter, read by the attachment chips.
    */
   readonly attachmentErrors: Map<string, AttachmentErrorReason>
+  /**
+   * The metadata of every mounted `useAIMessageMetadata`, in the order they
+   * registered. Each ref holds the latest value.
+   */
+  readonly metadataSources: Set<{
+    current: Record<string, unknown> | undefined
+  }>
+  /** Merged metadata of each user message, recorded when its run starts. */
+  readonly messageMetadata: Map<string, Record<string, unknown>>
+  /** Called after each write to `messageMetadata`. */
+  readonly messageMetadataListeners: Set<() => void>
+  /** Bumped on each write to `messageMetadata`. */
+  readonly messageMetadataVersion: { current: number }
 }
 
 /** The runtime returned by `useRuntime`. */
@@ -38,6 +51,10 @@ export function createRuntimeChannel(): RuntimeChannel {
     observers: new Set(),
     threadIdResolver: { current: null },
     attachmentErrors: new Map(),
+    metadataSources: new Set(),
+    messageMetadata: new Map(),
+    messageMetadataListeners: new Set(),
+    messageMetadataVersion: { current: 0 },
   }
 }
 
