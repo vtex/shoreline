@@ -25,6 +25,7 @@ import type {
   StreamStatus,
 } from '../../types/public'
 
+import { toEngineMetadata } from './message-metadata'
 import { packExtras } from './part-extras'
 
 export type AssistantContentPart = ThreadAssistantMessagePart
@@ -140,6 +141,14 @@ function mapAIMessagePartToUserContent(
   return null
 }
 
+function withMetadata(
+  metadata: Record<string, unknown> | undefined
+): Pick<ThreadMessageLike, 'metadata'> {
+  const engine = toEngineMetadata(metadata)
+
+  return engine ? { metadata: engine } : {}
+}
+
 export function mapAIMessagesToThreadMessages(
   messages: AIMessage[]
 ): ThreadMessageLike[] {
@@ -155,6 +164,7 @@ export function mapAIMessagesToThreadMessages(
         content: content.length > 0 ? content : [{ type: 'text', text: '' }],
         createdAt: new Date(message.createdAt),
         attachments: [],
+        ...withMetadata(message.metadata),
       }
     }
 
@@ -169,6 +179,7 @@ export function mapAIMessagesToThreadMessages(
         role: 'system',
         content: [{ type: 'text', text }],
         createdAt: new Date(message.createdAt),
+        ...withMetadata(message.metadata),
       }
     }
 
@@ -180,6 +191,7 @@ export function mapAIMessagesToThreadMessages(
       content: content.length > 0 ? content : [{ type: 'text', text: '' }],
       createdAt: new Date(message.createdAt),
       status: { type: 'complete', reason: 'stop' },
+      ...withMetadata(message.metadata),
     }
 
     return threadMessage

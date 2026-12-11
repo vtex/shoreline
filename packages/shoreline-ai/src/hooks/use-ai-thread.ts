@@ -50,7 +50,7 @@ export function useAIThread(): {
   )
 
   const messages: AIMessage[] = useMemo(
-    () => threadMessages.map(mapThreadMessageToAIMessage),
+    () => threadMessages.map((message) => mapThreadMessageToAIMessage(message)),
     [threadMessages]
   )
 
