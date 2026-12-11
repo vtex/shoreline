@@ -52,6 +52,7 @@ What to notice:
 - A failed request throws. An error event ends the run with `status: 'error'` and an `errorMessage`. Both reach `useAIStatus().error` and `onRunError`.
 - `debug: event` puts the raw event in the [debug panel](/guides/shoreline-ai-debug).
 - `threadId` tells the backend which conversation the run belongs to.
+- `metadata` holds what the screen (`useAIMessageMetadata`) and the send (`sendMessage({ metadata })`) added to the message, merged with the send winning. It is `{}` when there is none.
 
 ```ts
 import type { AIMessagePart, StreamTransport } from '@vtex/shoreline-ai'

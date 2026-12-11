@@ -715,3 +715,19 @@ flowchart LR
 ```
 
 Mount `<AICanvas />` alongside the thread when using canvas-mode tools. Thread layout details: [THREAD.md](./THREAD.md).
+
+## Message metadata
+
+`AIMessage.metadata` is data your app keeps with a message. It is never rendered.
+
+- **History:** the `metadata` of the messages you give to `threads.load` or `loadMessages` comes back unchanged in `useAIThread().messages`, for every role.
+- **Sent messages:** a user message shows the metadata it was sent with, from [`useAIMessageMetadata`](./HOOKS.md#useaimessagemetadata) and `sendMessage({ metadata })`, as soon as its run starts. If a send fails before its run starts, a message sent from the composer has no metadata.
+- **Answers:** an assistant message produced by a run has no `metadata`. Before this, the field held internal data of the chat.
+
+A screen can restore its context from the latest user message that carries it:
+
+```ts
+const { messages } = useAIThread()
+const last = messages.findLast((m) => m.role === 'user' && m.metadata?.cms)
+```
+

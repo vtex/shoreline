@@ -56,6 +56,12 @@ sendMessage({
 })
 ```
 
+With metadata for this message only. It is merged with the metadata of [`useAIMessageMetadata`](#useaimessagemetadata) and wins on a shared key:
+
+```ts
+sendMessage({ text: 'Show more', metadata: { source: 'suggestion' } })
+```
+
 ### Multi-thread flow
 
 With a `threads.load` method, switching is one call: the provider loads the history when you call `switchThread`, controlled or not:
@@ -76,6 +82,24 @@ loadMessages(history)
 ```
 
 `switchThread` cancels the active run (runs do not continue in the background), clears the thread and updates `threadId`. When the provider has a `threads.load`, it fetches the thread and fills it for you, so you do not call `loadMessages`. If you switch again before the load ends, the late result is ignored. `createThread` never calls `threads.load`, and neither does the id the provider creates when the first message is sent with no thread open. Without `threads.load`, fetch the history yourself and call `loadMessages`.
+
+## `useAIMessageMetadata()`
+
+Adds metadata to every message sent while the calling component is mounted, from the composer or from `sendMessage`. Use it for the context of a screen, such as the page a content editor is on:
+
+```tsx
+function ContentThread({ store, branch, page, locale }: ContentContext) {
+  useAIMessageMetadata({ cms: { store, branch, page, locale } })
+
+  return <AIThread>{/* … */}</AIThread>
+}
+```
+
+- The value is read when a message is sent, so passing a new object on each render is fine.
+- Unmounting the component stops it from applying.
+- Merge rule: `{ ...first, …, ...last, ...sendMetadata }`, on top-level keys only. When several components call it, a later one wins on a shared key. The `metadata` of `sendMessage` wins over all of them, and a send that passes `cms` replaces the whole `cms` object.
+- The transport receives the merged value as `input.metadata` (see [RUNTIME.md](./RUNTIME.md#streamtransport)), and the user message shows it as `metadata` in `useAIThread().messages`.
+- Rerunning a message (reload or edit) keeps the `metadata` of its `sendMessage` and reads the screen value again, so a rerun after the screen changed sends the new context.
 
 ## `useAIComposer()`
 
