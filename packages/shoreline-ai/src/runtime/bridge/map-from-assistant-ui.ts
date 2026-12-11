@@ -21,6 +21,12 @@ import type {
   ToolStatus,
 } from '../../types/public'
 
+import {
+  MESSAGE_METADATA_KEY,
+  type RecordedMetadata,
+  readCustomMetadata,
+  SEND_METADATA_KEY,
+} from './message-metadata'
 import { readExtras } from './part-extras'
 
 /**
@@ -85,7 +91,8 @@ function mapAttachmentContentToResource(
 }
 
 export function mapThreadUserMessageToAIMessage(
-  message: ThreadUserMessage
+  message: ThreadUserMessage,
+  recorded?: RecordedMetadata
 ): AIMessage {
   const parts: AIMessagePart[] = []
 
@@ -105,11 +112,18 @@ export function mapThreadUserMessageToAIMessage(
     }
   }
 
+  const custom = message.metadata?.custom
+  const metadata =
+    recorded?.get(message.id) ??
+    readCustomMetadata(custom, MESSAGE_METADATA_KEY) ??
+    readCustomMetadata(custom, SEND_METADATA_KEY)
+
   return {
     id: message.id,
     role: 'user',
     parts,
     createdAt: message.createdAt.toISOString(),
+    ...(metadata && { metadata }),
   }
 }
 
@@ -179,10 +193,18 @@ function mapContentPartsToAIMessageParts(
     .filter((p): p is AIMessagePart => p !== null)
 }
 
-export function mapThreadMessageToAIMessage(message: ThreadMessage): AIMessage {
+export function mapThreadMessageToAIMessage(
+  message: ThreadMessage,
+  recorded?: RecordedMetadata
+): AIMessage {
   if (message.role === 'user') {
-    return mapThreadUserMessageToAIMessage(message)
+    return mapThreadUserMessageToAIMessage(message, recorded)
   }
+
+  const metadata = readCustomMetadata(
+    message.metadata?.custom,
+    MESSAGE_METADATA_KEY
+  )
 
   return {
     id: message.id,
@@ -192,12 +214,15 @@ export function mapThreadMessageToAIMessage(message: ThreadMessage): AIMessage {
       message.createdAt instanceof Date
         ? message.createdAt.toISOString()
         : new Date().toISOString(),
-    metadata: message.metadata,
+    ...(metadata && { metadata }),
   }
 }
 
 export function mapThreadMessagesToAIMessages(
-  messages: readonly ThreadMessage[]
+  messages: readonly ThreadMessage[],
+  recorded?: RecordedMetadata
 ): AIMessage[] {
-  return messages.map(mapThreadMessageToAIMessage)
+  return messages.map((message) =>
+    mapThreadMessageToAIMessage(message, recorded)
+  )
 }
