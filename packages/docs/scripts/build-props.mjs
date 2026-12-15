@@ -187,6 +187,9 @@ async function main() {
     singleQuote: true,
   })
 
+  // Plain JSON copy for Node scripts (scripts/build-llms.mjs) that can't import TS.
+  fse.outputJsonSync(`${outputDirectory}/index.json`, refs)
+
   fse.outputFile(`${outputDirectory}/${outputFile}`, formattedTsCode, (err) => {
     if (err) {
       console.log(err)

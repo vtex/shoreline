@@ -1,5 +1,5 @@
 // Copies the Horizon stylesheet to `public/themes/` so the docs theme switch
-// can load it on demand. Sunrise stays bundled through `pages/_app.tsx`.
+// can load it on demand. Sunrise stays bundled through `app/layout.tsx`.
 import { copyFileSync, mkdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
@@ -14,7 +14,7 @@ const outDir = path.join(docsRoot, 'public/themes')
 
 mkdirSync(outDir, { recursive: true })
 
-const source = require.resolve('@vtex/shoreline/themes/horizon/unlayered')
+const source = require.resolve('@vtex/shoreline/themes/horizon')
 const target = path.join(outDir, 'horizon.css')
 
 copyFileSync(source, target)

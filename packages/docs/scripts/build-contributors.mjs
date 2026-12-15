@@ -8,7 +8,7 @@ import { format } from 'prettier'
 config()
 
 const statsOutputDirectory = `${path.dirname('')}/__contributions__`
-const contributorsOutputDirectory = `${path.dirname('')}/pages/guides/contributor`
+const contributorsOutputDirectory = `${path.dirname('')}/content/guides/contributor`
 const VTEX_ORG = 'vtex'
 const REPO_NAME = 'shoreline'
 const token = process.env.VTEX_GITHUB_BOT_TOKEN

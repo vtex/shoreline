@@ -1,0 +1,18 @@
+---
+asIndexPage: true
+---
+
+# Compose
+
+<ComponentDescription name="compose" />
+
+```jsx
+function Button({ asChild, ...props }) {
+  const Composition = asChild ? Compose : "button";
+  return <Composition {...props} />;
+}
+```
+
+## Optional props
+
+<PropsDocs name="compose" />

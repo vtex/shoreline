@@ -1,3 +1,5 @@
+'use client'
+
 import { useDocsTheme } from './docs-theme'
 import type { DocsTheme } from './docs-theme'
 import styles from './theme-switch.module.css'

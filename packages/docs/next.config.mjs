@@ -1,8 +1,8 @@
 import nextra from 'nextra'
 
 const withNextra = nextra({
-  theme: 'nextra-theme-docs',
-  themeConfig: './theme.config.tsx',
+  // Pagefind indexes the page text; code samples only add noise to results.
+  search: { codeblocks: false },
 })
 
 export default withNextra({

@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { DatePicker } from '@vtex/shoreline'
-import { getLocalTimeZone, today } from '@vtex/shoreline/src/components/utils'
+import { DatePicker, getLocalTimeZone, today } from '@vtex/shoreline'
 
 export function DefaultDatePicker() {
   return <DatePicker />

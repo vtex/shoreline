@@ -1,3 +1,5 @@
+'use client'
+
 import { createContext, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ThemeProvider } from '@vtex/shoreline'
@@ -30,7 +32,7 @@ function readStoredTheme(): DocsTheme {
 
 /**
  * Lets readers preview the docs in Sunrise or Horizon. Sunrise is bundled by
- * `_app.tsx`; Horizon is loaded on demand from `public/themes/horizon.css`
+ * `app/layout.tsx`; Horizon is loaded on demand from `public/themes/horizon.css`
  * (copied by `scripts/copy-themes.mjs`) and layered on top of it. Shoreline's
  * `ThemeProvider` only switches once the Horizon stylesheet has loaded, so
  * its CSS check never sees a mismatch.
