@@ -20,7 +20,7 @@
     "pagefind": "^1.4.0"
   },
   "dependencies": {
-    "@next/third-parties": "^15.0.0",
+    "@next/third-parties": "^15.5.29",
     "@octokit/graphql": "^8.1.1",
     "@sentry/nextjs": "^8.35.0",
     "@tanstack/react-table": "8.17.3",
@@ -30,7 +30,7 @@
     "@vtex/shoreline-utils": "workspace:*",
     "fs-extra": "11.2.0",
     "google": "link:@next/third-parties/google",
-    "next": "15.0.7",
+    "next": "15.5.29",
     "nextra": "^4.6.1",
     "nextra-theme-docs": "^4.6.1",
     "prettier": "^3.3.3",
