@@ -104,8 +104,7 @@
   "pnpm": {
     "overrides": {
       "nextra>zod": "4.3.6",
-      "nextra-theme-docs>zod": "4.3.6",
-      "next>postcss": "8.5.23"
+      "nextra-theme-docs>zod": "4.3.6"
     }
   }
 }

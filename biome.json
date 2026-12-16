@@ -12,6 +12,7 @@
       "packages/docs/__props__/*",
       "packages/docs/public/themes/*",
       "packages/docs/public/_pagefind/*",
+      "packages/docs/next-env.d.ts",
       ".claude",
       ".next",
       "dist",
