@@ -12,7 +12,7 @@
     "gen:props": "node ./scripts/build-props.mjs",
     "gen:contributors": "node ./scripts/build-contributors.mjs",
     "gen:llms": "node ./scripts/build-llms.mjs",
-    "gen:search": "pagefind --site .next/server/app --output-path public/_pagefind"
+    "gen:search": "node ./scripts/build-search.mjs"
   },
   "devDependencies": {
     "@types/fs-extra": "11.0.4",
