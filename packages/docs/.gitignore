@@ -9,3 +9,17 @@ public/themes/
 
 # auto-generated props
 __props__/
+# LLM-readable copy of the docs (scripts/build-llms.mjs)
+public/llms.txt
+public/llms-full.txt
+public/llms-*.txt
+public/sitemap.xml
+public/index.md
+public/components.md
+public/components/
+public/foundations.md
+public/foundations/
+public/guides/
+
+# Pagefind search index (postbuild)
+public/_pagefind/

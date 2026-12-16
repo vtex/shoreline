@@ -1,3 +1,5 @@
+'use client'
+
 import { useState } from 'react'
 import type { ComponentPropsWithoutRef, ComponentType } from 'react'
 import type { CSSProperties } from '@vtex/shoreline-utils'

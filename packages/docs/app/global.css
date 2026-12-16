@@ -1,0 +1,49 @@
+/**
+ * Nextra Overrides
+ */
+
+h2.nx-border-b {
+  border: none;
+}
+
+input:focus-visible,
+button:focus-visible {
+  --tw-ring-shadow: 0 !important;
+  --tw-ring-offset-shadow: 0 !important;
+  --tw-ring-opacity: 0 !important;
+}
+
+/**
+ * Typography: balanced headings, no orphans in body copy.
+ * Progressive enhancement; browsers without support keep the default wrapping.
+ */
+article :is(h1, h2, h3, h4) {
+  text-wrap: balance;
+}
+
+article :is(p, li, blockquote) {
+  text-wrap: pretty;
+}
+
+/**
+ * Vertical rhythm.
+ * Nextra 4 spaces prose blocks 1.25em apart and gives headings a tight
+ * line-height. The Shoreline docs were designed with 1.5rem between blocks
+ * and 1.5 line-height on headings, so restore both. The selectors match only
+ * elements rendered by Nextra, so our own components keep their spacing.
+ */
+article .x\:not-first\:mt-\[1\.25em\]:not(:first-child) {
+  margin-top: 1.5rem;
+}
+
+article :is(h1, h2, h3, h4, h5, h6).x\:tracking-tight {
+  line-height: 1.5;
+}
+
+/**
+ * Nextra 4 pads full-layout pages by 48px on the sides. On the landing page,
+ * use 24px so the content lines up with the logo in the navbar.
+ */
+article:has([data-landing-hero]) {
+  padding: 0 24px 32px;
+}

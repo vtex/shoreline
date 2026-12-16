@@ -4,20 +4,23 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "npm run gen:themes && npm run gen:examples && npm run gen:props && next dev",
-    "build-docs": "npm --prefix ../../ run build && npm run gen:contributors && npm run gen:themes && npm run gen:examples && npm run gen:props && next build",
+    "dev": "npm run gen:themes && npm run gen:examples && npm run gen:props && npm run gen:llms && next dev",
+    "build-docs": "npm --prefix ../../ run build && npm run gen:contributors && npm run gen:themes && npm run gen:examples && npm run gen:props && npm run gen:llms && next build && npm run gen:search",
     "start": "next start",
     "gen:themes": "node ./scripts/copy-themes.mjs",
     "gen:examples": "node ./scripts/build-examples.mjs",
     "gen:props": "node ./scripts/build-props.mjs",
-    "gen:contributors": "node ./scripts/build-contributors.mjs"
+    "gen:contributors": "node ./scripts/build-contributors.mjs",
+    "gen:llms": "node ./scripts/build-llms.mjs",
+    "gen:search": "node ./scripts/build-search.mjs"
   },
   "devDependencies": {
     "@types/fs-extra": "11.0.4",
-    "@types/node": "20.14.9"
+    "@types/node": "20.14.9",
+    "pagefind": "^1.4.0"
   },
   "dependencies": {
-    "@next/third-parties": "^15.0.0",
+    "@next/third-parties": "^16.5.2",
     "@octokit/graphql": "^8.1.1",
     "@sentry/nextjs": "^8.35.0",
     "@tanstack/react-table": "8.17.3",
@@ -27,9 +30,9 @@
     "@vtex/shoreline-utils": "workspace:*",
     "fs-extra": "11.2.0",
     "google": "link:@next/third-parties/google",
-    "next": "15.0.7",
-    "nextra": "^3.0.15",
-    "nextra-theme-docs": "^3.0.15",
+    "next": "16.5.2",
+    "nextra": "^4.6.1",
+    "nextra-theme-docs": "^4.6.1",
     "prettier": "^3.3.3",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

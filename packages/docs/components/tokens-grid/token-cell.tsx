@@ -1,3 +1,5 @@
+'use client'
+
 import type { ComponentPropsWithoutRef } from 'react'
 import { useClipboard } from '../hooks/use-clipboard'
 import { Cell } from './cell'

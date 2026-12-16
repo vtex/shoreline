@@ -100,5 +100,11 @@
   "dependencies": {
     "@storybook/test": "^8.6.15",
     "dotenv": "^16.4.5"
+  },
+  "pnpm": {
+    "overrides": {
+      "nextra>zod": "4.3.6",
+      "nextra-theme-docs>zod": "4.3.6"
+    }
   }
 }

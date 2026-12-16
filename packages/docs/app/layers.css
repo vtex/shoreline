@@ -1,0 +1,16 @@
+/*
+ * Cascade order for the docs site. Nextra 4 ships Tailwind 4 layers (theme,
+ * base, components, utilities); Shoreline ships sl-* layers. Declared here,
+ * before any stylesheet, so that:
+ * - the Shoreline reset overrides the Tailwind preflight (base),
+ * - Shoreline components override Tailwind base and components,
+ * - Nextra utilities still style the Markdown (headings, lists, tables).
+ */
+@layer theme,
+  base,
+  sl-reset,
+  sl-base,
+  sl-tokens,
+  components,
+  sl-components,
+  utilities;

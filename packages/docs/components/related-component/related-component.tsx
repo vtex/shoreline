@@ -1,3 +1,5 @@
+'use client'
+
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 import NextLink from 'next/link'
 import { cx } from '@vtex/shoreline-utils'

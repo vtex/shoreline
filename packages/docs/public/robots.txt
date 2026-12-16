@@ -1,0 +1,6 @@
+# Shoreline docs: crawlers, search engines and AI agents are welcome.
+# A Markdown copy of every page lives at <page-url>.md, indexed by /llms.txt.
+User-agent: *
+Allow: /
+
+Sitemap: https://shoreline.vtex.com/sitemap.xml
