@@ -1,0 +1,38 @@
+# AIMarkdownTable
+
+<ComponentDescription>A table of markdown: a scroll wrapper around the Shoreline Table. A wide table scrolls inside the wrapper.</ComponentDescription>
+
+```tsx
+<AIMarkdownTable>
+  <AIMarkdownTableHeader>
+    <AIMarkdownTableRow>
+      <AIMarkdownTableHeaderCell>Order</AIMarkdownTableHeaderCell>
+    </AIMarkdownTableRow>
+  </AIMarkdownTableHeader>
+  <AIMarkdownTableBody>
+    <AIMarkdownTableRow>
+      <AIMarkdownTableCell>1042</AIMarkdownTableCell>
+    </AIMarkdownTableRow>
+  </AIMarkdownTableBody>
+</AIMarkdownTable>
+```
+
+Used by itself, `AIMarkdownTable` gets the number of columns from the `node` prop, so build tables through `AIMarkdown`. The count comes from the markdown tree and not from the children, so replacing `thead` or `tr` through `components` does not break the columns.
+
+The wrapper is a `div` with `role="region"`. It can take focus, so the table can be scrolled with the keyboard, and it is named after the first header row. It has these two things always, not only when the table overflows.
+
+The Shoreline `Table` is a grid. Inside the wrapper it is `max-content` wide with a minimum of 100%, and its columns are `minmax(min-content, auto)`: a column fits its content and shares extra room evenly. The text of a cell is limited to `20rem`; the limit is on the content wrapper, not on the cell, so the cell always fills its column.
+
+## Optional props
+
+<PropsDocs name="ai-markdown-table" />
+
+Its props and `ref` are the ones of the wrapper `div`, not of a `table`. It also accepts `node`, the syntax tree node that the renderer passes. It is never put in the DOM.
+
+## Styling
+
+| Attribute | Region |
+|-----------|--------|
+| `[data-sl-ai-markdown-table]` | The scroll wrapper |
+
+The variables that change it are in [AIMarkdown](/components/ai-markdown#css-variables).

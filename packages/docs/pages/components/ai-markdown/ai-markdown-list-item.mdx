@@ -1,0 +1,26 @@
+# AIMarkdownListItem
+
+<ComponentDescription>A list item of markdown. Its content sits in a Shoreline Text block, so paragraphs and nested lists are valid children.</ComponentDescription>
+
+```tsx
+<AIMarkdownListItem>Review the late orders</AIMarkdownListItem>
+```
+
+The `li` holds one inner `div` that is a Shoreline `Text`. Bare text, paragraphs of a loose list and nested lists all go inside it. The font of the item follows `--sl-ai-markdown-text-font`.
+
+A task item (the `task-list-item` class that `remark-gfm` adds) has `data-task`. The item keeps its bullet. The checkbox sits inline after the bullet, centered on the first line of the text, with `--sl-space-2` before the text; later lines start under the checkbox, and a nested list is below the text.
+
+## Optional props
+
+<PropsDocs name="ai-markdown-list-item" />
+
+`AIMarkdownListItem` accepts the props of `li` and forwards its `ref` to it. It also accepts `node`, the syntax tree node that the renderer passes. It is never put in the DOM.
+
+## Styling
+
+| Attribute | Region |
+|-----------|--------|
+| `[data-sl-ai-markdown-list-item]` | The `li`. A task item has `data-task` |
+| `[data-sl-ai-markdown-list-item-content]` | The inner block with the content. It also has the Shoreline `data-sl-text` attribute |
+
+The variables that change it are in [AIMarkdown](/components/ai-markdown#css-variables).

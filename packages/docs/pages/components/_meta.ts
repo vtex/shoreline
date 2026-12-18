@@ -62,4 +62,13 @@ export default {
   flex: 'Flex',
   grid: 'Grid',
   stack: 'Stack',
+
+  ShorelineAI: { type: 'separator', title: 'Shoreline AI' },
+  'ai-composer': 'AIComposer',
+  'ai-markdown': 'AIMarkdown',
+  'ai-messages': 'AIMessages',
+  'ai-reasoning': 'AIReasoning',
+  'ai-thinking-indicator': 'AIThinkingIndicator',
+  'ai-thread': 'AIThread',
+  'ai-working-mark': 'AIWorkingMark',
 }

@@ -1,0 +1,23 @@
+@layer sl-components {
+  [data-sl-ai-canvas] {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  [data-sl-ai-canvas-body] {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
+@layer sl-components {
+  [data-sl-ai-tool-loading] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--sl-space-4);
+  }
+}
