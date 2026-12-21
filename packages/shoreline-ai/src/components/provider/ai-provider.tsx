@@ -18,6 +18,7 @@ import { AssistantRuntimeProvider } from '@assistant-ui/react'
 import type { RunObserver } from '../../runtime/run-observer'
 import { getRuntimeCore } from '../../runtime/runtime-core'
 import { loadThreadMessages } from '../../runtime/load-thread-messages'
+import { resumeThreadRun } from '../../runtime/resume-run'
 import type {
   AICanvasTarget,
   AIToolErrorHandler,
@@ -143,6 +144,19 @@ export type AIProviderProps = AIProviderOptions &
 
 const EMPTY_TOOLKIT: AIToolkit = {}
 
+/**
+ * The resume of a run in a thread that just opened:
+ * - `probing`: waiting for `resumeRun` of the transport.
+ * - `running`: the resumed run is attached to the thread.
+ * - `reloading`: the resumed run ended by itself and `threads.load` runs
+ *   again to replace the messages.
+ */
+interface ResumeProbe {
+  threadId: string
+  controller: AbortController
+  phase: 'probing' | 'running' | 'reloading'
+}
+
 const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
   function AIProviderInner(props, ref) {
     const {
@@ -205,6 +219,10 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
     // Aborts the `threads.load` call of the current open request.
     const openController = useRef<AbortController | null>(null)
 
+    // The resume of the thread that opened last. Its controller aborts the
+    // probe, the resumed run and the reload after it.
+    const resumeProbe = useRef<ResumeProbe | null>(null)
+
     // False after unmount, so a late `threads.load` result cannot write into
     // a runtime that outlives the provider. It is a flag and not a reset of
     // `openRequest`: under StrictMode the effects run twice and the controlled
@@ -219,8 +237,106 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
       }
     }, [])
 
+    // Attaches the thread `id` to a run still going on in the backend, if
+    // the transport has one. When the resumed run ends by itself, the
+    // messages are replaced with a fresh `threads.load`. An abort (a stop, a
+    // thread switch, another run, an unmount) does not reload.
+    const resumeOpenThread = useCallback(
+      (id: string) => {
+        resumeProbe.current?.controller.abort()
+
+        const controller = new AbortController()
+        const probe: ResumeProbe = {
+          threadId: id,
+          controller,
+          phase: 'probing',
+        }
+
+        resumeProbe.current = probe
+
+        const isCurrent = () =>
+          resumeProbe.current === probe &&
+          isMounted.current &&
+          !controller.signal.aborted &&
+          activeThreadId.current === id
+
+        const settle = () => {
+          if (resumeProbe.current === probe) resumeProbe.current = null
+        }
+
+        const run = async () => {
+          let outcome: Awaited<ReturnType<typeof resumeThreadRun>>
+
+          try {
+            outcome = await resumeThreadRun(
+              runtime,
+              { threadId: id, abortSignal: controller.signal },
+              {
+                onAttach: () => {
+                  probe.phase = 'running'
+                },
+              }
+            )
+          } catch (cause) {
+            // The probe failed: reported as a failed run, the history stays.
+            if (!isCurrent()) return
+
+            settle()
+
+            const failure = toAIThreadError('run', cause)
+
+            setRunError(failure)
+
+            try {
+              onRunErrorRef.current?.(failure)
+            } catch {
+              // A failing user callback must not break the thread.
+            }
+
+            return
+          }
+
+          const load = threadsRef.current?.load
+
+          // Only a run that ended by itself reloads. A failed run keeps its
+          // parts on screen.
+          if (outcome !== 'ended' || !load || !isCurrent()) {
+            settle()
+            return
+          }
+
+          probe.phase = 'reloading'
+
+          let messages: Awaited<ReturnType<typeof load>>
+
+          try {
+            messages = await load(id, { signal: controller.signal })
+          } catch {
+            // The resumed message stays as it is.
+            settle()
+            return
+          }
+
+          if (!isCurrent()) return
+
+          settle()
+
+          const { thread } = getRuntimeCore(runtime).engine
+
+          if (thread.getState().isRunning) return
+
+          thread.reset([])
+          if (messages.length > 0) loadThreadMessages(runtime, messages)
+        }
+
+        void run()
+      },
+      [runtime]
+    )
+
     // Clears the open state and, when `id` is set and there is a
-    // `threads.load`, loads the messages of that thread.
+    // `threads.load`, loads the messages of that thread. Then it resumes a
+    // run in progress in that thread.
     const openThreadMessages = useCallback(
       (id: string | null) => {
         const load = threadsRef.current?.load
@@ -228,10 +344,13 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
         setError(null)
         openController.current?.abort()
         openController.current = null
+        resumeProbe.current?.controller.abort()
+        resumeProbe.current = null
 
         if (!id || !load) {
           openRequest.current = null
           setIsOpeningThread(false)
+          if (id) resumeOpenThread(id)
           return
         }
 
@@ -246,6 +365,7 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
           .then((messages) => {
             if (openRequest.current !== request || !isMounted.current) return
             if (messages.length > 0) loadThreadMessages(runtime, messages)
+            resumeOpenThread(id)
           })
           .catch((cause) => {
             if (openRequest.current !== request || !isMounted.current) return
@@ -257,20 +377,30 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
             setIsOpeningThread(false)
           })
       },
-      [runtime]
+      [runtime, resumeOpenThread]
     )
 
-    // Aborts the pending `load` on unmount. Under StrictMode the effects run
-    // twice: the remount opens the thread again, as its call was aborted.
+    // Aborts the pending `load` and the resume on unmount. Under StrictMode
+    // the effects run twice: the remount opens the thread again, or probes
+    // again, as its call was aborted.
     useEffect(() => {
+      const probe = resumeProbe.current
+
       if (openRequest.current && openController.current?.signal.aborted) {
         openThreadMessages(activeThreadId.current)
+      } else if (
+        probe?.phase === 'probing' &&
+        probe.controller.signal.aborted &&
+        probe.threadId === activeThreadId.current
+      ) {
+        resumeOpenThread(probe.threadId)
       }
 
       return () => {
         openController.current?.abort()
+        resumeProbe.current?.controller.abort()
       }
-    }, [openThreadMessages])
+    }, [openThreadMessages, resumeOpenThread])
 
     // The one way the thread changes: it clears the run error and the
     // messages, then loads the new thread when `load` is set.
@@ -382,6 +512,16 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
       const runThreads = new Map<string, string>()
       const observer: RunObserver = {
         onRunStart: (run) => {
+          // Another run (a send, an edit, a reload) takes the thread: the
+          // pending probe or reload of a resume is dropped. The resumed run
+          // itself starts in the `running` phase.
+          const probe = resumeProbe.current
+
+          if (probe && probe.phase !== 'running') {
+            probe.controller.abort()
+            resumeProbe.current = null
+          }
+
           runThreads.set(run.runId, run.threadId)
           setRunError(null)
           debugObserver?.onRunStart(run)

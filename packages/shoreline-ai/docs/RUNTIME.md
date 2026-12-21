@@ -320,6 +320,25 @@ interface RuntimeCancelInput {
 | `resumeRun` | Called with the id of a thread that opens, to ask whether a run is still going on for it in your backend. Return a generator with the same shape as `run` to attach to that run, or `null` when there is none. The snapshots fill a new assistant message after the last message of the thread, and the run follows the [failure](#failure) and [cancel](#cancel) rules of `run`. The id of that message is made by the package, never taken from your backend: report your id as `messageId` in the snapshots. Nothing is attached while another run is in progress in the thread |
 | `cancelRun` | Called to cancel a run in your backend. Resolve when the cancel is confirmed, reject when it cannot be confirmed. `runResponseId` is informational: if your backend cancels by its own run id, keep that id in the transport, keyed by `threadId` |
 
+#### Resume a run
+
+**When it is called.** `AIProvider` calls `resumeRun` once each time a thread opens by id (`switchThread`, or a controlled `threadId` the provider did not send): after `threads.load` resolves and its messages are on screen, or right after the thread opens when there is no `threads.load`. It is not called for a new empty thread (`createThread`, or the id made for a first message), and not when `threads.load` rejects. A `threads.load` result that arrives after the user opened another thread is dropped, and `resumeRun` is not called for that thread.
+
+**While it is pending.** The thread is not busy: the user can type and send. `abortSignal` aborts when the user sends a message (or any other run starts), switches thread, or the provider unmounts. A generator that arrives after that is closed without being read. After the run is attached, `abortSignal` also stops it when the user switches thread or the provider unmounts.
+
+**What it returns.** `null` when no run is going on: nothing changes. A generator: the thread is busy, the status is `'submitted'` then `'streaming'`, and the snapshots fill a new assistant message after the last message, as for a live run. `onRunEnd` is called when it ends.
+
+**How it ends.**
+
+| End | What happens |
+|-----|--------------|
+| The generator returns a final snapshot (`ready` or `error`) | The provider calls `threads.load(threadId)` once more and replaces the messages of the thread with its result. Nothing is merged by id. Without `threads.load`, the resumed message stays as it is |
+| The generator throws | The run fails as described in [Failure](#failure): the parts already received stay, nothing is loaded again |
+| The user stops the run or switches thread | The partial message stays, nothing is loaded again. Call `loadMessages` from `useAIThread()` if you want the saved history |
+| `resumeRun` rejects | Handled as a failed run: `useAIStatus().error` is `{ type: 'run', message, code? }` and `onRunError` is called. The loaded history stays and the thread is not busy |
+
+**Who decides that the history is complete.** The package loads again only once and has no retry. If your backend saves the final answer a little after the run ends, make `threads.load` wait or retry until the answer is saved.
+
 ## `useRuntime`
 
 ```ts

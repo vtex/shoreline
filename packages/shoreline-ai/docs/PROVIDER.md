@@ -91,6 +91,10 @@ Rules:
 - Every method gets an optional `{ signal }`. The provider aborts the `load` signal when you switch to another thread and on unmount, and the `list` and `archive` signals on unmount. Pass it to `fetch` to cancel the request. A late result of an aborted call is ignored, and its rejection does not set an error.
 - `list` loads once when the provider mounts, and again when you call `refresh` from `useAIThreadList`. An adapter that appears after the provider mounted is not loaded by itself: call `refresh`.
 
+### Resuming a run when a thread opens
+
+When the transport has `resumeRun`, the provider asks it for a run still going on in the backend each time a thread opens by id: after `load` resolves, or right after the thread opens when there is no `load`. It does not ask for a new empty thread. While it asks, the thread is not busy, and a send, a thread switch or an unmount drops the answer. A run it gets streams into the thread as a live run. When that run ends by itself, the provider calls `load` once more and replaces the messages with the saved history; when the user stops it or switches thread, the partial message stays. A `resumeRun` that rejects is reported as a failed run (`onRunError`, `useAIStatus().error`) and the history stays. See [Resume a run](./RUNTIME.md#resume-a-run).
+
 ## `onRunError`
 
 `onRunError(error)` is called once when a run fails, with `{ type: 'run', message }`. Use it for side effects such as a toast or a log. It is not called when the user cancels. If your callback throws, the error is ignored and the run is not affected. To show the error in the UI, read `useAIStatus().error` instead, see [HOOKS.md](./HOOKS.md#useaistatus).

@@ -61,15 +61,28 @@ function transportWith(
   }
 }
 
-/** Opens the thread `t1` with `history` and gives its runtime. */
+/**
+ * Opens the thread `t1` with `history` and gives its runtime. The probe the
+ * provider makes when the thread opens resolves `null`, so each test drives
+ * `resumeThreadRun` by itself.
+ */
 async function setup(transport: StreamTransport, history = HISTORY) {
   const threads = threadsWith(history)
 
   const holder: { runtime: AIRuntime | null } = { runtime: null }
+  const gate = { open: false }
+  const { resumeRun } = transport
+  const gated: StreamTransport = {
+    ...transport,
+    ...(resumeRun && {
+      resumeRun: (input) =>
+        gate.open ? resumeRun.call(transport, input) : Promise.resolve(null),
+    }),
+  }
 
   function Harness({ children }: { children: ReactNode }) {
     const built = useMemo(
-      () => createRuntimeBuilder().transport(transport).build(),
+      () => createRuntimeBuilder().transport(gated).build(),
       []
     )
     const runtime = useRuntime(built)
@@ -91,6 +104,10 @@ async function setup(transport: StreamTransport, history = HISTORY) {
   await waitFor(() =>
     expect(rendered.result.current.thread.messages).toHaveLength(history.length)
   )
+  // The provider probes right after the history is applied.
+  await act(async () => {})
+
+  gate.open = true
 
   const runtime = holder.runtime as AIRuntime
   const observer: RunObserver = {
@@ -525,6 +542,45 @@ describe('resumeThreadRun', () => {
       'again',
       'live done',
     ])
+  })
+
+  it('calls onAttach once before the run starts, and not for a dropped probe', async () => {
+    const order: string[] = []
+    const transport = transportWith(async () =>
+      // biome-ignore lint/correctness/useYield: ends right away
+      (async function* () {
+        return { parts: text('done'), status: 'ready' as const }
+      })()
+    )
+    const { runtime, observer } = await setup(transport)
+
+    vi.mocked(observer.onRunStart).mockImplementation(() => {
+      order.push('start')
+    })
+
+    await act(async () => {
+      await resumeThreadRun(
+        runtime,
+        { threadId: 't1', abortSignal: new AbortController().signal },
+        { onAttach: () => order.push('attach') }
+      )
+    })
+
+    expect(order).toEqual(['attach', 'start'])
+
+    const aborted = new AbortController()
+    const onAttach = vi.fn()
+
+    aborted.abort()
+
+    const outcome = await resumeThreadRun(
+      runtime,
+      { threadId: 't1', abortSignal: aborted.signal },
+      { onAttach }
+    )
+
+    expect(outcome).toBe('aborted')
+    expect(onAttach).not.toHaveBeenCalled()
   })
 
   it('a late abort does not relabel a run that already ended', async () => {

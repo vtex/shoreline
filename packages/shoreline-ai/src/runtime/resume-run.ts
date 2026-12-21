@@ -67,10 +67,15 @@ function closeUnread(
  * runtime. A generator that throws ends the run as failed (parts kept) and
  * resolves `'failed'`. Nothing is resumed while the thread is already
  * running. Rejects only when `resumeRun` of the transport rejects.
+ *
+ * `options.onAttach` is called once, right before the run attaches to the
+ * thread (after the probe gave a generator that is not dropped). A caller
+ * uses it to tell its own run start from the start of another run.
  */
 export async function resumeThreadRun(
   runtime: AIRuntime,
-  input: RuntimeResumeInput
+  input: RuntimeResumeInput,
+  options: { onAttach?: () => void } = {}
 ): Promise<ResumeOutcome> {
   const core = getRuntimeCore(runtime)
   const { transport, engine } = core
@@ -140,6 +145,8 @@ export async function resumeThreadRun(
       yield { status: { type: 'incomplete', reason: 'cancelled' } }
     }
   }
+
+  options.onAttach?.()
 
   try {
     // The engine returns the promise of the run, though its type says void.
