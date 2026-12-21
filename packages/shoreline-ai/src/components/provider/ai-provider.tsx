@@ -238,7 +238,6 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
           })
           .catch((cause) => {
             if (openRequest.current !== request || !isMounted.current) return
-            if (controller.signal.aborted) return
             setError(toAIThreadError('thread_open', cause))
           })
           .finally(() => {

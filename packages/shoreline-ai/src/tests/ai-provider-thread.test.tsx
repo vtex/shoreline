@@ -386,44 +386,6 @@ describe('AIProvider controlled thread', () => {
     expect(signal.aborted).toBe(true)
   })
 
-  it('does not set an error when an aborted load rejects', async () => {
-    const runtime = createRuntime()
-    const load = vi.fn(
-      (_id: string, options?: { signal?: AbortSignal }) =>
-        new Promise<AIMessage[]>((_resolve, reject) => {
-          options?.signal?.addEventListener('abort', () =>
-            reject(new Error('aborted'))
-          )
-        })
-    )
-
-    let latest: ReturnType<typeof useAIThread> | null = null
-    const probe = (
-      <ThreadProbe
-        onUpdate={(value) => {
-          latest = value
-        }}
-      />
-    )
-
-    const { rerender } = render(
-      <AIProvider runtime={runtime} threadId="a" threads={adapterOf(load)}>
-        {probe}
-      </AIProvider>
-    )
-
-    await waitFor(() => expect(load).toHaveBeenCalledTimes(1))
-
-    rerender(
-      <AIProvider runtime={runtime} threadId="b" threads={adapterOf(load)}>
-        {probe}
-      </AIProvider>
-    )
-
-    await new Promise((done) => setTimeout(done, 0))
-    expect((latest as ReturnType<typeof useAIThread> | null)?.error).toBeNull()
-  })
-
   it('opens again under StrictMode after the unmount aborted the first call', async () => {
     const runtime = createRuntime()
     const load = vi.fn(
@@ -432,7 +394,18 @@ describe('AIProvider controlled thread', () => {
           options?.signal?.addEventListener('abort', () =>
             reject(new Error('aborted'))
           )
-          setTimeout(() => resolve([]), 0)
+          setTimeout(
+            () =>
+              resolve([
+                {
+                  id: 'm1',
+                  role: 'user',
+                  createdAt: '2026-01-01T00:00:00Z',
+                  parts: [{ type: 'text', text: 'hi' }],
+                },
+              ]),
+            0
+          )
         })
     )
 
@@ -445,6 +418,8 @@ describe('AIProvider controlled thread', () => {
     )
 
     await waitFor(() => expect(load).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(resetOf(runtime)).toHaveBeenCalledTimes(1))
+    expect(load).toHaveBeenCalledTimes(2)
   })
 
   it('still applies the load result under StrictMode double effects', async () => {

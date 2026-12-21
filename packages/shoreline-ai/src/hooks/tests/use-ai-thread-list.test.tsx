@@ -7,6 +7,7 @@ import {
   renderHook,
   waitFor,
 } from '@vtex/shoreline-test-utils'
+import { StrictMode } from 'react'
 import type { ReactNode } from 'react'
 import { vi } from 'vitest'
 
@@ -85,6 +86,29 @@ describe('useAIThreadList', () => {
     expect(listSignal.signal.aborted).toBe(true)
     expect(archiveSignal.signal.aborted).toBe(true)
     pending.reject(new Error('aborted'))
+  })
+
+  it('loads the list under StrictMode when list honors the signal', async () => {
+    const list = vi.fn(
+      (options?: { signal?: AbortSignal }) =>
+        new Promise<AIThreadData[]>((resolve, reject) => {
+          options?.signal?.addEventListener('abort', () =>
+            reject(new Error('aborted'))
+          )
+          setTimeout(() => resolve(THREADS), 0)
+        })
+    )
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <StrictMode>
+        <MockRuntimeProvider threads={{ list }}>{children}</MockRuntimeProvider>
+      </StrictMode>
+    )
+    const { result } = renderHook(() => useAIThreadList(), { wrapper })
+
+    await waitFor(() => expect(result.current.threads).toEqual(THREADS))
+    expect(list).toHaveBeenCalledTimes(2)
+    expect(result.current.isLoading).toBe(false)
+    expect(result.current.error).toBeNull()
   })
 
   it('returns an empty list with no error when there is no adapter', async () => {

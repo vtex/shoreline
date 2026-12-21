@@ -103,7 +103,7 @@ export function useThreadListState(
       })
       .finally(() => {
         controllers.current.delete(controller)
-        listRequest.current = null
+        if (listRequest.current === request) listRequest.current = null
       })
 
     listRequest.current = request
@@ -155,7 +155,9 @@ export function useThreadListState(
       })
       .finally(() => {
         controllers.current.delete(controller)
-        archiveRequests.current.delete(id)
+        if (archiveRequests.current.get(id) === request) {
+          archiveRequests.current.delete(id)
+        }
       })
 
     archiveRequests.current.set(id, request)
@@ -173,6 +175,10 @@ export function useThreadListState(
     return () => {
       for (const controller of active) controller.abort()
       active.clear()
+      // Under StrictMode the remount must start fresh calls, not reuse the
+      // aborted ones.
+      listRequest.current = null
+      archiveRequests.current.clear()
     }
   }, [])
 

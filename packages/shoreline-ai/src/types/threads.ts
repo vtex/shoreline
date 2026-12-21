@@ -10,9 +10,10 @@ import type { AIMessage, AIThreadData, AIThreadError } from './public'
  */
 export interface AIThreadRequestOptions {
   /**
-   * Aborted when a newer call supersedes this one, when the thread changes
-   * and when the provider unmounts. Pass it to `fetch` to cancel the request.
-   * A call that was aborted is ignored: its result or error changes nothing.
+   * Aborted when the provider unmounts. For `load` it is also aborted when a
+   * newer open supersedes the call and when the thread changes. Pass it to
+   * `fetch` to cancel the request. The result or error of an aborted call is
+   * ignored.
    */
   signal?: AbortSignal
 }
