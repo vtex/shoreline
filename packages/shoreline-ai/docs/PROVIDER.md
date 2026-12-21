@@ -40,10 +40,14 @@ The provider also accepts the standard `div` props (`className`, `style`, `data-
 Pass an `AIThreadAdapter` to connect the provider to your server:
 
 ```ts
+interface AIThreadRequestOptions {
+  signal?: AbortSignal
+}
+
 interface AIThreadAdapter {
-  list(): Promise<AIThreadData[]>
-  load?(threadId: string): Promise<AIMessage[]>
-  archive?(threadId: string): Promise<void>
+  list(options?: AIThreadRequestOptions): Promise<AIThreadData[]>
+  load?(threadId: string, options?: AIThreadRequestOptions): Promise<AIMessage[]>
+  archive?(threadId: string, options?: AIThreadRequestOptions): Promise<void>
 }
 ```
 
@@ -73,6 +77,7 @@ Rules:
 - **Keep the adapter stable between renders** (for example with `useMemo` or a module constant). Create it once per provider.
 - Provide only the methods your backend supports. When `archive` is missing, `archiveThread` rejects with a clear error. When `load` is missing, a thread opens empty.
 - The provider calls `load` when you call `switchThread`, and when a controlled `threadId` prop changes to an id the provider did not send (see [Controlled and uncontrolled](#controlled-and-uncontrolled-thread-id)). The messages it returns replace the thread. While it runs, `useAIThread().isOpeningThread` is `true`. If it rejects, `useAIThread().error` is `{ type: 'thread_open', message }`. When you switch again before it resolves, the late result is ignored.
+- Every method gets an optional `{ signal }`. The provider aborts the `load` signal when you switch to another thread and on unmount, and the `list` and `archive` signals on unmount. Pass it to `fetch` to cancel the request. A late result of an aborted call is ignored, and its rejection does not set an error.
 - `list` loads once when the provider mounts, and again when you call `refresh` from `useAIThreadList`. An adapter that appears after the provider mounted is not loaded by itself: call `refresh`.
 
 ## `onRunError`

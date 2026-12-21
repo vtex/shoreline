@@ -76,6 +76,8 @@ export function useThreadListState(
   threadsRef.current = state.threads
   const listRequest = useRef<Promise<void> | null>(null)
   const archiveRequests = useRef(new Map<string, Promise<void>>())
+  // Aborts the `list` and `archive` calls in flight on unmount.
+  const controllers = useRef(new Set<AbortController>())
 
   const refresh = useCallback((): Promise<void> => {
     const list = adapterRef.current?.list
@@ -85,16 +87,22 @@ export function useThreadListState(
 
     dispatch({ type: 'load_start' })
 
+    const controller = new AbortController()
+
+    controllers.current.add(controller)
+
     const request = list
-      .call(adapterRef.current)
+      .call(adapterRef.current, { signal: controller.signal })
       .then((threads) => dispatch({ type: 'load_done', threads }))
-      .catch((cause) =>
+      .catch((cause) => {
+        if (controller.signal.aborted) return
         dispatch({
           type: 'load_failed',
           error: toAIThreadError('thread_list', cause),
         })
-      )
+      })
       .finally(() => {
+        controllers.current.delete(controller)
         listRequest.current = null
       })
 
@@ -130,9 +138,15 @@ export function useThreadListState(
 
     dispatch({ type: 'archive_start', id })
 
+    const controller = new AbortController()
+
+    controllers.current.add(controller)
+
     const request = archive
-      .call(adapterRef.current, id)
+      .call(adapterRef.current, id, { signal: controller.signal })
       .catch((cause) => {
+        if (controller.signal.aborted) return
+
         const error = toAIThreadError('thread_archive', cause)
 
         dispatch({ type: 'archive_failed', id, archived: previous, error })
@@ -140,6 +154,7 @@ export function useThreadListState(
         throw cause
       })
       .finally(() => {
+        controllers.current.delete(controller)
         archiveRequests.current.delete(id)
       })
 
@@ -151,6 +166,15 @@ export function useThreadListState(
   useEffect(() => {
     void refresh()
   }, [refresh])
+
+  useEffect(() => {
+    const active = controllers.current
+
+    return () => {
+      for (const controller of active) controller.abort()
+      active.clear()
+    }
+  }, [])
 
   return useMemo(
     () => ({

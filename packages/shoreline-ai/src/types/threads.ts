@@ -1,6 +1,23 @@
 import type { AIMessage, AIThreadData, AIThreadError } from './public'
 
 /**
+ * Options of a thread adapter call.
+ *
+ * @status experimental
+ * @example
+ * const load = (threadId: string, { signal }: AIThreadRequestOptions = {}) =>
+ *   fetch(`/threads/${threadId}`, { signal })
+ */
+export interface AIThreadRequestOptions {
+  /**
+   * Aborted when a newer call supersedes this one, when the thread changes
+   * and when the provider unmounts. Pass it to `fetch` to cancel the request.
+   * A call that was aborted is ignored: its result or error changes nothing.
+   */
+  signal?: AbortSignal
+}
+
+/**
  * Thread operations backed by your server. Pass it to `AIProvider` as
  * `threads`. Keep the object stable between renders. Only `list` is required.
  *
@@ -22,11 +39,14 @@ import type { AIMessage, AIThreadData, AIThreadError } from './public'
  */
 export interface AIThreadAdapter {
   /** Lists the threads of the current user. */
-  list(): Promise<AIThreadData[]>
+  list(options?: AIThreadRequestOptions): Promise<AIThreadData[]>
   /** Returns the saved messages when a thread opens. */
-  load?(threadId: string): Promise<AIMessage[]>
+  load?(
+    threadId: string,
+    options?: AIThreadRequestOptions
+  ): Promise<AIMessage[]>
   /** Archives a thread. */
-  archive?(threadId: string): Promise<void>
+  archive?(threadId: string, options?: AIThreadRequestOptions): Promise<void>
 }
 
 /**

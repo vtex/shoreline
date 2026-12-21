@@ -191,6 +191,9 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
     // ignored.
     const openRequest = useRef<object | null>(null)
 
+    // Aborts the `threads.load` call of the current open request.
+    const openController = useRef<AbortController | null>(null)
+
     // False after unmount, so a late `threads.load` result cannot write into
     // a runtime that outlives the provider. It is a flag and not a reset of
     // `openRequest`: under StrictMode the effects run twice and the controlled
@@ -212,6 +215,8 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
         const load = threadsRef.current?.load
 
         setError(null)
+        openController.current?.abort()
+        openController.current = null
 
         if (!id || !load) {
           openRequest.current = null
@@ -220,17 +225,20 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
         }
 
         const request = {}
+        const controller = new AbortController()
 
         openRequest.current = request
+        openController.current = controller
         setIsOpeningThread(true)
 
-        load(id)
+        load(id, { signal: controller.signal })
           .then((messages) => {
             if (openRequest.current !== request || !isMounted.current) return
             if (messages.length > 0) loadThreadMessages(runtime, messages)
           })
           .catch((cause) => {
             if (openRequest.current !== request || !isMounted.current) return
+            if (controller.signal.aborted) return
             setError(toAIThreadError('thread_open', cause))
           })
           .finally(() => {
@@ -241,6 +249,18 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
       },
       [runtime]
     )
+
+    // Aborts the pending `load` on unmount. Under StrictMode the effects run
+    // twice: the remount opens the thread again, as its call was aborted.
+    useEffect(() => {
+      if (openRequest.current && openController.current?.signal.aborted) {
+        openThreadMessages(activeThreadId.current)
+      }
+
+      return () => {
+        openController.current?.abort()
+      }
+    }, [openThreadMessages])
 
     // The one way the thread changes: it clears the run error and the
     // messages, then loads the new thread when `load` is set.

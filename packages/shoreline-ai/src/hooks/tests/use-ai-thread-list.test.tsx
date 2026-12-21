@@ -58,6 +58,35 @@ describe('useAIThreadList', () => {
     expect(list).toHaveBeenCalledTimes(1)
   })
 
+  it('aborts the list and archive signals on unmount and ignores their rejection', async () => {
+    const pending = deferred<AIThreadData[]>()
+    const list = vi
+      .fn()
+      .mockResolvedValueOnce(THREADS)
+      .mockReturnValueOnce(pending.promise)
+    const archive = vi.fn(() => new Promise<void>(() => {}))
+    const { result, unmount } = setup({ list, archive })
+
+    await waitFor(() => expect(result.current.list.threads).toEqual(THREADS))
+
+    await act(async () => {})
+    void result.current.list.archiveThread('a')
+    void result.current.list.refresh()
+
+    const listSignal = (list.mock.calls[1] as unknown[])[0] as {
+      signal: AbortSignal
+    }
+    const archiveSignal = (archive.mock.calls[0] as unknown[])[1] as {
+      signal: AbortSignal
+    }
+
+    expect(listSignal.signal.aborted).toBe(false)
+    unmount()
+    expect(listSignal.signal.aborted).toBe(true)
+    expect(archiveSignal.signal.aborted).toBe(true)
+    pending.reject(new Error('aborted'))
+  })
+
   it('returns an empty list with no error when there is no adapter', async () => {
     const { result } = setup()
 
@@ -113,7 +142,9 @@ describe('useAIThreadList', () => {
       pending.resolve()
       await request
     })
-    expect(archive).toHaveBeenCalledWith('a')
+    expect(archive).toHaveBeenCalledWith('a', {
+      signal: expect.any(AbortSignal),
+    })
     expect(result.current.list.threads[0].archived).toBe(true)
     expect(list).toHaveBeenCalledTimes(1)
   })
@@ -223,7 +254,9 @@ describe('useAIThreadList', () => {
     await act(async () => {
       await result.current.list.archiveThread(ACTIVE)
     })
-    expect(archive).toHaveBeenCalledWith(ACTIVE)
+    expect(archive).toHaveBeenCalledWith(ACTIVE, {
+      signal: expect.any(AbortSignal),
+    })
     expect(result.current.list.threads[0].archived).toBe(true)
     expect(result.current.thread.threadId).toBe(ACTIVE)
   })

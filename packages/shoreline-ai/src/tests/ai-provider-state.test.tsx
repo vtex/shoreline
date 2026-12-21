@@ -234,7 +234,9 @@ describe('AIProvider uncontrolled switchThread', () => {
     act(() => getApi(api).thread.switchThread('conv-a'))
 
     expect(load).toHaveBeenCalledTimes(1)
-    expect(load).toHaveBeenCalledWith('conv-a')
+    expect(load).toHaveBeenCalledWith('conv-a', {
+      signal: expect.any(AbortSignal),
+    })
     expect(getApi(api).thread.threadId).toBe('conv-a')
     expect(getApi(api).thread.isOpeningThread).toBe(true)
 
@@ -363,7 +365,9 @@ describe('AIProvider controlled switchThread', () => {
 
     expect(onThreadChange).toHaveBeenCalledWith('conv-b')
     expect(load).toHaveBeenCalledTimes(2)
-    expect(load).toHaveBeenLastCalledWith('conv-b')
+    expect(load).toHaveBeenLastCalledWith('conv-b', {
+      signal: expect.any(AbortSignal),
+    })
 
     rerender(
       <Harness
@@ -381,7 +385,9 @@ describe('AIProvider controlled switchThread', () => {
       ])
     )
     expect(load).toHaveBeenCalledTimes(2)
-    expect(load).toHaveBeenLastCalledWith('conv-b')
+    expect(load).toHaveBeenLastCalledWith('conv-b', {
+      signal: expect.any(AbortSignal),
+    })
   })
 })
 

@@ -81,7 +81,9 @@ describe('AIProvider controlled thread', () => {
     )
 
     await waitFor(() => {
-      expect(load).toHaveBeenCalledWith('conv-a')
+      expect(load).toHaveBeenCalledWith('conv-a', {
+        signal: expect.any(AbortSignal),
+      })
     })
   })
 
@@ -104,7 +106,11 @@ describe('AIProvider controlled thread', () => {
       </AIProvider>
     )
 
-    await waitFor(() => expect(load).toHaveBeenCalledWith('conv-a'))
+    await waitFor(() =>
+      expect(load).toHaveBeenCalledWith('conv-a', {
+        signal: expect.any(AbortSignal),
+      })
+    )
 
     resetOf(runtime).mockClear()
     load.mockClear()
@@ -120,7 +126,9 @@ describe('AIProvider controlled thread', () => {
     })
 
     await waitFor(() => {
-      expect(load).toHaveBeenCalledWith('conv-b')
+      expect(load).toHaveBeenCalledWith('conv-b', {
+        signal: expect.any(AbortSignal),
+      })
     })
   })
 
@@ -206,7 +214,11 @@ describe('AIProvider controlled thread', () => {
       </AIProvider>
     )
 
-    await waitFor(() => expect(load).toHaveBeenCalledWith('conv-a'))
+    await waitFor(() =>
+      expect(load).toHaveBeenCalledWith('conv-a', {
+        signal: expect.any(AbortSignal),
+      })
+    )
 
     rerender(
       <AIProvider runtime={runtime} threadId="conv-b" threads={adapterOf(load)}>
@@ -250,7 +262,11 @@ describe('AIProvider controlled thread', () => {
       </AIProvider>
     )
 
-    await waitFor(() => expect(load).toHaveBeenCalledWith('conv-a'))
+    await waitFor(() =>
+      expect(load).toHaveBeenCalledWith('conv-a', {
+        signal: expect.any(AbortSignal),
+      })
+    )
 
     rerender(
       <AIProvider runtime={runtime} threadId="conv-b" threads={adapterOf(load)}>
@@ -258,7 +274,11 @@ describe('AIProvider controlled thread', () => {
       </AIProvider>
     )
 
-    await waitFor(() => expect(load).toHaveBeenCalledWith('conv-b'))
+    await waitFor(() =>
+      expect(load).toHaveBeenCalledWith('conv-b', {
+        signal: expect.any(AbortSignal),
+      })
+    )
 
     resolvers['conv-a']([
       {
@@ -297,7 +317,11 @@ describe('AIProvider controlled thread', () => {
       </AIProvider>
     )
 
-    await waitFor(() => expect(load).toHaveBeenCalledWith('conv-a'))
+    await waitFor(() =>
+      expect(load).toHaveBeenCalledWith('conv-a', {
+        signal: expect.any(AbortSignal),
+      })
+    )
     unmount()
 
     resolve([
@@ -312,6 +336,115 @@ describe('AIProvider controlled thread', () => {
     await new Promise((done) => setTimeout(done, 0))
 
     expect(resetOf(runtime)).not.toHaveBeenCalled()
+  })
+
+  it('passes an AbortSignal to load and aborts it when the thread changes', async () => {
+    const runtime = createRuntime()
+    const load = vi.fn(() => new Promise<AIMessage[]>(() => {}))
+
+    const { rerender } = render(
+      <AIProvider runtime={runtime} threadId="a" threads={adapterOf(load)}>
+        {null}
+      </AIProvider>
+    )
+
+    await waitFor(() => expect(load).toHaveBeenCalledTimes(1))
+
+    const first = (load.mock.calls[0] as unknown[])[1] as {
+      signal: AbortSignal
+    }
+
+    expect(first.signal.aborted).toBe(false)
+
+    rerender(
+      <AIProvider runtime={runtime} threadId="b" threads={adapterOf(load)}>
+        {null}
+      </AIProvider>
+    )
+
+    await waitFor(() => expect(load).toHaveBeenCalledTimes(2))
+    expect(first.signal.aborted).toBe(true)
+  })
+
+  it('aborts load on unmount', async () => {
+    const runtime = createRuntime()
+    const load = vi.fn(() => new Promise<AIMessage[]>(() => {}))
+
+    const { unmount } = render(
+      <AIProvider runtime={runtime} threadId="a" threads={adapterOf(load)}>
+        {null}
+      </AIProvider>
+    )
+
+    await waitFor(() => expect(load).toHaveBeenCalledTimes(1))
+
+    const { signal } = (load.mock.calls[0] as unknown[])[1] as {
+      signal: AbortSignal
+    }
+
+    unmount()
+    expect(signal.aborted).toBe(true)
+  })
+
+  it('does not set an error when an aborted load rejects', async () => {
+    const runtime = createRuntime()
+    const load = vi.fn(
+      (_id: string, options?: { signal?: AbortSignal }) =>
+        new Promise<AIMessage[]>((_resolve, reject) => {
+          options?.signal?.addEventListener('abort', () =>
+            reject(new Error('aborted'))
+          )
+        })
+    )
+
+    let latest: ReturnType<typeof useAIThread> | null = null
+    const probe = (
+      <ThreadProbe
+        onUpdate={(value) => {
+          latest = value
+        }}
+      />
+    )
+
+    const { rerender } = render(
+      <AIProvider runtime={runtime} threadId="a" threads={adapterOf(load)}>
+        {probe}
+      </AIProvider>
+    )
+
+    await waitFor(() => expect(load).toHaveBeenCalledTimes(1))
+
+    rerender(
+      <AIProvider runtime={runtime} threadId="b" threads={adapterOf(load)}>
+        {probe}
+      </AIProvider>
+    )
+
+    await new Promise((done) => setTimeout(done, 0))
+    expect((latest as ReturnType<typeof useAIThread> | null)?.error).toBeNull()
+  })
+
+  it('opens again under StrictMode after the unmount aborted the first call', async () => {
+    const runtime = createRuntime()
+    const load = vi.fn(
+      (_id: string, options?: { signal?: AbortSignal }) =>
+        new Promise<AIMessage[]>((resolve, reject) => {
+          options?.signal?.addEventListener('abort', () =>
+            reject(new Error('aborted'))
+          )
+          setTimeout(() => resolve([]), 0)
+        })
+    )
+
+    render(
+      <StrictMode>
+        <AIProvider runtime={runtime} threadId="a" threads={adapterOf(load)}>
+          {null}
+        </AIProvider>
+      </StrictMode>
+    )
+
+    await waitFor(() => expect(load).toHaveBeenCalledTimes(2))
   })
 
   it('still applies the load result under StrictMode double effects', async () => {
@@ -466,7 +599,11 @@ describe('AIProvider controlled thread changes from the hooks', () => {
   it('does not call threads.load from createThread', async () => {
     const { runtime, load, onThreadChange, thread } = setup('conv-a')
 
-    await waitFor(() => expect(load).toHaveBeenCalledWith('conv-a'))
+    await waitFor(() =>
+      expect(load).toHaveBeenCalledWith('conv-a', {
+        signal: expect.any(AbortSignal),
+      })
+    )
     load.mockClear()
 
     let created = ''
@@ -486,7 +623,11 @@ describe('AIProvider controlled thread changes from the hooks', () => {
   it('resets once and loads once on switchThread', async () => {
     const { runtime, load, onThreadChange, thread } = setup('conv-a')
 
-    await waitFor(() => expect(load).toHaveBeenCalledWith('conv-a'))
+    await waitFor(() =>
+      expect(load).toHaveBeenCalledWith('conv-a', {
+        signal: expect.any(AbortSignal),
+      })
+    )
     load.mockClear()
 
     act(() => thread().switchThread('conv-b'))
@@ -495,14 +636,20 @@ describe('AIProvider controlled thread changes from the hooks', () => {
     await waitFor(() => expect(thread().isOpeningThread).toBe(false))
     expect(onThreadChange).toHaveBeenCalledWith('conv-b')
     expect(load).toHaveBeenCalledTimes(1)
-    expect(load).toHaveBeenCalledWith('conv-b')
+    expect(load).toHaveBeenCalledWith('conv-b', {
+      signal: expect.any(AbortSignal),
+    })
     expect(resetOf(runtime)).toHaveBeenCalledTimes(1)
   })
 
   it('does nothing but stop the run when switching to the active thread', async () => {
     const { runtime, load, onThreadChange, thread } = setup('conv-a')
 
-    await waitFor(() => expect(load).toHaveBeenCalledWith('conv-a'))
+    await waitFor(() =>
+      expect(load).toHaveBeenCalledWith('conv-a', {
+        signal: expect.any(AbortSignal),
+      })
+    )
     load.mockClear()
 
     act(() => thread().switchThread('conv-a'))
@@ -533,7 +680,11 @@ describe('AIProvider controlled thread changes from the parent', () => {
       </AIProvider>
     )
 
-    await waitFor(() => expect(load).toHaveBeenCalledWith('conv-x'))
+    await waitFor(() =>
+      expect(load).toHaveBeenCalledWith('conv-x', {
+        signal: expect.any(AbortSignal),
+      })
+    )
     expect(resetOf(runtime)).toHaveBeenCalledTimes(1)
     expect(resetOf(runtime)).toHaveBeenCalledWith([])
   })
