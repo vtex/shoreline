@@ -230,6 +230,7 @@ interface RuntimeSnapshot {
   parts: AIMessagePart[] // all parts of the assistant message so far
   status?: StreamStatus
   errorMessage?: string
+  errorCode?: string
   debug?: unknown
 }
 ```
@@ -254,6 +255,7 @@ Every snapshot holds **all** parts of the assistant message so far, not only the
 | `parts` | The parts of the assistant message |
 | `status` | `'streaming'` while the answer grows, `'ready'` when it ends. Return `'error'` in the final snapshot to fail the run |
 | `errorMessage` | Text for a failed run. When the final snapshot has `status: 'error'` and no parts, the message shows this text. It is also the `message` of the run error |
+| `errorCode` | Machine-readable reason of a failed run, for example `'unauthorized'`. It is the `code` of the run error, so the app can tell an expired session from a server failure without reading the message |
 | `debug` | Anything you want to see in the [stream debug panel](./DEBUG.md). The package stores it and never reads it |
 
 ### Tool call id
@@ -281,10 +283,10 @@ If the transport throws, the run does not throw to your app. Instead:
 - the user message stays in the thread;
 - the assistant message ends as incomplete, with the error message as its text;
 - `useAIStatus().status` is `'error'`;
-- `useAIStatus().error` is `{ type: 'run', message }`;
+- `useAIStatus().error` is `{ type: 'run', message }`, with a `code` when the transport gave one;
 - `onRunError` of [`<AIProvider>`](./PROVIDER.md) is called once.
 
-Returning a final snapshot with `status: 'error'` has the same result, with one difference: if that snapshot has parts, the message keeps those parts. Without parts it shows `errorMessage`. When the transport gives no `errorMessage`, the message of the run error is `The run failed`. The failed assistant message stays in the thread but is left out of `messages` in the next runs (its user message and cancelled assistant messages are still sent), so your backend never receives its error text as an answer. The error is cleared when the next message is sent or the thread changes. The app decides how to show it: read `useAIStatus().error` or use `onRunError` for a toast or a log. To try again, call `sendMessage` again.
+Returning a final snapshot with `status: 'error'` has the same result, with one difference: if that snapshot has parts, the message keeps those parts. Without parts it shows `errorMessage`. When the transport gives no `errorMessage`, the message of the run error is `The run failed`. The failed assistant message stays in the thread but is left out of `messages` in the next runs (its user message and cancelled assistant messages are still sent), so your backend never receives its error text as an answer. A thrown error gives its `code` when the error has a `code` property that is a string (any other value is ignored). A final error snapshot gives it with `errorCode`. The error is cleared when the next message is sent or the thread changes. The app decides how to show it: read `useAIStatus().error` or use `onRunError` for a toast or a log. To try again, call `sendMessage` again.
 
 ### Cancel
 

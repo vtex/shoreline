@@ -365,6 +365,7 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
           const failure: AIThreadError = {
             type: 'run',
             message: end.error ?? 'The run failed.',
+            ...(end.errorCode !== undefined && { code: end.errorCode }),
           }
 
           setRunError(failure)

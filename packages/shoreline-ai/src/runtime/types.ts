@@ -83,6 +83,13 @@ export interface RuntimeSnapshot {
    */
   errorMessage?: string
   /**
+   * Machine-readable reason of a failed run, for example `'unauthorized'`.
+   * It is the `code` of the run error. Used when the final snapshot has
+   * `status: 'error'`.
+   * @default undefined
+   */
+  errorCode?: string
+  /**
    * Any data you want to see in the stream debug panel. The package only
    * stores it and never reads it. Do not change it after you yield it.
    * @default undefined

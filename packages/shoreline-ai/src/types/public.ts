@@ -243,6 +243,12 @@ export type AIThreadErrorType =
 export interface AIThreadError {
   type: AIThreadErrorType
   message: string
+  /**
+   * Machine-readable reason of the failure, for example `'unauthorized'`.
+   * Set only when the transport gives one.
+   * @default undefined
+   */
+  code?: string
 }
 
 /**

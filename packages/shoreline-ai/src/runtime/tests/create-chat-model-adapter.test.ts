@@ -129,6 +129,66 @@ describe('createChatModelAdapterFromTransport', () => {
     )
   })
 
+  it('reports the errorCode of a failed final snapshot', async () => {
+    const { observer, channel } = createObserver()
+    const transport: StreamTransport = {
+      // biome-ignore lint/correctness/useYield: returns right away
+      async *run() {
+        return {
+          parts: [],
+          status: 'error',
+          errorMessage: 'Expired',
+          errorCode: 'unauthorized',
+        }
+      },
+    }
+
+    await collect(run(transport, channel))
+
+    expect(observer.onRunEnd).toHaveBeenCalledWith(
+      'asst-1',
+      expect.objectContaining({
+        status: 'error',
+        error: 'Expired',
+        errorCode: 'unauthorized',
+      })
+    )
+  })
+
+  it('reports the code of a thrown error', async () => {
+    const { observer, channel } = createObserver()
+    const transport: StreamTransport = {
+      // biome-ignore lint/correctness/useYield: throws before yielding
+      async *run() {
+        throw Object.assign(new Error('Forbidden'), { code: 'forbidden' })
+      },
+    }
+
+    await collect(run(transport, channel))
+
+    expect(observer.onRunEnd).toHaveBeenCalledWith(
+      'asst-1',
+      expect.objectContaining({ error: 'Forbidden', errorCode: 'forbidden' })
+    )
+  })
+
+  it('ignores a code that is not a string', async () => {
+    const { observer, channel } = createObserver()
+    const transport: StreamTransport = {
+      // biome-ignore lint/correctness/useYield: throws before yielding
+      async *run() {
+        throw Object.assign(new Error('x'), { code: 401 })
+      },
+    }
+
+    await collect(run(transport, channel))
+
+    const end = vi.mocked(observer.onRunEnd).mock.calls[0][1]
+
+    expect(end.status).toBe('error')
+    expect(end.errorCode).toBeUndefined()
+  })
+
   it('stops pulling from the transport after abort and calls return on the generator', async () => {
     const { observer, channel } = createObserver()
     const controller = new AbortController()

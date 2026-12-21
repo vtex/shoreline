@@ -28,6 +28,8 @@ export interface RunEnd {
   status: StreamStatus
   /** Error message, set when `status` is `'error'`. */
   error?: string
+  /** Error code, set when `status` is `'error'` and the transport gave one. */
+  errorCode?: string
   /** True when the run was stopped by the user or by a thread switch. */
   cancelled: boolean
 }

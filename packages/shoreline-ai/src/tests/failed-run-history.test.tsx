@@ -7,6 +7,7 @@ import {
   waitFor,
 } from '@vtex/shoreline-test-utils'
 import type { ReactNode } from 'react'
+import { vi } from 'vitest'
 
 import { useAIStatus } from '../hooks/use-ai-status'
 import { useAIThread } from '../hooks/use-ai-thread'
@@ -116,5 +117,41 @@ describe('history sent to the transport after a failed run', () => {
 
     expect(shown).toContain('assistant:boom')
     expect(shown).toContain('assistant:bad gateway')
+  })
+})
+
+describe('error code of a failed run', () => {
+  it('onRunError and useAIStatus carry the code', async () => {
+    const onRunError = vi.fn()
+    const transport: StreamTransport = {
+      // biome-ignore lint/correctness/useYield: fails right away
+      async *run() {
+        return {
+          parts: [],
+          status: 'error',
+          errorMessage: 'Expired',
+          errorCode: 'unauthorized',
+        }
+      },
+    }
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <MockRuntimeProvider transport={transport} onRunError={onRunError}>
+        {children}
+      </MockRuntimeProvider>
+    )
+    const { result } = renderHook(
+      () => ({ status: useAIStatus(), thread: useAIThread() }),
+      { wrapper }
+    )
+
+    act(() => {
+      result.current.thread.sendMessage({ text: 'hi' })
+    })
+    await waitFor(() => expect(result.current.status.status).toBe('error'))
+
+    const expected = { type: 'run', message: 'Expired', code: 'unauthorized' }
+
+    expect(result.current.status.error).toEqual(expected)
+    expect(onRunError).toHaveBeenCalledWith(expected)
   })
 })

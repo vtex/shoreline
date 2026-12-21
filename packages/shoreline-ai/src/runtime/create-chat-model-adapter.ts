@@ -12,6 +12,7 @@ import type {
 
 import type { AIMessagePart } from '../types/public'
 import { generateId } from '../utils/generate-id'
+import { readErrorCode } from '../utils/to-ai-thread-error'
 import type { BuiltRuntime, RuntimeRunInput, RuntimeSnapshot } from './types'
 import type { RunEnd, RunStart } from './run-observer'
 import type { RuntimeChannel } from './runtime-core'
@@ -205,6 +206,7 @@ export function createChatModelAdapterFromTransport(
       let lastEmittedParts: AIMessagePart[] | undefined
       let final: RuntimeSnapshot | undefined
       let thrown: string | undefined
+      let thrownCode: string | undefined
 
       /**
        * Reports every snapshot and gives the update for the chat, or `null`
@@ -252,6 +254,7 @@ export function createChatModelAdapterFromTransport(
         }
       } catch (error) {
         thrown = toErrorMessage(error)
+        thrownCode = readErrorCode(error)
 
         yield {
           content: mapAIMessagePartsToContentParts(textPart(thrown), runId),
@@ -261,12 +264,20 @@ export function createChatModelAdapterFromTransport(
 
       const end: RunEnd =
         thrown !== undefined
-          ? { status: 'error', error: thrown, cancelled: false }
+          ? {
+              status: 'error',
+              error: thrown,
+              ...(thrownCode !== undefined && { errorCode: thrownCode }),
+              cancelled: false,
+            }
           : final
             ? {
                 status: final.status ?? 'ready',
                 ...(final.status === 'error' && {
                   error: final.errorMessage ?? 'The run failed',
+                  ...(final.errorCode !== undefined && {
+                    errorCode: final.errorCode,
+                  }),
                 }),
                 cancelled: false,
               }
