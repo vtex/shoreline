@@ -256,8 +256,14 @@ export function createChatModelAdapterFromTransport(
         thrown = toErrorMessage(error)
         thrownCode = readErrorCode(error)
 
+        // Parts already received stay, as with a failed final snapshot.
+        const kept = lastEmittedParts?.length ? lastEmittedParts : undefined
+
         yield {
-          content: mapAIMessagePartsToContentParts(textPart(thrown), runId),
+          content: mapAIMessagePartsToContentParts(
+            kept ?? textPart(thrown),
+            runId
+          ),
           status: { type: 'incomplete' as const, reason: 'error' as const },
         }
       }

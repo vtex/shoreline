@@ -109,6 +109,45 @@ describe('createChatModelAdapterFromTransport', () => {
     )
   })
 
+  it('keeps the received parts when the transport throws after a snapshot', async () => {
+    const { observer, channel } = createObserver()
+    const transport: StreamTransport = {
+      async *run() {
+        yield {
+          parts: [{ type: 'text', text: 'Hello' }],
+          status: 'streaming',
+        }
+
+        throw new Error('Connection lost')
+      },
+    }
+
+    const results = await collect(run(transport, channel))
+    const last = results[results.length - 1]
+
+    expect(last.content).toEqual([{ type: 'text', text: 'Hello' }])
+    expect(last.status).toEqual({ type: 'incomplete', reason: 'error' })
+    expect(observer.onRunEnd).toHaveBeenCalledWith('asst-1', {
+      status: 'error',
+      error: 'Connection lost',
+      cancelled: false,
+    })
+  })
+
+  it('shows the error text when the transport throws before any snapshot', async () => {
+    const transport: StreamTransport = {
+      // biome-ignore lint/correctness/useYield: throws before yielding
+      async *run() {
+        throw new Error('Connection lost')
+      },
+    }
+
+    const results = await collect(run(transport))
+    const last = results[results.length - 1]
+
+    expect(last.content).toEqual([{ type: 'text', text: 'Connection lost' }])
+  })
+
   it('ends in error when the transport returns status error with errorMessage and no parts', async () => {
     const { observer, channel } = createObserver()
     const transport: StreamTransport = {
