@@ -11,7 +11,7 @@ import {
 } from '@vtex/shoreline-test-utils'
 import { LocaleProvider } from '@vtex/shoreline'
 import { useMemo, type ReactNode } from 'react'
-import { vi } from 'vitest'
+import { expectTypeOf, vi } from 'vitest'
 
 import { AIComposer, AIComposerInput } from '../components/composer'
 import { AIProvider } from '../components/provider/ai-provider'
@@ -19,7 +19,6 @@ import { useAIComposer } from '../hooks/use-ai-composer'
 import { useAIStatus } from '../hooks/use-ai-status'
 import { useAIThread } from '../hooks/use-ai-thread'
 import { createRuntimeBuilder } from '../runtime/builder'
-import { getRuntimeCore } from '../runtime/runtime-core'
 import type {
   RuntimeCancelInput,
   RuntimeResumeInput,
@@ -29,7 +28,6 @@ import type {
 } from '../runtime/types'
 import { useRuntime } from '../runtime/use-runtime'
 import type { AIMessage, AIRunEnd, AIThreadData } from '../types/public'
-import type { AIRuntime } from '../types/runtime'
 import type { AIThreadAdapter } from '../types/threads'
 
 type CancelRun = NonNullable<StreamTransport['cancelRun']>
@@ -85,6 +83,15 @@ async function* endless(
   return { parts: [], status: 'ready' }
 }
 
+/** A run that ends at once with a final snapshot. */
+// biome-ignore lint/correctness/useYield: the run ends with its final snapshot
+async function* completingRun(): AsyncGenerator<
+  RuntimeSnapshot,
+  RuntimeSnapshot
+> {
+  return { parts: text('done'), status: 'ready' }
+}
+
 /** `cancelRun` calls, each settled by the test. */
 function cancelCalls() {
   const calls: Array<{
@@ -103,21 +110,22 @@ function cancelCalls() {
 }
 
 interface SetupOptions {
+  /** The run of the transport. Defaults to one that waits for the abort. */
+  run?: StreamTransport['run']
   cancelRun?: CancelRun
   resumeRun?: ResumeRun
   threads?: AIThreadAdapter
   onRunEnd?: (end: AIRunEnd) => void
-  holder?: { runtime: AIRuntime | null }
 }
 
 function setup(options: SetupOptions = {}) {
-  const { cancelRun, resumeRun, threads, onRunEnd, holder } = options
+  const { run, cancelRun, resumeRun, threads, onRunEnd } = options
   const runs: RuntimeRunInput[] = []
   const transport: StreamTransport = {
     run(input) {
       runs.push(input)
 
-      return endless('Hel', input.abortSignal)
+      return run ? run(input) : endless('Hel', input.abortSignal)
     },
     ...(cancelRun && { cancelRun }),
     ...(resumeRun && { resumeRun }),
@@ -130,8 +138,6 @@ function setup(options: SetupOptions = {}) {
       []
     )
     const runtime = useRuntime(built)
-
-    if (holder) holder.runtime = runtime
 
     return (
       <AIProvider runtime={runtime} threads={threads} onRunEnd={onRunEnd}>
@@ -245,8 +251,12 @@ describe('AIProvider confirmed cancel', () => {
     )
     expect(result.current.status.isLoading).toBe(true)
     expect(result.current.status.isStreaming).toBe(false)
-    expect(result.current.composer.disabled).toBe(true)
     expect(lastText(result)).toBe('Hel')
+
+    act(() => {
+      result.current.composer.setText('again')
+    })
+    expect(result.current.composer.disabled).toBe(true)
 
     const count = result.current.thread.messages.length
 
@@ -356,11 +366,21 @@ describe('AIProvider confirmed cancel', () => {
     expect(result.current.status.status).toBe('canceling')
 
     act(() => {
+      result.current.composer.setText('draft')
+    })
+    expect(result.current.composer.disabled).toBe(true)
+
+    act(() => {
       result.current.thread.switchThread('t2')
     })
 
     expect(calls[0]?.input.abortSignal.aborted).toBe(true)
     expect(result.current.status.status).toBe('idle')
+
+    act(() => {
+      result.current.composer.setText('draft')
+    })
+    expect(result.current.composer.disabled).toBe(false)
 
     // A run of the new thread is cancelled, and a late resolve of the old
     // cancel must not end that wait.
@@ -411,16 +431,118 @@ describe('AIProvider confirmed cancel', () => {
 
     act(() => {
       result.current.thread.switchThread('t2')
+      result.current.composer.setText('draft')
     })
-    await sendAndStream(result)
+    expect(result.current.composer.disabled).toBe(false)
 
     await act(async () => {
       calls[0]?.settle.reject(new Error('aborted'))
     })
     await flush()
 
-    expect(result.current.status.status).toBe('streaming')
-    expect(result.current.composer.disabled).toBe(true) // the draft is empty
+    expect(result.current.status.status).toBe('idle')
+    expect(result.current.composer.disabled).toBe(false)
+  })
+
+  it('stopGeneration after a run completed does not call cancelRun', async () => {
+    const { cancelRun } = cancelCalls()
+    const { result, seen } = setup({ cancelRun, run: completingRun })
+
+    act(() => {
+      result.current.thread.sendMessage({ text: 'hi' })
+    })
+    await waitFor(() => expect(result.current.status.status).toBe('ready'))
+
+    stop(result)
+    await flush()
+
+    expect(cancelRun).not.toHaveBeenCalled()
+    expect(result.current.status.status).toBe('ready')
+    expect(seen).not.toContain('canceling')
+  })
+
+  it('a stop before the new run is read never cancels the previous run', async () => {
+    const { calls, cancelRun } = cancelCalls()
+    let count = 0
+    const { result, runs } = setup({
+      cancelRun,
+      run: (input) => {
+        count += 1
+
+        return count === 1 ? completingRun() : endless('Hel', input.abortSignal)
+      },
+    })
+
+    act(() => {
+      result.current.thread.sendMessage({ text: 'first' })
+    })
+    await waitFor(() => expect(result.current.status.status).toBe('ready'))
+
+    act(() => {
+      result.current.thread.sendMessage({ text: 'second' })
+      result.current.thread.stopGeneration()
+    })
+    await flush()
+
+    for (const call of calls) {
+      expect(call.input.runResponseId).not.toBe(runs[0]?.runResponseId)
+    }
+    await waitFor(() =>
+      expect(result.current.status.status).not.toBe('canceling')
+    )
+    expect(cancelRun).not.toHaveBeenCalled()
+
+    // The engine drops a stop made before its run starts, as without
+    // `cancelRun`. A stop once the run is read cancels that run only.
+    await waitFor(() => expect(result.current.status.status).toBe('streaming'))
+    stop(result)
+
+    expect(cancelRun).toHaveBeenCalledTimes(1)
+    expect(calls[0]?.input).toMatchObject({
+      threadId: runs[1]?.threadId,
+      runResponseId: runs[1]?.runResponseId,
+    })
+
+    await act(async () => {
+      calls[0]?.settle.resolve()
+    })
+    await waitFor(() => expect(result.current.status.status).toBe('ready'))
+  })
+
+  it('a stop on a new thread before its run is read never cancels the run of the old thread', async () => {
+    const { calls, cancelRun } = cancelCalls()
+    const { result, runs } = setup({ cancelRun })
+
+    await sendAndStream(result)
+
+    const oldThreadId = runs[0]?.threadId
+
+    act(() => {
+      result.current.thread.switchThread('t2')
+    })
+
+    act(() => {
+      result.current.thread.sendMessage({ text: 'second' })
+      result.current.thread.stopGeneration()
+    })
+    await flush()
+
+    for (const call of calls) {
+      expect(call.input.threadId).not.toBe(oldThreadId)
+      expect(call.input.runResponseId).not.toBe(runs[0]?.runResponseId)
+    }
+    await waitFor(() =>
+      expect(result.current.status.status).not.toBe('canceling')
+    )
+    expect(cancelRun).not.toHaveBeenCalled()
+
+    await waitFor(() => expect(result.current.status.status).toBe('streaming'))
+    stop(result)
+
+    expect(calls[0]?.input).toMatchObject({
+      threadId: 't2',
+      runResponseId: runs[1]?.runResponseId,
+    })
   })
 
   it('the provider onRunEnd of a cancelled run fires once, when the cancel is confirmed, with cancelled: true', async () => {
@@ -488,12 +610,11 @@ describe('AIProvider confirmed cancel', () => {
     const resumeRun = vi.fn(async (input: RuntimeResumeInput) =>
       endless('Resumed', input.abortSignal)
     )
-    const holder: { runtime: AIRuntime | null } = { runtime: null }
     const threads: AIThreadAdapter = {
       list: async (): Promise<AIThreadData[]> => [],
       load,
     }
-    const { result } = setup({ cancelRun, resumeRun, threads, holder })
+    const { result } = setup({ cancelRun, resumeRun, threads })
 
     act(() => {
       result.current.thread.switchThread('t1')
@@ -509,11 +630,13 @@ describe('AIProvider confirmed cancel', () => {
     expect(result.current.status.status).toBe('canceling')
     expect(cancelRun).toHaveBeenCalledTimes(1)
 
-    const lastRun = holder.runtime && getRuntimeCore(holder.runtime).lastRun
+    const resumed = result.current.thread.messages.at(-1)
 
-    expect(calls[0]?.input).toMatchObject({
+    expect(resumed?.role).toBe('assistant')
+    expect(calls[0]?.input).toEqual({
       threadId: 't1',
-      runResponseId: lastRun?.current?.runId,
+      runResponseId: resumed?.id,
+      abortSignal: expect.any(AbortSignal),
     })
 
     await act(async () => {
@@ -528,6 +651,14 @@ describe('AIProvider confirmed cancel', () => {
       'hello',
       'Resumed',
     ])
+  })
+})
+
+describe('RuntimeSnapshot status', () => {
+  it('cannot be one of the cancel statuses', () => {
+    expectTypeOf<RuntimeSnapshot['status']>().toEqualTypeOf<
+      'idle' | 'submitted' | 'streaming' | 'ready' | 'error' | undefined
+    >()
   })
 })
 

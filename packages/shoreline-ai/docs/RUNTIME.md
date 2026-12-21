@@ -233,7 +233,7 @@ interface RuntimeRunInput {
 
 interface RuntimeSnapshot {
   parts: AIMessagePart[] // all parts of the assistant message so far
-  status?: StreamStatus
+  status?: Exclude<StreamStatus, 'canceling' | 'cancel_failed'>
   errorMessage?: string
   errorCode?: string
   debug?: unknown
@@ -258,7 +258,7 @@ Every snapshot holds **all** parts of the assistant message so far, not only the
 | Field | Purpose |
 |-------|---------|
 | `parts` | The parts of the assistant message |
-| `status` | `'streaming'` while the answer grows, `'ready'` when it ends. Return `'error'` in the final snapshot to fail the run |
+| `status` | `'streaming'` while the answer grows, `'ready'` when it ends. Return `'error'` in the final snapshot to fail the run. `'canceling'` and `'cancel_failed'` are not snapshot values: they come only from [`cancelRun`](#cancel) |
 | `errorMessage` | Text for a failed run. When the final snapshot has `status: 'error'` and no parts, the message shows this text. It is also the `message` of the run error |
 | `errorCode` | Machine-readable reason of a failed run, for example `'unauthorized'`. It is the `code` of the run error, so the app can tell an expired session from a server failure without reading the message |
 | `messageId` | The id the backend gave the assistant message. The last one you report becomes `metadata.messageId` of the message in `useAIThread().messages`. The in-memory `id` of a message is not stable across sessions, so key your data on `metadata.messageId` |
@@ -300,7 +300,7 @@ When the user stops a run (`stopGeneration`, the stop button) or switches thread
 
 Without `cancelRun` on the transport, the run ends at once as cancelled and `status` is `'ready'`.
 
-With `cancelRun`, a stop from the user also asks your backend to cancel the run:
+With `cancelRun`, a stop from the user also asks your backend to cancel the run, once the run has started reading your generator. A stop before that, or after the run ended, is a plain stop: `cancelRun` is not called, so it never cancels an older run.
 
 1. `abortSignal` of the run aborts, as above, and `useAIStatus().status` is `'canceling'`.
 2. The package calls `cancelRun({ threadId, runResponseId, abortSignal })` once. `threadId` and `runResponseId` are the ones of the run that was stopped, live or resumed.

@@ -10,9 +10,11 @@ import {
 import { vi } from 'vitest'
 
 import { AIProvider } from '../components/provider'
+import { useAIStatus } from '../hooks/use-ai-status'
+import { useAIThread } from '../hooks/use-ai-thread'
 import { createRuntimeBuilder } from '../runtime/builder'
 import { getRuntimeCore } from '../runtime/runtime-core'
-import type { StreamTransport } from '../runtime/types'
+import type { RuntimeCancelInput, StreamTransport } from '../runtime/types'
 import { useRuntime } from '../runtime/use-runtime'
 import type { AIThreadError } from '../types/public'
 import type { AIRuntime } from '../types/runtime'
@@ -93,5 +95,94 @@ describe('shared runtime', () => {
     await waitFor(() => expect(onSecondError).toHaveBeenCalledTimes(1))
     expect(onFirstError).toHaveBeenCalledWith({ type: 'run', message: 'boom' })
     expect(onSecondError).toHaveBeenCalledWith({ type: 'run', message: 'boom' })
+  })
+})
+
+describe('shared runtime cancel', () => {
+  it('a thread change in another provider does not end the wait of the provider that cancels', async () => {
+    const { AssistantRuntimeProvider } = await vi.importActual<
+      typeof import('@assistant-ui/react')
+    >('@assistant-ui/react')
+    let confirm: () => void = () => {}
+    const cancelRun = vi.fn(
+      (_input: RuntimeCancelInput) =>
+        new Promise<void>((resolve) => {
+          confirm = resolve
+        })
+    )
+    const transport: StreamTransport = {
+      async *run(input) {
+        yield { parts: [{ type: 'text', text: 'Hel' }], status: 'streaming' }
+        await new Promise<void>((resolve) =>
+          input.abortSignal.addEventListener('abort', () => resolve())
+        )
+
+        return { parts: [], status: 'ready' }
+      },
+      cancelRun,
+    }
+    const first: { current: ReturnType<typeof useAIThread> | null } = {
+      current: null,
+    }
+    const second: { current: ReturnType<typeof useAIThread> | null } = {
+      current: null,
+    }
+    const status = { current: '' }
+
+    function FirstProbe() {
+      first.current = useAIThread()
+      status.current = useAIStatus().status
+
+      return null
+    }
+
+    function SecondProbe() {
+      second.current = useAIThread()
+
+      return null
+    }
+
+    function Harness() {
+      const built = useMemo(
+        () => createRuntimeBuilder().transport(transport).build(),
+        []
+      )
+      const runtime = useRuntime(built)
+
+      return (
+        <AssistantRuntimeProvider runtime={getRuntimeCore(runtime).engine}>
+          <AIProvider runtime={runtime}>
+            <FirstProbe />
+          </AIProvider>
+          <AIProvider runtime={runtime}>
+            <SecondProbe />
+          </AIProvider>
+        </AssistantRuntimeProvider>
+      )
+    }
+
+    render(<Harness />)
+
+    // The run takes its thread from the provider mounted last.
+    act(() => {
+      second.current?.sendMessage({ text: 'hi' })
+    })
+    await waitFor(() => expect(status.current).toBe('streaming'))
+
+    act(() => {
+      second.current?.stopGeneration()
+    })
+    expect(status.current).toBe('canceling')
+
+    act(() => {
+      first.current?.createThread()
+    })
+    expect(status.current).toBe('canceling')
+
+    await act(async () => {
+      confirm()
+    })
+    await waitFor(() => expect(status.current).not.toBe('canceling'))
+    expect(cancelRun).toHaveBeenCalledTimes(1)
   })
 })

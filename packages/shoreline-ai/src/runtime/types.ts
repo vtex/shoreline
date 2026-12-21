@@ -73,9 +73,11 @@ export interface RuntimeSnapshot {
   parts: AIMessagePart[]
   /**
    * Status of the run. Return `'error'` in the final snapshot to fail the run.
+   * `'canceling'` and `'cancel_failed'` come only from `cancelRun`, never
+   * from a snapshot.
    * @default undefined
    */
-  status?: StreamStatus
+  status?: Exclude<StreamStatus, 'canceling' | 'cancel_failed'>
   /**
    * Text shown in the message when the final snapshot has `status: 'error'`
    * and no parts. It is also the `message` of the run error.

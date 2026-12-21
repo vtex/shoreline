@@ -246,6 +246,10 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
     // The cancel that waits for the backend, if any.
     const cancelWait = useRef<CancelWait | null>(null)
 
+    // The run this provider saw start and not end yet, as its observers
+    // report it. A stop asks the backend to cancel only this run.
+    const activeRun = useRef<{ runId: string; threadId: string } | null>(null)
+
     // The one place a run end is reported to the app.
     const reportRunEnd = useCallback((end: AIRunEnd) => {
       try {
@@ -261,11 +265,12 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
     const dropCancelWait = useCallback(() => {
       const wait = cancelWait.current
 
-      cancelWait.current = null
-      getRuntimeCore(runtime).cancel.setPhase('idle')
-
+      // The phase is shared by the providers of the runtime: only the one
+      // that waits resets it.
       if (!wait) return
 
+      cancelWait.current = null
+      getRuntimeCore(runtime).cancel.setPhase('idle')
       wait.controller.abort()
       if (wait.heldEnd) reportRunEnd(wait.heldEnd)
     }, [runtime, reportRunEnd])
@@ -570,9 +575,12 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
     }, [runtime, requestCancel])
 
     // Without `cancelRun` on the transport, a stop ends the run at once.
-    // With it, the run is stopped and the provider waits for the backend.
+    // With it, the run is stopped and the provider waits for the backend,
+    // but only for a run of the open thread that the observers saw start.
+    // A stop before that (the run is not read yet) or after it ended is a
+    // plain local stop: it never cancels an older run in the backend.
     const stopRun = useCallback(() => {
-      const { engine, transport, cancel, lastRun } = getRuntimeCore(runtime)
+      const { engine, transport, cancel } = getRuntimeCore(runtime)
       const phase = cancel.getPhase()
 
       if (phase === 'canceling') return
@@ -582,9 +590,13 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
         return
       }
 
-      const run = lastRun.current
+      const run = activeRun.current
 
-      if (!transport.cancelRun || !run || !engine.thread.getState().isRunning) {
+      if (
+        !transport.cancelRun ||
+        !run ||
+        run.threadId !== activeThreadId.current
+      ) {
         engine.thread.cancelRun()
         return
       }
@@ -685,6 +697,7 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
           }
 
           runThreads.set(run.runId, run.threadId)
+          activeRun.current = { runId: run.runId, threadId: run.threadId }
           setRunError(null)
           debugObserver?.onRunStart(run)
         },
@@ -716,6 +729,7 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
           const threadId = runThreads.get(runId)
 
           runThreads.delete(runId)
+          if (activeRun.current?.runId === runId) activeRun.current = null
 
           const runEnd: AIRunEnd = {
             threadId: threadId ?? activeThreadId.current ?? '',
