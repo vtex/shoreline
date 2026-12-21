@@ -17,7 +17,7 @@ import { useAIThread } from '../hooks/use-ai-thread'
 import { createRuntimeBuilder } from '../runtime/builder'
 import type { StreamTransport } from '../runtime/types'
 import { useRuntime } from '../runtime/use-runtime'
-import type { AIMessage } from '../types/public'
+import type { AIMessage, AIRunEnd } from '../types/public'
 import type { AIThreadAdapter } from '../types/threads'
 
 function deferred<T>() {
@@ -100,11 +100,19 @@ interface HarnessProps {
   threads?: AIThreadAdapter
   debugStream?: boolean
   onThreadChange?: (id: string | null) => void
+  onRunEnd?: (end: AIRunEnd) => void
 }
 
 function Harness(props: HarnessProps) {
-  const { transport, api, threadId, threads, debugStream, onThreadChange } =
-    props
+  const {
+    transport,
+    api,
+    threadId,
+    threads,
+    debugStream,
+    onThreadChange,
+    onRunEnd,
+  } = props
   const built = useMemo(
     () => createRuntimeBuilder().transport(transport).build(),
     [transport]
@@ -118,6 +126,7 @@ function Harness(props: HarnessProps) {
       threads={threads}
       debugStream={debugStream}
       onThreadChange={onThreadChange}
+      onRunEnd={onRunEnd}
     >
       <Probe api={api} />
     </AIProvider>
@@ -190,6 +199,112 @@ describe('AIProvider run error', () => {
     )
 
     await waitFor(() => expect(getApi(api).status.error).toBeNull())
+  })
+})
+
+describe('AIProvider onRunEnd', () => {
+  it('reports a completed run once with the thread id', async () => {
+    const api: { current: Api | null } = { current: null }
+    const onRunEnd = vi.fn()
+
+    render(
+      <Harness
+        transport={REPLY_TRANSPORT}
+        api={api}
+        threadId="conv-a"
+        onRunEnd={onRunEnd}
+      />
+    )
+
+    act(() => getApi(api).thread.sendMessage({ text: 'hello' }))
+    await waitFor(() => expect(onRunEnd).toHaveBeenCalledTimes(1))
+
+    expect(onRunEnd).toHaveBeenCalledWith({
+      threadId: 'conv-a',
+      status: 'ready',
+      cancelled: false,
+    })
+  })
+
+  it('reports a failed run with the run error', async () => {
+    const api: { current: Api | null } = { current: null }
+    const onRunEnd = vi.fn()
+
+    render(
+      <Harness
+        transport={FAILING_TRANSPORT}
+        api={api}
+        threadId="conv-a"
+        onRunEnd={onRunEnd}
+      />
+    )
+
+    act(() => getApi(api).thread.sendMessage({ text: 'hello' }))
+    await waitFor(() => expect(onRunEnd).toHaveBeenCalledTimes(1))
+
+    expect(onRunEnd).toHaveBeenCalledWith({
+      threadId: 'conv-a',
+      status: 'error',
+      cancelled: false,
+      error: { type: 'run', message: 'boom' },
+    })
+  })
+
+  it('reports a cancelled run', async () => {
+    const api: { current: Api | null } = { current: null }
+    const onRunEnd = vi.fn()
+    const transport: StreamTransport = {
+      async *run(input) {
+        yield {
+          parts: [{ type: 'text', text: 'partial' }],
+          status: 'streaming',
+        }
+        await new Promise<void>((resolve) => {
+          input.abortSignal.addEventListener('abort', () => resolve())
+        })
+      },
+    }
+
+    render(
+      <Harness
+        transport={transport}
+        api={api}
+        threadId="conv-a"
+        onRunEnd={onRunEnd}
+      />
+    )
+
+    act(() => getApi(api).thread.sendMessage({ text: 'hello' }))
+    await waitFor(() => expect(getApi(api).status.status).toBe('streaming'))
+    act(() => getApi(api).thread.stopGeneration())
+    await waitFor(() => expect(onRunEnd).toHaveBeenCalledTimes(1))
+
+    expect(onRunEnd.mock.calls[0]?.[0]).toMatchObject({
+      threadId: 'conv-a',
+      cancelled: true,
+    })
+  })
+
+  it('keeps the run working when the callback throws', async () => {
+    const api: { current: Api | null } = { current: null }
+    const onRunEnd = vi.fn(() => {
+      throw new Error('callback failed')
+    })
+
+    render(
+      <Harness
+        transport={FAILING_TRANSPORT}
+        api={api}
+        threadId="conv-a"
+        onRunEnd={onRunEnd}
+      />
+    )
+
+    act(() => getApi(api).thread.sendMessage({ text: 'hello' }))
+    await waitFor(() => expect(onRunEnd).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(getApi(api).status.status).toBe('error'))
+
+    expect(getApi(api).status.error).toEqual({ type: 'run', message: 'boom' })
   })
 })
 

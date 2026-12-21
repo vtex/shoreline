@@ -257,6 +257,28 @@ export interface AIThreadError {
 }
 
 /**
+ * How a run ended, sent to `onRunEnd` of the provider.
+ *
+ * @status experimental
+ * @example
+ * const end: AIRunEnd = { threadId: 'conv-1', status: 'ready', cancelled: false }
+ */
+export interface AIRunEnd {
+  /** Id of the thread the run belonged to. */
+  threadId: string
+  /** Final status of the run: `'ready'` or `'error'`. */
+  status: StreamStatus
+  /** True when the user or a thread switch stopped the run. */
+  cancelled: boolean
+  /**
+   * The run error, the same one `useAIStatus().error` reads. Set only when
+   * `status` is `'error'` and the run was not cancelled.
+   * @default undefined
+   */
+  error?: AIThreadError
+}
+
+/**
  * User message part for {@link AIMessageInput}.
  *
  * @status experimental

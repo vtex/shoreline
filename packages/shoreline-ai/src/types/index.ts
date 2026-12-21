@@ -18,6 +18,7 @@ export type {
   StreamStatus,
   ToolStatus,
   AIThreadError,
+  AIRunEnd,
   AIThreadErrorType,
 } from './public'
 export type {

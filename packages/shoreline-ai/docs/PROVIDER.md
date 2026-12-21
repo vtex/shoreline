@@ -13,6 +13,7 @@
   onThreadChange={setActiveThreadId}
   threads={threads}
   onRunError={(error) => toast(error.message)}
+  onRunEnd={() => refresh()}
   tools={tools}
   onToolError={(error, info) => log(info.toolName, error)}
 >
@@ -27,6 +28,7 @@
 | `onThreadChange` | `undefined` | Called when the active thread id changes |
 | `threads` | `undefined` | Thread operations backed by your server, see [`threads`](#threads-adapter) |
 | `onRunError` | `undefined` | Called once when a run fails, see [`onRunError`](#onrunerror) |
+| `onRunEnd` | `undefined` | Called once when a run ends, see [`onRunEnd`](#onrunend) |
 | `tools` | `undefined` | Tool UIs by tool name, from `defineAIToolkit`. Keep it stable, see [TOOL-UI.md](./TOOL-UI.md) |
 | `onToolError` | `undefined` | Called with `(error, { toolName, toolCallId })` when a tool UI throws while it renders |
 | `debugStream` | `false` | Records every run for the [debug panel](./DEBUG.md) |
@@ -92,6 +94,23 @@ Rules:
 ## `onRunError`
 
 `onRunError(error)` is called once when a run fails, with `{ type: 'run', message }`. Use it for side effects such as a toast or a log. It is not called when the user cancels. If your callback throws, the error is ignored and the run is not affected. To show the error in the UI, read `useAIStatus().error` instead, see [HOOKS.md](./HOOKS.md#useaistatus).
+
+## `onRunEnd`
+
+`onRunEnd(end)` is called once when a run ends, for every outcome: completed, failed or cancelled. `end` is `{ threadId, status, cancelled, error? }`: `status` is `'ready'` or `'error'`, `cancelled` is true when the user or a thread switch stopped the run, and `error` is the same `{ type: 'run', message, code? }` that `onRunError` gets. It is called after `onRunError`. If your callback throws, the error is ignored and the run is not affected.
+
+The provider does not refresh the thread list by itself. A run can create or reorder a thread on your server, so refresh it when you need to:
+
+```tsx
+function Chat() {
+  const { refresh } = useAIThreadList()
+  // ...
+}
+
+<AIProvider runtime={runtime} threads={threads} onRunEnd={() => refresh()}>
+```
+
+`refresh` comes from `useAIThreadList`, so call it through a ref or a store when the provider and the hook live in different components.
 
 ## Controlled and uncontrolled thread id
 

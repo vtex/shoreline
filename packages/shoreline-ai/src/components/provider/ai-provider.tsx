@@ -21,6 +21,7 @@ import { loadThreadMessages } from '../../runtime/load-thread-messages'
 import type {
   AICanvasTarget,
   AIToolErrorHandler,
+  AIRunEnd,
   AIThreadError,
 } from '../../types/public'
 import type { AIRuntime } from '../../types/runtime'
@@ -83,6 +84,13 @@ export interface AIProviderOptions {
    */
   onRunError?: (error: AIThreadError) => void
   /**
+   * Called once when a run ends: completed, failed or cancelled. The provider
+   * does not refresh the thread list by itself, so call `refresh` here if you
+   * want it. If your callback throws, the error is ignored.
+   * @default undefined
+   */
+  onRunEnd?: (end: AIRunEnd) => void
+  /**
    * Tool UIs by tool name. Each provider has its own toolkit. Keep it stable
    * between renders (for example with `defineAIToolkit` at module level).
    * @default undefined
@@ -144,6 +152,7 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
       onThreadChange,
       threads,
       onRunError,
+      onRunEnd,
       tools,
       onToolError,
       ...divProps
@@ -170,6 +179,8 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
     const [runError, setRunError] = useState<AIThreadError | null>(null)
     const onRunErrorRef = useRef(onRunError)
     onRunErrorRef.current = onRunError
+    const onRunEndRef = useRef(onRunEnd)
+    onRunEndRef.current = onRunEnd
     const onToolErrorRef = useRef(onToolError)
     onToolErrorRef.current = onToolError
     const hasOnToolError = onToolError !== undefined
@@ -368,8 +379,10 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
 
     useEffect(() => {
       const { observers } = getRuntimeCore(runtime)
+      const runThreads = new Map<string, string>()
       const observer: RunObserver = {
         onRunStart: (run) => {
+          runThreads.set(run.runId, run.threadId)
           setRunError(null)
           debugObserver?.onRunStart(run)
         },
@@ -379,18 +392,37 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
         onRunEnd: (runId, end) => {
           debugObserver?.onRunEnd(runId, end)
 
-          if (end.status !== 'error' || end.cancelled) return
+          const failure: AIThreadError | undefined =
+            end.status === 'error' && !end.cancelled
+              ? {
+                  type: 'run',
+                  message: end.error ?? 'The run failed.',
+                  ...(end.errorCode !== undefined && { code: end.errorCode }),
+                }
+              : undefined
 
-          const failure: AIThreadError = {
-            type: 'run',
-            message: end.error ?? 'The run failed.',
-            ...(end.errorCode !== undefined && { code: end.errorCode }),
+          if (failure) {
+            setRunError(failure)
+
+            try {
+              onRunErrorRef.current?.(failure)
+            } catch {
+              // A failing user callback must not break the run.
+            }
           }
 
-          setRunError(failure)
+          // The one place a run end is reported to the app.
+          const threadId = runThreads.get(runId)
+
+          runThreads.delete(runId)
 
           try {
-            onRunErrorRef.current?.(failure)
+            onRunEndRef.current?.({
+              threadId: threadId ?? '',
+              status: end.status,
+              cancelled: end.cancelled,
+              ...(failure && { error: failure }),
+            })
           } catch {
             // A failing user callback must not break the run.
           }

@@ -26,6 +26,7 @@ export type {
   StreamStatus,
   ToolStatus,
   AIThreadError,
+  AIRunEnd,
   AIThreadErrorType,
   AIThreadAdapter,
   AIThreadRequestOptions,
