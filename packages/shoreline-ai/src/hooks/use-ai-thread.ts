@@ -20,6 +20,13 @@ import type { AIMessage, AIMessageInput, AIThreadError } from '../types/public'
  * switch, create and load threads. `isOpeningThread` and `error` come from
  * `threads.load` of `AIProvider`.
  *
+ * When the transport implements `cancelRun`, `stopGeneration` also asks the
+ * backend to cancel the run and the status is `'canceling'` until it answers.
+ * While it waits a new `stopGeneration` does nothing; after a failed cancel
+ * (`'cancel_failed'`) it retries, like `retryCancel`. `retryCancel` does
+ * nothing in any other status. `sendMessage` does nothing while a cancel is
+ * not confirmed.
+ *
  * @status experimental
  * @example
  * const { messages, sendMessage, switchThread } = useAIThread()
@@ -34,6 +41,7 @@ export function useAIThread(): {
   isEmpty: boolean
   sendMessage: (input: AIMessageInput) => void
   stopGeneration: () => void
+  retryCancel: () => void
   switchThread: (threadId: string) => void
   createThread: () => string
   loadMessages: (messages: AIMessage[]) => void
@@ -42,6 +50,8 @@ export function useAIThread(): {
     threadId,
     openThread: switchThread,
     startThread: createThread,
+    stopRun,
+    retryCancel,
     runtime,
     isOpeningThread,
     error,
@@ -51,8 +61,12 @@ export function useAIThread(): {
     aui.thread.source ? s.thread.messages : []
   )
 
-  const { messageMetadata, messageMetadataListeners, messageMetadataVersion } =
-    getRuntimeCore(runtime)
+  const {
+    messageMetadata,
+    messageMetadataListeners,
+    messageMetadataVersion,
+    cancel,
+  } = getRuntimeCore(runtime)
   const metadataVersion = useSyncExternalStore(
     useCallback(
       (notify: () => void) => {
@@ -80,7 +94,8 @@ export function useAIThread(): {
 
   const sendMessage = useCallback(
     (input: AIMessageInput) => {
-      if (!aui.thread.source) return
+      // The thread stays busy while a cancel waits for the backend.
+      if (!aui.thread.source || cancel.getPhase() !== 'idle') return
 
       const content = mapAIMessageInputToContent(input)
 
@@ -93,14 +108,14 @@ export function useAIThread(): {
         startRun: true,
       })
     },
-    [aui]
+    [aui, cancel]
   )
 
   const stopGeneration = useCallback(() => {
     if (!aui.thread.source) return
 
-    aui.thread.cancelRun()
-  }, [aui])
+    stopRun()
+  }, [aui, stopRun])
 
   const loadMessages = useCallback(
     (history: AIMessage[]) => {
@@ -117,6 +132,7 @@ export function useAIThread(): {
     isEmpty,
     sendMessage,
     stopGeneration,
+    retryCancel,
     switchThread,
     createThread,
     loadMessages,

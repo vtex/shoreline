@@ -1,5 +1,8 @@
 import { ComposerPrimitive, useAuiState } from '@assistant-ui/react'
 import { forwardRef } from '@vtex/shoreline'
+import type { FormEvent } from 'react'
+
+import { useCancelPhase } from '../../hooks/use-cancel-phase'
 
 import { ComposerMessagesProvider } from './composer-messages-context'
 import { AIComposerSkeleton } from './ai-composer-skeleton'
@@ -49,8 +52,16 @@ const AIComposerRoot = forwardRef<
   HTMLFormElement,
   Omit<AIComposerProps, 'loading' | 'messages'>
 >(function AIComposerRoot(props, ref) {
-  const { layout = 'stacked', children, ...formProps } = props
+  const { layout = 'stacked', children, onSubmit, ...formProps } = props
   const hasAttachments = useAuiState((s) => s.composer.attachments.length > 0)
+  const cancelPhase = useCancelPhase()
+
+  // While a cancel waits for the backend the thread is busy: a submit (the
+  // Enter key) does not send.
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    onSubmit?.(event)
+    if (cancelPhase !== 'idle') event.preventDefault()
+  }
 
   return (
     <ComposerPrimitive.Root
@@ -58,6 +69,7 @@ const AIComposerRoot = forwardRef<
       data-sl-ai-composer
       data-layout={hasAttachments ? 'stacked' : layout}
       {...formProps}
+      onSubmit={handleSubmit}
     >
       {children}
     </ComposerPrimitive.Root>

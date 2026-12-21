@@ -15,6 +15,7 @@ const {
   error,
   sendMessage,
   stopGeneration,
+  retryCancel,
   switchThread,
   createThread,
   loadMessages,
@@ -28,8 +29,9 @@ const {
 | `isEmpty` | `true` when the active thread has no messages |
 | `isOpeningThread` | `true` while `threads.load` of [`<AIProvider>`](./PROVIDER.md#threads-adapter) is loading the thread |
 | `error` | `AIThreadError \| null`. `{ type: 'thread_open', message }` when `threads.load` rejects. It does not report run errors: use [`useAIStatus`](#useaistatus) |
-| `sendMessage` | Append user message and start a run |
-| `stopGeneration` | Cancel active run (`abortSignal`) |
+| `sendMessage` | Append user message and start a run. Does nothing while a cancel waits for the backend (`canceling` or `cancel_failed`) |
+| `stopGeneration` | Cancel active run (`abortSignal`). When the transport implements `cancelRun`, it also asks the backend to cancel and waits for the answer, see [Confirmed cancel](#confirmed-cancel) |
+| `retryCancel` | Asks the backend to cancel again after a failed cancel (`cancel_failed`). Does nothing in any other status |
 | `switchThread` | Cancels the active run, clears the thread, updates the thread id and loads it with `threads.load` |
 | `createThread` | Cancels the active run, clears the thread, sets a new id and returns it |
 | `loadMessages` | Replace thread content from `AIMessage[]` |
@@ -170,11 +172,13 @@ const { status, isLoading, isStreaming, error } = useAIStatus()
 | `submitted` | A run is active and the assistant has sent no content yet |
 | `streaming` | A run is active and the assistant has sent content |
 | `error` | The last run failed and nothing is running |
+| `canceling` | The user stopped the run and the backend has not confirmed the cancel yet. Only when the transport implements `cancelRun` |
+| `cancel_failed` | The backend could not confirm the cancel. Only when the transport implements `cancelRun` |
 | `ready` | Otherwise |
 
 | Field | Value |
 |---|---|
-| `isLoading` | `true` for `submitted` and `streaming` |
+| `isLoading` | `true` for `submitted`, `streaming`, `canceling` and `cancel_failed` |
 | `isStreaming` | `true` for `streaming` |
 | `error` | `{ type: 'run', message }` after a failed run, `null` otherwise |
 
@@ -189,6 +193,39 @@ function RunStatus() {
   return <span>{isLoading ? 'Working...' : status}</span>
 }
 ```
+
+### Confirmed cancel
+
+When the transport implements `cancelRun` (see [RUNTIME.md](./RUNTIME.md#cancel)), `stopGeneration` stops the run at once and asks the backend to cancel it:
+
+- `status` is `'canceling'` while the backend has not answered. When it confirms, the run ends as cancelled and `status` is `'ready'`.
+- When the backend cannot confirm, `status` is `'cancel_failed'`. Call `retryCancel` (or `stopGeneration` again) to ask once more.
+- In both states the thread stays busy: `isLoading` is `true`, `isStreaming` is `false`, and a new message cannot be sent. The partial assistant message stays as the last snapshot left it.
+- `stopGeneration` while `'canceling'` does nothing.
+- Switching or creating a thread ends the wait: the new thread starts with its own status and a late answer of the backend is ignored.
+- `onRunEnd` of `AIProvider` is called once with `cancelled: true`: when the cancel is confirmed, or when a thread switch ends the wait. It is not called while `'cancel_failed'` waits for a retry.
+
+No component draws a notice for `'cancel_failed'`: read the status and render your own.
+
+```tsx
+function CancelNotice() {
+  const { status } = useAIStatus()
+  const { retryCancel } = useAIThread()
+
+  if (status !== 'cancel_failed') return null
+
+  return (
+    <p role="alert">
+      The answer could not be stopped.{' '}
+      <button type="button" onClick={retryCancel}>
+        Try again
+      </button>
+    </p>
+  )
+}
+```
+
+> **Migration note.** `StreamStatus` has two new members, `'canceling'` and `'cancel_failed'`. They appear only when the transport implements `cancelRun`, so a transport without it sees the same values as before. An exhaustive `switch` on `StreamStatus` needs the two new cases to compile.
 
 ## `useAIThreadList()`
 

@@ -67,6 +67,10 @@ vi.mock('@assistant-ui/react', async (importOriginal) => {
   }
 })
 
+vi.mock('../../../hooks/use-cancel-phase', () => ({
+  useCancelPhase: () => 'idle',
+}))
+
 vi.mock('../../provider/ai-context', () => ({
   useAIContextInternal: () => ({
     runtime: {},

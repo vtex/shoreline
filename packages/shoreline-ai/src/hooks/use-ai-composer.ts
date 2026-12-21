@@ -12,6 +12,7 @@ import { getRuntimeCore } from '../runtime/runtime-core'
 import type { AIAttachment } from '../types/public'
 import { useComposerMessage } from '../components/composer/composer-messages-context'
 import { toAIAttachment } from '../utils/to-ai-attachment'
+import { useCancelPhase } from './use-cancel-phase'
 
 export function useAIComposer(): {
   text: string
@@ -23,6 +24,7 @@ export function useAIComposer(): {
 } {
   const { attachmentErrors } = getRuntimeCore(useAIContextInternal().runtime)
   const aui = useAui()
+  const cancelPhase = useCancelPhase()
 
   const text = useAuiState((s) => s.composer.text)
   const canSend = useAuiState((s) => s.composer.canSend)
@@ -44,8 +46,10 @@ export function useAIComposer(): {
   )
 
   const send = useCallback(() => {
+    if (cancelPhase !== 'idle') return
+
     aui.composer.send()
-  }, [aui])
+  }, [aui, cancelPhase])
 
   const reset = useCallback(() => {
     void aui.composer.reset()
@@ -53,7 +57,8 @@ export function useAIComposer(): {
 
   return {
     text,
-    disabled: !canSend,
+    // The thread stays busy while a cancel waits for the backend.
+    disabled: !canSend || cancelPhase !== 'idle',
     attachments,
     setText,
     send,

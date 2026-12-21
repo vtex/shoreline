@@ -85,9 +85,11 @@ export interface AIProviderOptions {
    */
   onRunError?: (error: AIThreadError) => void
   /**
-   * Called once when a run ends: completed, failed or cancelled. The provider
-   * does not refresh the thread list by itself, so call `refresh` here if you
-   * want it. If your callback throws, the error is ignored.
+   * Called once when a run ends: completed, failed or cancelled. When the
+   * transport implements `cancelRun`, a run the user stops ends when the
+   * backend confirms the cancel or when a thread switch ends the wait. The
+   * provider does not refresh the thread list by itself, so call `refresh`
+   * here if you want it. If your callback throws, the error is ignored.
    * @default undefined
    */
   onRunEnd?: (end: AIRunEnd) => void
@@ -161,6 +163,20 @@ interface ResumeProbe {
   stale: boolean
 }
 
+/**
+ * A stopped run whose cancel waits for `cancelRun` of the transport. The
+ * object is the identity of the wait: a result that comes after the wait
+ * was replaced or dropped is ignored.
+ */
+interface CancelWait {
+  runId: string
+  threadId: string
+  /** Aborts when the thread changes or the provider unmounts. */
+  controller: AbortController
+  /** The end of the run, held until the cancel is confirmed or dropped. */
+  heldEnd: AIRunEnd | null
+}
+
 const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
   function AIProviderInner(props, ref) {
     const {
@@ -227,6 +243,33 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
     // probe, the resumed run and the reload after it.
     const resumeProbe = useRef<ResumeProbe | null>(null)
 
+    // The cancel that waits for the backend, if any.
+    const cancelWait = useRef<CancelWait | null>(null)
+
+    // The one place a run end is reported to the app.
+    const reportRunEnd = useCallback((end: AIRunEnd) => {
+      try {
+        onRunEndRef.current?.(end)
+      } catch {
+        // A failing user callback must not break the run.
+      }
+    }, [])
+
+    // Ends the wait for a cancel without a confirmation, when the thread
+    // changes: its `cancelRun` is aborted, the run counts as cancelled and
+    // its end is reported now.
+    const dropCancelWait = useCallback(() => {
+      const wait = cancelWait.current
+
+      cancelWait.current = null
+      getRuntimeCore(runtime).cancel.setPhase('idle')
+
+      if (!wait) return
+
+      wait.controller.abort()
+      if (wait.heldEnd) reportRunEnd(wait.heldEnd)
+    }, [runtime, reportRunEnd])
+
     // False after unmount, so a late `threads.load` result cannot write into
     // a runtime that outlives the provider. It is a flag and not a reset of
     // `openRequest`: under StrictMode the effects run twice and the controlled
@@ -240,6 +283,21 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
         isMounted.current = false
       }
     }, [])
+
+    // On unmount the wait for a cancel ends: its `cancelRun` is aborted and
+    // the runtime, which can outlive the provider, is no longer busy.
+    useEffect(
+      () => () => {
+        const wait = cancelWait.current
+
+        if (!wait) return
+
+        cancelWait.current = null
+        wait.controller.abort()
+        getRuntimeCore(runtime).cancel.setPhase('idle')
+      },
+      [runtime]
+    )
 
     // Attaches the thread `id` to a run still going on in the backend, if
     // the transport has one. When the resumed run ends by itself, the
@@ -416,13 +474,16 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
     const transition = useCallback(
       (next: string | null, options: { load: boolean }) => {
         activeThreadId.current = next
+        // The wait for a cancel of the old thread ends; the new thread
+        // starts with its own status.
+        dropCancelWait()
         setRunError(null)
         setCanvas(DEFAULT_CANVAS)
         autoOpened.current.clear()
         getRuntimeCore(runtime).engine.thread.reset([])
         openThreadMessages(options.load ? next : null)
       },
-      [runtime, openThreadMessages]
+      [runtime, openThreadMessages, dropCancelWait]
     )
 
     // Makes `id` the thread id of the provider and tells the parent. A
@@ -454,6 +515,93 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
       },
       [runtime, transition, sendThreadId]
     )
+
+    // Asks the backend to cancel the run of `wait`. A result for a wait that
+    // is no longer current is ignored.
+    const requestCancel = useCallback(
+      (wait: CancelWait) => {
+        const { transport, cancel } = getRuntimeCore(runtime)
+
+        if (!transport.cancelRun) return
+
+        cancel.setPhase('canceling')
+
+        let pending: Promise<void>
+
+        try {
+          pending = Promise.resolve(
+            transport.cancelRun({
+              threadId: wait.threadId,
+              runResponseId: wait.runId,
+              abortSignal: wait.controller.signal,
+            })
+          )
+        } catch (cause) {
+          pending = Promise.reject(cause)
+        }
+
+        const isCurrent = () => cancelWait.current === wait
+
+        pending.then(
+          () => {
+            if (!isCurrent()) return
+
+            cancelWait.current = null
+            cancel.setPhase('idle')
+            if (wait.heldEnd) reportRunEnd(wait.heldEnd)
+          },
+          () => {
+            if (!isCurrent()) return
+
+            cancel.setPhase('cancel_failed')
+          }
+        )
+      },
+      [runtime, reportRunEnd]
+    )
+
+    const retryCancel = useCallback(() => {
+      const wait = cancelWait.current
+      const { cancel } = getRuntimeCore(runtime)
+
+      if (!wait || cancel.getPhase() !== 'cancel_failed') return
+
+      requestCancel(wait)
+    }, [runtime, requestCancel])
+
+    // Without `cancelRun` on the transport, a stop ends the run at once.
+    // With it, the run is stopped and the provider waits for the backend.
+    const stopRun = useCallback(() => {
+      const { engine, transport, cancel, lastRun } = getRuntimeCore(runtime)
+      const phase = cancel.getPhase()
+
+      if (phase === 'canceling') return
+
+      if (phase === 'cancel_failed') {
+        retryCancel()
+        return
+      }
+
+      const run = lastRun.current
+
+      if (!transport.cancelRun || !run || !engine.thread.getState().isRunning) {
+        engine.thread.cancelRun()
+        return
+      }
+
+      const wait: CancelWait = {
+        runId: run.runId,
+        threadId: run.threadId,
+        controller: new AbortController(),
+        heldEnd: null,
+      }
+
+      cancelWait.current = wait
+      // `canceling` before the abort, so the end of the run is held.
+      cancel.setPhase('canceling')
+      engine.thread.cancelRun()
+      requestCancel(wait)
+    }, [runtime, retryCancel, requestCancel])
 
     const startThread = useCallback(() => {
       const id = generateThreadId()
@@ -565,21 +713,26 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
             }
           }
 
-          // The one place a run end is reported to the app.
           const threadId = runThreads.get(runId)
 
           runThreads.delete(runId)
 
-          try {
-            onRunEndRef.current?.({
-              threadId: threadId ?? activeThreadId.current ?? '',
-              status: end.status,
-              cancelled: end.cancelled,
-              ...(failure && { error: failure }),
-            })
-          } catch {
-            // A failing user callback must not break the run.
+          const runEnd: AIRunEnd = {
+            threadId: threadId ?? activeThreadId.current ?? '',
+            status: end.status,
+            cancelled: end.cancelled,
+            ...(failure && { error: failure }),
           }
+          const wait = cancelWait.current
+
+          // A run whose cancel waits for the backend ends when the cancel is
+          // confirmed or the wait is dropped, not now.
+          if (end.cancelled && wait?.runId === runId) {
+            wait.heldEnd = runEnd
+            return
+          }
+
+          reportRunEnd(runEnd)
         },
       }
 
@@ -588,7 +741,7 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
       return () => {
         observers.delete(observer)
       }
-    }, [runtime, debugObserver])
+    }, [runtime, debugObserver, reportRunEnd])
 
     const toolkit = tools ?? EMPTY_TOOLKIT
     const stableOnToolError = useCallback<AIToolErrorHandler>(
@@ -632,6 +785,8 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
         threadId,
         openThread,
         startThread,
+        stopRun,
+        retryCancel,
         isOpeningThread,
         error,
         runError,
@@ -645,6 +800,8 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
         threadId,
         openThread,
         startThread,
+        stopRun,
+        retryCancel,
         isOpeningThread,
         error,
         runError,

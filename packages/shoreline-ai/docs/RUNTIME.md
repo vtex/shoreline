@@ -298,6 +298,19 @@ Returning a final snapshot with `status: 'error'` has the same result: if that s
 
 When the user stops a run (`stopGeneration`, the stop button) or switches thread, `abortSignal` aborts. The package stops pulling snapshots from your generator at once, even if your code ignores the signal, and closes it. Cancel is not an error: `status` does not become `'error'` and `onRunError` is not called.
 
+Without `cancelRun` on the transport, the run ends at once as cancelled and `status` is `'ready'`.
+
+With `cancelRun`, a stop from the user also asks your backend to cancel the run:
+
+1. `abortSignal` of the run aborts, as above, and `useAIStatus().status` is `'canceling'`.
+2. The package calls `cancelRun({ threadId, runResponseId, abortSignal })` once. `threadId` and `runResponseId` are the ones of the run that was stopped, live or resumed.
+3. Resolve when your backend confirms the cancel: the run ends as cancelled and `status` is `'ready'`.
+4. Reject when the cancel cannot be confirmed: `status` is `'cancel_failed'`. The thread stays busy and no message can be sent. `retryCancel()` (or `stopGeneration()` again) calls `cancelRun` again with the same input.
+
+While the cancel waits, the partial assistant message stays as the last snapshot left it and `isLoading` is `true`. A new `stopGeneration` while `'canceling'` does not call `cancelRun` again. `abortSignal` of `cancelRun` aborts when the user switches or creates a thread or the provider unmounts; the new thread starts with its own status and a late result of `cancelRun` is ignored. Switching thread stops the run in the browser only: it never calls `cancelRun`. `onRunEnd` of [`<AIProvider>`](./PROVIDER.md) is called once with `cancelled: true`, when the cancel is confirmed or when a thread switch ends the wait, and not while `'cancel_failed'` waits for a retry. See [HOOKS.md](./HOOKS.md#confirmed-cancel).
+
+`'canceling'` and `'cancel_failed'` are `StreamStatus` values that appear only when the transport implements `cancelRun`. An exhaustive `switch` on `StreamStatus` needs the two cases.
+
 ### Resume and cancel a run in the backend
 
 Both methods are optional. A transport without them keeps the behavior above.
@@ -318,7 +331,7 @@ interface RuntimeCancelInput {
 | Method | Purpose |
 |--------|---------|
 | `resumeRun` | Called with the id of a thread that opens, to ask whether a run is still going on for it in your backend. Return a generator with the same shape as `run` to attach to that run, or `null` when there is none. The snapshots fill a new assistant message after the last message of the thread, and the run follows the [failure](#failure) and [cancel](#cancel) rules of `run`. The id of that message is made by the package, never taken from your backend: report your id as `messageId` in the snapshots. Nothing is attached while another run is in progress in the thread |
-| `cancelRun` | Called to cancel a run in your backend. Resolve when the cancel is confirmed, reject when it cannot be confirmed. `runResponseId` is informational: if your backend cancels by its own run id, keep that id in the transport, keyed by `threadId` |
+| `cancelRun` | Called when the user stops a run, to cancel it in your backend. Resolve when the cancel is confirmed, reject when it cannot be confirmed (see [Cancel](#cancel)). `runResponseId` is informational: if your backend cancels by its own run id, keep that id in the transport, keyed by `threadId` |
 
 #### Resume a run
 

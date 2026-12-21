@@ -8,7 +8,10 @@
 /**
  * State of an assistant run: `idle` before any message, `submitted` while the
  * assistant has not answered yet, `streaming` while it answers, `ready` when
- * it is done and `error` when the run failed.
+ * it is done and `error` when the run failed. When the transport implements
+ * `cancelRun`, a stopped run is `canceling` until the backend confirms the
+ * cancel, and `cancel_failed` when it could not be confirmed. Without
+ * `cancelRun` these two values never appear.
  *
  * @status experimental
  * @example
@@ -20,6 +23,8 @@ export type StreamStatus =
   | 'streaming'
   | 'ready'
   | 'error'
+  | 'canceling'
+  | 'cancel_failed'
 
 /**
  * A piece of plain text in a message. Markdown is allowed.

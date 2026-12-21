@@ -18,6 +18,7 @@ vi.mock('../runtime/runtime-core', () => ({
     messageMetadata: new Map(),
     messageMetadataListeners: new Set(),
     messageMetadataVersion: { current: 0 },
+    cancel: { getPhase: () => 'idle' },
   }),
 }))
 

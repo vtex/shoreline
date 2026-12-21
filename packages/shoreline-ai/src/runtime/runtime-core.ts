@@ -7,6 +7,7 @@ import invariant from 'tiny-invariant'
 
 import type { AIRuntime } from '../types/runtime'
 import type { AttachmentErrorReason } from './bridge/attachment-bridge'
+import { type CancelStore, createCancelStore } from './cancel-store'
 import type { RunObserver } from './run-observer'
 import type { StreamTransport } from './types'
 
@@ -45,6 +46,11 @@ export interface RuntimeChannel {
    * assistant message) and its thread. `null` before the first run.
    */
   readonly lastRun: { current: { runId: string; threadId: string } | null }
+  /**
+   * The phase of a cancel that waits for `cancelRun` of the transport.
+   * Written by the provider, read by `useAIStatus` and the send paths.
+   */
+  readonly cancel: CancelStore
 }
 
 /** The runtime returned by `useRuntime`. */
@@ -64,6 +70,7 @@ export function createRuntimeChannel(): RuntimeChannel {
     messageMetadataListeners: new Set(),
     messageMetadataVersion: { current: 0 },
     lastRun: { current: null },
+    cancel: createCancelStore(),
   }
 }
 

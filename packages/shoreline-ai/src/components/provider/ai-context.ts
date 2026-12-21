@@ -36,6 +36,14 @@ export interface AIContextValueInternal extends AIContextValue {
   openThread: (id: string) => void
   /** Stops the run and opens a new, empty thread. Returns its id. */
   startThread: () => string
+  /**
+   * Stops the active run. With `cancelRun` on the transport it also asks
+   * the backend to cancel it and waits for the answer; while that wait is
+   * pending it does nothing, and after a failed cancel it retries.
+   */
+  stopRun: () => void
+  /** Asks the backend to cancel again after a failed cancel. */
+  retryCancel: () => void
   isOpeningThread: boolean
   error: AIThreadError | null
   /** Error of the last run, or `null` when it did not fail. */

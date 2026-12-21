@@ -210,4 +210,40 @@ describe('useAIStatus', () => {
     expect(result.current.status.error).toBeNull()
     expect(onRunError).not.toHaveBeenCalled()
   })
+
+  it('is cancel_failed, loading and not an error when the backend does not confirm a cancel', async () => {
+    const onRunError = vi.fn()
+    const transport: StreamTransport = {
+      async *run(input) {
+        await new Promise<void>((resolve) =>
+          input.abortSignal.addEventListener('abort', () => resolve())
+        )
+
+        return { parts: [], status: 'ready' }
+      },
+      cancelRun: async () => {
+        throw new Error('not confirmed')
+      },
+    }
+    const { result } = setup(transport, onRunError)
+
+    send(result)
+    await waitFor(() => expect(result.current.status.status).toBe('submitted'))
+
+    act(() => {
+      result.current.thread.stopGeneration()
+    })
+
+    expect(result.current.status.status).toBe('canceling')
+
+    await waitFor(() =>
+      expect(result.current.status.status).toBe('cancel_failed')
+    )
+    expect(result.current.status).toMatchObject({
+      isLoading: true,
+      isStreaming: false,
+      error: null,
+    })
+    expect(onRunError).not.toHaveBeenCalled()
+  })
 })
