@@ -55,9 +55,10 @@ const file = () => new File(['hello'], 'a.txt', { type: 'text/plain' })
 
 function createAssistantAttachmentAdapter(
   handler: AttachmentHandler,
-  errors = new Map<string, AttachmentErrorReason>()
+  errors = new Map<string, AttachmentErrorReason>(),
+  resolver: { current: (() => string) | null } = { current: () => 't1' }
 ) {
-  return createAdapter(handler, errors, { current: () => 't1' })
+  return createAdapter(handler, errors, resolver)
 }
 
 describe('createAssistantAttachmentAdapter', () => {
@@ -202,6 +203,78 @@ describe('createAssistantAttachmentAdapter', () => {
   })
 })
 
+describe('attachment thread id', () => {
+  beforeEach(() => {
+    vi.stubGlobal(
+      'URL',
+      class extends URL {
+        static createObjectURL = vi.fn(() => 'blob:x')
+        static revokeObjectURL = vi.fn()
+      }
+    )
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('send and remove get the id recorded at add, not the current one', async () => {
+    let current = 't1'
+    const resolve = vi.fn(() => current)
+    const handler = createHandler()
+    const adapter = createAssistantAttachmentAdapter(handler, undefined, {
+      current: resolve,
+    })
+    const first = (await collect(adapter.add({ file: file() }))).at(-1)
+    const second = (await collect(adapter.add({ file: file() }))).at(-1)
+
+    current = 't2'
+    await adapter.send(first as PendingAttachment)
+    await adapter.remove(second as Attachment)
+
+    expect(handler.send).toHaveBeenCalledWith(expect.anything(), {
+      threadId: 't1',
+    })
+    expect(handler.remove).toHaveBeenCalledWith(expect.anything(), {
+      threadId: 't1',
+    })
+    expect(resolve).toHaveBeenCalledTimes(2)
+  })
+
+  it('add fails with a clear message when no provider is mounted', async () => {
+    const handler = createHandler()
+    const add = vi.spyOn(handler, 'add')
+    const adapter = createAssistantAttachmentAdapter(handler, undefined, {
+      current: null,
+    })
+
+    expect(await rejection(collect(adapter.add({ file: file() })))).toMatch(
+      /an attachment needs the runtime inside an AIProvider/
+    )
+    expect(add).not.toHaveBeenCalled()
+  })
+
+  it('send and remove keep working after the provider unmounts', async () => {
+    const resolver: { current: (() => string) | null } = {
+      current: () => 't1',
+    }
+    const handler = createHandler()
+    const adapter = createAssistantAttachmentAdapter(
+      handler,
+      undefined,
+      resolver
+    )
+    const ready = (await collect(adapter.add({ file: file() }))).at(-1)
+
+    resolver.current = null
+    await adapter.send(ready as PendingAttachment)
+
+    expect(handler.send).toHaveBeenCalledWith(expect.anything(), {
+      threadId: 't1',
+    })
+  })
+})
+
 describe('attachment error reasons', () => {
   beforeEach(() => {
     vi.stubGlobal(
@@ -219,7 +292,9 @@ describe('attachment error reasons', () => {
 
   it('writes the reason before it yields the failed state', async () => {
     const errors = new Map<string, AttachmentErrorReason>()
-    const adapter = createAdapter(createHandler({ maxSize: 2 }), errors)
+    const adapter = createAdapter(createHandler({ maxSize: 2 }), errors, {
+      current: () => 't1',
+    })
     const seen: (AttachmentErrorReason | undefined)[] = []
     const states = adapter.add({ file: file() }) as AsyncGenerator<
       PendingAttachment,
@@ -241,7 +316,8 @@ describe('attachment error reasons', () => {
           yield { progress: 0, status: 'error' }
         },
       }),
-      errors
+      errors,
+      { current: () => 't1' }
     )
     const crashing = createAdapter(
       createHandler({
@@ -250,9 +326,12 @@ describe('attachment error reasons', () => {
           throw new Error('boom')
         },
       }),
-      errors
+      errors,
+      { current: () => 't1' }
     )
-    const full = createAdapter(createHandler({ maxCount: 0 }), errors)
+    const full = createAdapter(createHandler({ maxCount: 0 }), errors, {
+      current: () => 't1',
+    })
 
     const [failed] = (await collect(failing.add({ file: file() }))).slice(-1)
     const [crashed] = (await collect(crashing.add({ file: file() }))).slice(-1)
@@ -265,7 +344,9 @@ describe('attachment error reasons', () => {
 
   it('drops the reason when the failed attachment is removed', async () => {
     const errors = new Map<string, AttachmentErrorReason>()
-    const adapter = createAdapter(createHandler({ maxSize: 2 }), errors)
+    const adapter = createAdapter(createHandler({ maxSize: 2 }), errors, {
+      current: () => 't1',
+    })
     const states = await collect(adapter.add({ file: file() }))
     const failed = states.at(-1) as PendingAttachment
 
@@ -278,7 +359,9 @@ describe('attachment error reasons', () => {
 
   it('drops the reason when the failed attachment is sent', async () => {
     const errors = new Map<string, AttachmentErrorReason>()
-    const adapter = createAdapter(createHandler({ maxSize: 2 }), errors)
+    const adapter = createAdapter(createHandler({ maxSize: 2 }), errors, {
+      current: () => 't1',
+    })
     const states = await collect(adapter.add({ file: file() }))
 
     await adapter.send(states.at(-1) as PendingAttachment)
@@ -288,7 +371,9 @@ describe('attachment error reasons', () => {
 
   it('stores no reason for an attachment that uploads', async () => {
     const errors = new Map<string, AttachmentErrorReason>()
-    const adapter = createAdapter(createHandler(), errors)
+    const adapter = createAdapter(createHandler(), errors, {
+      current: () => 't1',
+    })
     const states = await collect(adapter.add({ file: file() }))
 
     await adapter.send(states.at(-1) as PendingAttachment)

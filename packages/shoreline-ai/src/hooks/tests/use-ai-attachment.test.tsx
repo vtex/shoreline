@@ -295,6 +295,66 @@ describe('useAIAttachment', () => {
     expect(onThreadChange).toHaveBeenCalledWith(context?.threadId)
   })
 
+  it('send and remove keep the id of add after the thread changes', async () => {
+    const user = userEvent.setup()
+    const add = vi.fn(async function* (
+      _file: File,
+      _context: AttachmentContext
+    ): AsyncIterable<AttachmentUploadState> {
+      yield { progress: 1, status: 'ready' }
+    })
+    const send = vi.fn(async (pending: PendingAttachment) => ({
+      type: 'resource' as const,
+      uri: 'u',
+      name: pending.name,
+    }))
+    const remove = vi.fn(async () => {})
+    const onThreadChange = vi.fn()
+    const handler = createHandler({ add, send, remove })
+    const tree = (threadId: string) => (
+      <MockRuntimeProvider
+        attachments={handler}
+        threadId={threadId}
+        onThreadChange={onThreadChange}
+      >
+        <AIComposer>
+          <AIComposerField>
+            <AIComposerAttachments>{() => <Chip />}</AIComposerAttachments>
+            <AIComposerInput />
+            <AIComposerFooter>
+              <AIComposerAddAttachment />
+              <AIComposerSend />
+            </AIComposerFooter>
+          </AIComposerField>
+        </AIComposer>
+      </MockRuntimeProvider>
+    )
+    const { rerender } = render(tree('t1'))
+
+    await pickFile(user, notes())
+    expect(await screen.findByText('notes.txt:ready')).toBeInTheDocument()
+
+    // The attachment survives only if the composer keeps it; the contract
+    // under test is that the handler never sees another id for it.
+    rerender(tree('t2'))
+    onThreadChange.mockClear()
+
+    const drop = screen.queryByRole('button', { name: 'drop' })
+
+    expect(drop).not.toBeNull()
+
+    if (drop) {
+      await user.click(drop)
+      await waitFor(() => expect(remove).toHaveBeenCalledTimes(1))
+      expect(remove.mock.calls[0] as unknown[]).toEqual([
+        expect.anything(),
+        { threadId: 't1' },
+      ])
+    }
+
+    expect(onThreadChange).not.toHaveBeenCalled()
+  })
+
   it('throws a clear error outside an attachment', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
 
