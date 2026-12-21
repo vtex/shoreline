@@ -25,6 +25,7 @@ import {
   mergeMetadata,
   readCustomMetadata,
   SEND_METADATA_KEY,
+  toEngineMetadata,
 } from './bridge/message-metadata'
 import {
   mapAIMessagePartsToContentParts,
@@ -204,6 +205,8 @@ export function createChatModelAdapterFromTransport(
       for (const observer of channel.observers) observer.onRunStart(start)
 
       let lastEmittedParts: AIMessagePart[] | undefined
+      let lastMessageId: string | undefined
+      let emittedMessageId: string | undefined
       let final: RuntimeSnapshot | undefined
       let thrown: string | undefined
       let thrownCode: string | undefined
@@ -226,11 +229,25 @@ export function createChatModelAdapterFromTransport(
             ? textPart(snapshot.errorMessage)
             : snapshot.parts
 
-        if (parts === lastEmittedParts && !failed) return null
+        if (snapshot.messageId !== undefined) lastMessageId = snapshot.messageId
+
+        if (
+          parts === lastEmittedParts &&
+          lastMessageId === emittedMessageId &&
+          !failed
+        ) {
+          return null
+        }
 
         lastEmittedParts = parts
+        emittedMessageId = lastMessageId
+
+        const metadata = toEngineMetadata(
+          lastMessageId === undefined ? undefined : { messageId: lastMessageId }
+        )
 
         return {
+          ...(metadata && { metadata }),
           content: mapAIMessagePartsToContentParts(parts, runId),
           status: done
             ? (mapStreamStatus(snapshot.status) ?? {

@@ -90,6 +90,13 @@ export interface RuntimeSnapshot {
    */
   errorCode?: string
   /**
+   * Id the backend gave the assistant message. The last one you report is
+   * `metadata.messageId` of the message. The in-memory `id` of a message is
+   * not stable across sessions: key your data on `metadata.messageId`.
+   * @default undefined
+   */
+  messageId?: string
+  /**
    * Any data you want to see in the stream debug panel. The package only
    * stores it and never reads it. Do not change it after you yield it.
    * @default undefined

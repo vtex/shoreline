@@ -9,6 +9,7 @@ import { createChatModelAdapterFromTransport } from '../create-chat-model-adapte
 import type { RunObserver } from '../run-observer'
 import { createRuntimeChannel, type RuntimeChannel } from '../runtime-core'
 import type { RuntimeSnapshot, StreamTransport } from '../types'
+import { mapThreadMessageToAIMessage } from '../bridge/map-from-assistant-ui'
 
 function textParts(text: string): AIMessagePart[] {
   return [{ type: 'text', text }]
@@ -82,6 +83,64 @@ function run(
 }
 
 describe('createChatModelAdapterFromTransport', () => {
+  it('exposes the last snapshot messageId as message metadata', async () => {
+    const transport: StreamTransport = {
+      async *run() {
+        yield { parts: textParts('a'), status: 'streaming', messageId: 'a' }
+
+        return {
+          parts: textParts('ab'),
+          status: 'ready',
+          messageId: 'b',
+        } satisfies RuntimeSnapshot
+      },
+    }
+
+    const results = await collect(run(transport))
+    const last = results[results.length - 1]
+    const mapped = mapThreadMessageToAIMessage({
+      id: 'asst-1',
+      role: 'assistant',
+      content: [{ type: 'text', text: 'ab' }],
+      status: { type: 'complete', reason: 'stop' },
+      createdAt: new Date('2026-01-01T00:00:00Z'),
+      metadata: { custom: last.metadata?.custom ?? {} },
+    } as never)
+
+    expect(mapped.metadata?.messageId).toBe('b')
+  })
+
+  it('carries the messageId of a final snapshot that reuses the parts array', async () => {
+    const parts = textParts('a')
+    const transport: StreamTransport = {
+      async *run() {
+        yield { parts, status: 'streaming' }
+
+        return { parts, status: 'ready', messageId: 'late' }
+      },
+    }
+
+    const results = await collect(run(transport))
+
+    expect(results[results.length - 1].metadata?.custom).toEqual({
+      shorelineAI: { messageId: 'late' },
+    })
+  })
+
+  it('omits messageId metadata when the transport never sets it', async () => {
+    const transport: StreamTransport = {
+      async *run() {
+        yield { parts: textParts('h'), status: 'streaming' }
+
+        return { parts: textParts('hi'), status: 'ready' }
+      },
+    }
+
+    const results = await collect(run(transport))
+
+    for (const result of results) expect(result.metadata).toBeUndefined()
+  })
+
   it('ends in error and keeps the error text when the transport throws', async () => {
     const { observer, channel } = createObserver()
     const transport: StreamTransport = {

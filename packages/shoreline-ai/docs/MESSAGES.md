@@ -722,7 +722,7 @@ Mount `<AICanvas />` alongside the thread when using canvas-mode tools. Thread l
 
 - **History:** the `metadata` of the messages you give to `threads.load` or `loadMessages` comes back unchanged in `useAIThread().messages`, for every role.
 - **Sent messages:** a user message shows the metadata it was sent with, from [`useAIMessageMetadata`](./HOOKS.md#useaimessagemetadata) and `sendMessage({ metadata })`, as soon as its run starts. If a send fails before its run starts, a message sent from the composer has no metadata.
-- **Answers:** an assistant message produced by a run has no `metadata`. Before this, the field held internal data of the chat.
+- **Answers:** an assistant message produced by a run has `metadata.messageId` when the transport reports a `messageId` in its snapshots (the last one wins), and no `metadata` otherwise. The `id` of the message is not stable across sessions: key your data on `metadata.messageId`. A reload that replaces the messages keeps the `metadata` of the loaded messages as given.
 
 A screen can restore its context from the latest user message that carries it:
 

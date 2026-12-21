@@ -256,6 +256,7 @@ Every snapshot holds **all** parts of the assistant message so far, not only the
 | `status` | `'streaming'` while the answer grows, `'ready'` when it ends. Return `'error'` in the final snapshot to fail the run |
 | `errorMessage` | Text for a failed run. When the final snapshot has `status: 'error'` and no parts, the message shows this text. It is also the `message` of the run error |
 | `errorCode` | Machine-readable reason of a failed run, for example `'unauthorized'`. It is the `code` of the run error, so the app can tell an expired session from a server failure without reading the message |
+| `messageId` | The id the backend gave the assistant message. The last one you report becomes `metadata.messageId` of the message in `useAIThread().messages`. The in-memory `id` of a message is not stable across sessions, so key your data on `metadata.messageId` |
 | `debug` | Anything you want to see in the [stream debug panel](./DEBUG.md). The package stores it and never reads it |
 
 ### Tool call id
