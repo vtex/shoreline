@@ -13,6 +13,7 @@ import { AIProvider } from '../components/provider/ai-provider'
 import { useAIStatus } from '../hooks/use-ai-status'
 import { useAIThread } from '../hooks/use-ai-thread'
 import { createRuntimeBuilder } from '../runtime/builder'
+import { getRuntimeCore } from '../runtime/runtime-core'
 import type {
   RuntimeResumeInput,
   RuntimeSnapshot,
@@ -20,6 +21,7 @@ import type {
 } from '../runtime/types'
 import { useRuntime } from '../runtime/use-runtime'
 import type { AIMessage, AIThreadData, AIThreadError } from '../types/public'
+import type { AIRuntime } from '../types/runtime'
 import type { AIThreadAdapter } from '../types/threads'
 
 type ResumeRun = NonNullable<StreamTransport['resumeRun']>
@@ -121,10 +123,12 @@ interface SetupOptions {
   onRunError?: (error: AIThreadError) => void
   threadId?: string
   strict?: boolean
+  /** Receives the runtime of the provider. */
+  holder?: { runtime: AIRuntime | null }
 }
 
 function setup(options: SetupOptions) {
-  const { resumeRun, threads, onRunError, threadId, strict } = options
+  const { resumeRun, threads, onRunError, threadId, strict, holder } = options
   const transport: StreamTransport = {
     async *run() {
       yield { parts: text('live'), status: 'streaming' }
@@ -140,6 +144,9 @@ function setup(options: SetupOptions) {
       []
     )
     const runtime = useRuntime(built)
+
+    if (holder) holder.runtime = runtime
+
     const provider = (
       <AIProvider
         runtime={runtime}
@@ -485,5 +492,238 @@ describe('AIProvider resumes a run when a thread opens', () => {
     expect(
       resumeRun.mock.calls.filter(([input]) => !input.abortSignal.aborted)
     ).toHaveLength(1)
+  })
+
+  it('shows submitted until the resumed run sends content, then streaming', async () => {
+    const first = deferred<void>()
+    const gate = deferred<void>()
+    const load = vi.fn(async () => HISTORY)
+    const resumeRun = vi.fn(async () =>
+      (async function* () {
+        await first.promise
+        yield { parts: text('Hel'), status: 'streaming' as const }
+        await gate.promise
+
+        return { parts: text('Hel'), status: 'ready' as const }
+      })()
+    )
+    const { result } = setup({ resumeRun, threads: threadsWith(load) })
+
+    act(() => {
+      result.current.thread.switchThread('t1')
+    })
+    await waitFor(() => expect(result.current.status.status).toBe('submitted'))
+
+    await act(async () => {
+      first.resolve()
+    })
+    await waitFor(() => expect(result.current.status.status).toBe('streaming'))
+
+    await act(async () => {
+      gate.resolve()
+    })
+  })
+
+  it('a reload that rejects sets the thread_open error and keeps the resumed message', async () => {
+    const load = vi
+      .fn<Load>()
+      .mockResolvedValueOnce(HISTORY)
+      .mockRejectedValueOnce(new Error('saved history unavailable'))
+    const resumeRun = vi.fn(async () =>
+      resumedRun('Hel', Promise.resolve(), 'Hello')
+    )
+    const { result } = setup({ resumeRun, threads: threadsWith(load) })
+
+    act(() => {
+      result.current.thread.switchThread('t1')
+    })
+    await waitFor(() =>
+      expect(result.current.thread.error).toEqual({
+        type: 'thread_open',
+        message: 'saved history unavailable',
+      })
+    )
+
+    expect(load).toHaveBeenCalledTimes(2)
+    expect(result.current.thread.messages.map(textOf)).toEqual([
+      'hello',
+      'Hello',
+    ])
+  })
+
+  it('a reload aborted by a thread switch sets no error', async () => {
+    let reloadSignal: AbortSignal | undefined
+    let t1Calls = 0
+    const load = vi.fn<Load>((id, options) => {
+      if (id !== 't1') return Promise.resolve(OTHER_HISTORY)
+
+      t1Calls += 1
+
+      if (t1Calls === 1) return Promise.resolve(HISTORY)
+
+      reloadSignal = options?.signal
+
+      return new Promise<AIMessage[]>((_resolve, reject) => {
+        options?.signal?.addEventListener('abort', () =>
+          reject(new Error('aborted'))
+        )
+      })
+    })
+    const resumeRun = vi.fn(async (input: RuntimeResumeInput) =>
+      input.threadId === 't1'
+        ? resumedRun('Hel', Promise.resolve(), 'Hello')
+        : null
+    )
+    const { result } = setup({ resumeRun, threads: threadsWith(load) })
+
+    act(() => {
+      result.current.thread.switchThread('t1')
+    })
+    await waitFor(() => expect(t1Calls).toBe(2))
+
+    act(() => {
+      result.current.thread.switchThread('t2')
+    })
+    await waitFor(() =>
+      expect(result.current.thread.messages.map(textOf)).toEqual([
+        'other thread',
+      ])
+    )
+    await flush()
+
+    expect(reloadSignal?.aborted).toBe(true)
+    expect(result.current.thread.error).toBeNull()
+  })
+
+  it('does not replace the messages when another run started during the reload', async () => {
+    const reload = deferred<AIMessage[]>()
+    let reloadSignal: AbortSignal | undefined
+    const load = vi
+      .fn<Load>()
+      .mockResolvedValueOnce(HISTORY)
+      .mockImplementationOnce((_id, options) => {
+        reloadSignal = options?.signal
+
+        return reload.promise
+      })
+    const resumeRun = vi.fn(async () =>
+      resumedRun('Hel', Promise.resolve(), 'Hello')
+    )
+    const { result } = setup({ resumeRun, threads: threadsWith(load) })
+
+    act(() => {
+      result.current.thread.switchThread('t1')
+    })
+    await waitFor(() => expect(load).toHaveBeenCalledTimes(2))
+
+    act(() => {
+      result.current.thread.sendMessage({ text: 'again' })
+    })
+    await waitFor(() =>
+      expect(result.current.thread.messages.map(textOf)).toEqual([
+        'hello',
+        'Hello',
+        'again',
+        'live done',
+      ])
+    )
+    expect(reloadSignal?.aborted).toBe(true)
+
+    await act(async () => {
+      reload.resolve(SAVED)
+    })
+    await flush()
+
+    expect(result.current.thread.messages.map(textOf)).toEqual([
+      'hello',
+      'Hello',
+      'again',
+      'live done',
+    ])
+    expect(result.current.thread.error).toBeNull()
+  })
+
+  it('a send during the resumed run stops it, so nothing is loaded again', async () => {
+    const gate = deferred<void>()
+    const load = vi
+      .fn<Load>()
+      .mockResolvedValueOnce(HISTORY)
+      .mockResolvedValue(SAVED)
+    const resumeRun = vi.fn(async () =>
+      resumedRun('Hel', gate.promise, 'Hello')
+    )
+    const { result } = setup({ resumeRun, threads: threadsWith(load) })
+
+    act(() => {
+      result.current.thread.switchThread('t1')
+    })
+    await waitFor(() => expect(result.current.status.status).toBe('streaming'))
+
+    act(() => {
+      result.current.thread.sendMessage({ text: 'again' })
+    })
+    await waitFor(() =>
+      expect(result.current.thread.messages.map(textOf)).toContain('again')
+    )
+
+    await act(async () => {
+      gate.resolve()
+    })
+    await waitFor(() => expect(result.current.status.isLoading).toBe(false))
+    await flush()
+
+    expect(load).toHaveBeenCalledTimes(1)
+    expect(result.current.thread.messages.map(textOf)).not.toContain(
+      'Hello saved'
+    )
+  })
+
+  it('does not reload when another run started beside the resumed run', async () => {
+    const gate = deferred<void>()
+    const holder: { runtime: AIRuntime | null } = { runtime: null }
+    const load = vi
+      .fn<Load>()
+      .mockResolvedValueOnce(HISTORY)
+      .mockResolvedValue(SAVED)
+    const resumeRun = vi.fn(async () =>
+      resumedRun('Hel', gate.promise, 'Hello')
+    )
+    const { result } = setup({
+      resumeRun,
+      threads: threadsWith(load),
+      holder,
+    })
+
+    act(() => {
+      result.current.thread.switchThread('t1')
+    })
+    await waitFor(() => expect(result.current.status.status).toBe('streaming'))
+
+    // The engine stops the run in flight when another starts. This reports
+    // a start it did not stop, to check that the reload is still skipped.
+    act(() => {
+      const { observers } = getRuntimeCore(holder.runtime as AIRuntime)
+
+      for (const observer of observers) {
+        observer.onRunStart({
+          runId: 'other-run',
+          threadId: 't1',
+          userMessageId: 'user-1',
+          startedAt: new Date().toISOString(),
+        })
+      }
+    })
+
+    await act(async () => {
+      gate.resolve()
+    })
+    await waitFor(() => expect(result.current.status.isLoading).toBe(false))
+    await flush()
+
+    expect(load).toHaveBeenCalledTimes(1)
+    expect(result.current.thread.messages.map(textOf)).toEqual([
+      'hello',
+      'Hello',
+    ])
   })
 })

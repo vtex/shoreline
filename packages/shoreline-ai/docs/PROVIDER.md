@@ -93,7 +93,7 @@ Rules:
 
 ### Resuming a run when a thread opens
 
-When the transport has `resumeRun`, the provider asks it for a run still going on in the backend each time a thread opens by id: after `load` resolves, or right after the thread opens when there is no `load`. It does not ask for a new empty thread. While it asks, the thread is not busy, and a send, a thread switch or an unmount drops the answer. A run it gets streams into the thread as a live run. When that run ends by itself, the provider calls `load` once more and replaces the messages with the saved history; when the user stops it or switches thread, the partial message stays. A `resumeRun` that rejects is reported as a failed run (`onRunError`, `useAIStatus().error`) and the history stays. See [Resume a run](./RUNTIME.md#resume-a-run).
+When the transport has `resumeRun`, the provider asks it for a run still going on in the backend each time a thread opens by id: after `load` resolves, or right after the thread opens when there is no `load`. It does not ask for a new empty thread. While it asks, the thread is not busy, and a send, a thread switch or an unmount drops the answer. A run it gets streams into the thread as a live run. When that run ends by itself, the provider calls `load` once more and replaces the messages with the saved history (if that call rejects, the resumed message stays and `useAIThread().error` is `{ type: 'thread_open', message }`); when the user stops it or switches thread, the partial message stays. A `resumeRun` that rejects is reported as a failed run (`onRunError`, `useAIStatus().error`) and the history stays. See [Resume a run](./RUNTIME.md#resume-a-run).
 
 ## `onRunError`
 

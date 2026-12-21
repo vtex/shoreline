@@ -332,7 +332,8 @@ interface RuntimeCancelInput {
 
 | End | What happens |
 |-----|--------------|
-| The generator returns a final snapshot (`ready` or `error`) | The provider calls `threads.load(threadId)` once more and replaces the messages of the thread with its result. Nothing is merged by id. Without `threads.load`, the resumed message stays as it is |
+| The generator returns a final snapshot (`ready` or `error`) | The provider calls `threads.load(threadId)` once more and replaces the messages of the thread with its result. Nothing is merged by id. Without `threads.load`, the resumed message stays as it is. The reload is skipped, or its result dropped, when another run started in the meantime (for example a send) or the user switched thread |
+| That reload rejects | The resumed message stays and `useAIThread().error` is `{ type: 'thread_open', message }`, as when a thread fails to open. A reload aborted by a send or a thread switch sets no error |
 | The generator throws | The run fails as described in [Failure](#failure): the parts already received stay, nothing is loaded again |
 | The user stops the run or switches thread | The partial message stays, nothing is loaded again. Call `loadMessages` from `useAIThread()` if you want the saved history |
 | `resumeRun` rejects | Handled as a failed run: `useAIStatus().error` is `{ type: 'run', message, code? }` and `onRunError` is called. The loaded history stays and the thread is not busy |

@@ -155,6 +155,10 @@ interface ResumeProbe {
   threadId: string
   controller: AbortController
   phase: 'probing' | 'running' | 'reloading'
+  /** Id of the resumed run: the first run that starts after it attaches. */
+  runId?: string
+  /** True when another run started while the resumed run was running. */
+  stale: boolean
 }
 
 const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
@@ -250,6 +254,7 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
           threadId: id,
           controller,
           phase: 'probing',
+          stale: false,
         }
 
         resumeProbe.current = probe
@@ -299,8 +304,8 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
           const load = threadsRef.current?.load
 
           // Only a run that ended by itself reloads. A failed run keeps its
-          // parts on screen.
-          if (outcome !== 'ended' || !load || !isCurrent()) {
+          // parts on screen, and a run that started meanwhile owns them.
+          if (outcome !== 'ended' || !load || probe.stale || !isCurrent()) {
             settle()
             return
           }
@@ -311,9 +316,13 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
 
           try {
             messages = await load(id, { signal: controller.signal })
-          } catch {
+          } catch (cause) {
+            // An abort (a thread switch, a send) is not an error.
+            if (!isCurrent()) return
+
             // The resumed message stays as it is.
             settle()
+            setError(toAIThreadError('thread_open', cause))
             return
           }
 
@@ -514,12 +523,17 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
         onRunStart: (run) => {
           // Another run (a send, an edit, a reload) takes the thread: the
           // pending probe or reload of a resume is dropped. The resumed run
-          // itself starts in the `running` phase.
+          // itself is the first run that starts in the `running` phase; a
+          // run that starts beside it is left to the engine but stops the
+          // reload after the resumed run.
           const probe = resumeProbe.current
 
           if (probe && probe.phase !== 'running') {
             probe.controller.abort()
             resumeProbe.current = null
+          } else if (probe) {
+            if (probe.runId === undefined) probe.runId = run.runId
+            else if (probe.runId !== run.runId) probe.stale = true
           }
 
           runThreads.set(run.runId, run.threadId)
