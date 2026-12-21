@@ -256,6 +256,10 @@ Every snapshot holds **all** parts of the assistant message so far, not only the
 | `errorMessage` | Text for a failed run. When the final snapshot has `status: 'error'` and no parts, the message shows this text. It is also the `message` of the run error |
 | `debug` | Anything you want to see in the [stream debug panel](./DEBUG.md). The package stores it and never reads it |
 
+### Tool call id
+
+A tool part's `metadata.toolCallId` is the id of the call that tool UIs receive as `toolCallId`. Without it the runtime uses `tool-<messageId>-<name>-<index>`, where `<index>` counts the tool parts of the message; it is stable while the order of parts does not change. A transport whose backend repeats a tool name in one message should set `metadata.toolCallId`.
+
 ### Run status
 
 ```mermaid

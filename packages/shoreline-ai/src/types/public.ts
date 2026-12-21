@@ -102,7 +102,11 @@ export interface AIToolPart {
   error?: { message: string } | Record<string, unknown>
   status: ToolStatus
   /**
-   * Extra data your app wants to keep with the part.
+   * Extra data your app wants to keep with the part. `metadata.toolCallId` is
+   * the id of the call that tool UIs receive as `toolCallId`; without it the
+   * runtime uses `tool-<messageId>-<name>-<index>`, stable while the order of
+   * parts does not change, so set it when your backend repeats a tool name in
+   * one message.
    * @default undefined
    */
   metadata?: Record<string, unknown>
