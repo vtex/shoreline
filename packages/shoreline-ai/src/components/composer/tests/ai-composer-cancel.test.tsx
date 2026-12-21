@@ -1,0 +1,238 @@
+import {
+  act,
+  describe,
+  expect,
+  it,
+  render,
+  screen,
+  userEvent,
+  waitFor,
+} from '@vtex/shoreline-test-utils'
+import { LocaleProvider } from '@vtex/shoreline'
+import { createRef } from 'react'
+import { vi } from 'vitest'
+
+import { MockRuntimeProvider } from '../../../test-utils'
+import { useAIStatus } from '../../../hooks/use-ai-status'
+import { useAIThread } from '../../../hooks/use-ai-thread'
+import type {
+  RuntimeCancelInput,
+  RuntimeSnapshot,
+  StreamTransport,
+} from '../../../runtime/types'
+
+import {
+  AIComposer,
+  AIComposerAction,
+  AIComposerActions,
+  AIComposerCancel,
+  AIComposerField,
+  AIComposerFooter,
+  AIComposerInput,
+} from '..'
+
+function deferred<T = void>() {
+  let resolve: (value: T) => void = () => {}
+  let reject: (cause: unknown) => void = () => {}
+  const promise = new Promise<T>((onResolve, onReject) => {
+    resolve = onResolve
+    reject = onReject
+  })
+
+  return { promise, resolve, reject }
+}
+
+async function* endless(
+  signal: AbortSignal
+): AsyncGenerator<RuntimeSnapshot, RuntimeSnapshot> {
+  yield { parts: [{ type: 'text', text: 'Hel' }], status: 'streaming' }
+  await new Promise<void>((resolve) => {
+    signal.addEventListener('abort', () => resolve())
+  })
+
+  return { parts: [], status: 'ready' }
+}
+
+function setup(
+  options: {
+    withCancelRun?: boolean
+    cancelButton?: boolean
+    prevent?: boolean
+  } = {}
+) {
+  const {
+    withCancelRun = true,
+    cancelButton = false,
+    prevent = false,
+  } = options
+  const calls: Array<ReturnType<typeof deferred<void>>> = []
+  const cancelRun = vi.fn((_input: RuntimeCancelInput) => {
+    const settle = deferred<void>()
+
+    calls.push(settle)
+
+    return settle.promise
+  })
+  const transport: StreamTransport = {
+    run: (input) => endless(input.abortSignal),
+    ...(withCancelRun && { cancelRun }),
+  }
+  const ref = createRef<HTMLButtonElement>()
+  const onClick = vi.fn((event: { preventDefault: () => void }) => {
+    if (prevent) event.preventDefault()
+  })
+  let thread: ReturnType<typeof useAIThread> | undefined
+
+  function Probe() {
+    thread = useAIThread()
+
+    return <output data-testid="status">{useAIStatus().status}</output>
+  }
+
+  render(
+    <LocaleProvider locale="en-US">
+      <MockRuntimeProvider transport={transport}>
+        <Probe />
+        <AIComposer>
+          <AIComposerField>
+            <AIComposerInput />
+            <AIComposerFooter>
+              <AIComposerActions>
+                {cancelButton ? (
+                  <AIComposerCancel ref={ref} onClick={onClick} />
+                ) : (
+                  <AIComposerAction />
+                )}
+              </AIComposerActions>
+            </AIComposerFooter>
+          </AIComposerField>
+        </AIComposer>
+      </MockRuntimeProvider>
+    </LocaleProvider>
+  )
+
+  async function start() {
+    act(() => {
+      thread?.sendMessage({ text: 'hi' })
+    })
+    await waitFor(() =>
+      expect(screen.getByTestId('status')).toHaveTextContent('streaming')
+    )
+  }
+
+  return { calls, cancelRun, ref, onClick, start }
+}
+
+const stopButton = () => screen.getByRole('button', { name: /stop/i })
+
+describe('AIComposerCancel', () => {
+  it('the cancel button calls stopGeneration, not the engine directly', async () => {
+    const user = userEvent.setup()
+    const { cancelRun, start } = setup()
+
+    await start()
+    await user.click(stopButton())
+
+    await waitFor(() =>
+      expect(screen.getByTestId('status')).toHaveTextContent('canceling')
+    )
+    expect(cancelRun).toHaveBeenCalledTimes(1)
+  })
+
+  it('without cancelRun a click ends the run at once', async () => {
+    const user = userEvent.setup()
+    const { start } = setup({ withCancelRun: false })
+
+    await start()
+    await user.click(stopButton())
+
+    await waitFor(() =>
+      expect(screen.getByTestId('status')).toHaveTextContent('ready')
+    )
+  })
+
+  it('is disabled with aria-busy while the status is canceling', async () => {
+    const user = userEvent.setup()
+    const { start } = setup()
+
+    await start()
+    await user.click(stopButton())
+
+    await waitFor(() => expect(stopButton()).toBeDisabled())
+    expect(stopButton()).toHaveAttribute('aria-busy', 'true')
+  })
+
+  it('stays enabled in cancel_failed and a click retries', async () => {
+    const user = userEvent.setup()
+    const { calls, cancelRun, start } = setup()
+
+    await start()
+    await user.click(stopButton())
+    await waitFor(() => expect(calls).toHaveLength(1))
+    await act(async () => {
+      calls[0].reject(new Error('down'))
+    })
+    await waitFor(() =>
+      expect(screen.getByTestId('status')).toHaveTextContent('cancel_failed')
+    )
+
+    expect(stopButton()).toBeEnabled()
+    expect(stopButton()).not.toHaveAttribute('aria-busy')
+
+    await user.click(stopButton())
+
+    await waitFor(() => expect(cancelRun).toHaveBeenCalledTimes(2))
+    await waitFor(() =>
+      expect(screen.getByTestId('status')).toHaveTextContent('canceling')
+    )
+  })
+
+  it('AIComposerAction shows the cancel button for canceling and cancel_failed', async () => {
+    const user = userEvent.setup()
+    const { calls, start } = setup()
+
+    await start()
+    await user.click(stopButton())
+    await waitFor(() =>
+      expect(screen.getByTestId('status')).toHaveTextContent('canceling')
+    )
+    expect(document.querySelector('[data-sl-ai-composer-cancel]')).toBeTruthy()
+
+    await act(async () => {
+      calls[0].reject(new Error('down'))
+    })
+    await waitFor(() =>
+      expect(screen.getByTestId('status')).toHaveTextContent('cancel_failed')
+    )
+    expect(document.querySelector('[data-sl-ai-composer-cancel]')).toBeTruthy()
+  })
+
+  it('composes a user onClick with the built-in one and forwards the ref', async () => {
+    const user = userEvent.setup()
+    const { cancelRun, onClick, ref, start } = setup({ cancelButton: true })
+
+    await start()
+
+    expect(ref.current).toBe(stopButton())
+
+    await user.click(stopButton())
+
+    expect(onClick).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(cancelRun).toHaveBeenCalledTimes(1))
+  })
+
+  it('does not stop when the user onClick prevents the default', async () => {
+    const user = userEvent.setup()
+    const { cancelRun, onClick, start } = setup({
+      cancelButton: true,
+      prevent: true,
+    })
+
+    await start()
+    await user.click(stopButton())
+
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(cancelRun).not.toHaveBeenCalled()
+    expect(screen.getByTestId('status')).toHaveTextContent('streaming')
+  })
+})

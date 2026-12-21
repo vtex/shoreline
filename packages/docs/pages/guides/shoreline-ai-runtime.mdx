@@ -201,6 +201,8 @@ const threads = useMemo<AIThreadAdapter>(
 | `streaming` | The assistant has sent content |
 | `ready` | The run ended |
 | `error` | The last run failed |
+| `canceling` | The user stopped the run and your backend has not confirmed the cancel yet. Only with `cancelRun` |
+| `cancel_failed` | The cancel could not be confirmed. Only with `cancelRun` |
 
 ```tsx
 const { status, error } = useAIStatus()
@@ -225,6 +227,60 @@ const failing: StreamTransport = {
 ### Cancel
 
 When the user stops a run or switches thread, `abortSignal` aborts and the package stops reading from the generator. That is not an error: `onRunError` is not called.
+
+Without `cancelRun` on the transport, the run ends at once as cancelled and `status` is `'ready'`. To also cancel the run in your backend and wait for it to confirm, see [Cancel with confirmation](#cancel-with-confirmation).
+
+### Resume a run
+
+`resumeRun` is optional. When a thread opens by id, the provider calls it once to ask your backend whether a run is still going on for that thread, for example after the user reloaded the page. Return a generator with the same shape as `run` to attach to that run, or `null` when there is none.
+
+```ts
+const transport: StreamTransport = {
+  async *run(input) {
+    /* ... */
+  },
+  async resumeRun({ threadId, abortSignal }) {
+    const active = await findActiveRun(threadId, abortSignal)
+
+    return active ? streamRun(active, abortSignal) : null
+  },
+}
+```
+
+It is called after `threads.load` resolves and its messages are on screen, or right after the thread opens when there is no `threads.load`. It is not called for a new empty thread. While it is pending the thread is not busy and the user can type and send. When it returns a generator, the user sees a new assistant message after the last one that fills as the run goes: `status` is `'submitted'` then `'streaming'`, like a live run. Report your own id as `messageId` in the snapshots. Nothing is attached while another run is in progress in the thread.
+
+### Cancel with confirmation
+
+`cancelRun` is optional. When the user stops a run, the provider calls it once to cancel the run in your backend. A stop before the run started reading your generator, or after it ended, is a plain stop and does not call it.
+
+```ts
+const transport: StreamTransport = {
+  async *run(input) {
+    /* ... */
+  },
+  async cancelRun({ threadId, runResponseId, abortSignal }) {
+    await api.cancel(threadId, { signal: abortSignal })
+  },
+}
+```
+
+What the user sees:
+
+1. `abortSignal` of the run aborts and `status` is `'canceling'`. The stop button is disabled and shows it is busy. The partial answer stays on screen and the user cannot send.
+2. Resolve when your backend confirms the cancel: the run ends as cancelled and `status` is `'ready'`.
+3. Reject when the cancel cannot be confirmed: `status` is `'cancel_failed'`. The thread stays busy and the stop button is enabled again; a click (or `retryCancel()` from `useAIThread`) calls `cancelRun` again.
+
+The app draws its own notice for `cancel_failed`: the composer shows none. `isLoading` is `true` in both new statuses.
+
+```tsx
+const { status } = useAIStatus()
+
+if (status === 'cancel_failed') {
+  return <p role="alert">We could not stop the response. Try again.</p>
+}
+```
+
+Switching thread never calls `cancelRun`: it only stops the run in the browser.
 
 ## Threads
 

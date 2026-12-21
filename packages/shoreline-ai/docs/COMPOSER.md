@@ -367,8 +367,28 @@ No `onRemove` prop — removal is handled by the chip’s control and the runtim
 | Draft empty / cannot send | `AIComposerSend` | Disabled, gray |
 | Can send | `AIComposerSend` | Blue circle (32px stacked, 28px inline), darker on hover |
 | Streaming | `AIComposerCancel` or `AIComposerAction` | Stop control (`useAIStatus().isStreaming`) |
+| Canceling / cancel failed | `AIComposerCancel` or `AIComposerAction` | Stop control, busy or retry (see below) |
 
-`stopGeneration()` from `useAIThread()` has the same effect as the cancel button.
+`stopGeneration()` from `useAIThread()` has the same effect as the cancel button: a click on `AIComposerCancel` calls it.
+
+When the transport implements `cancelRun` (see [RUNTIME.md](./RUNTIME.md#cancel)), the stop control has two more states. `AIComposerAction` keeps showing it, because `isLoading` is `true` in both:
+
+| Status | Stop control | Send |
+|--------|--------------|------|
+| `'canceling'` | Disabled with `aria-busy="true"` while the backend confirms the cancel | Refused: the thread is busy |
+| `'cancel_failed'` | Enabled; a click tries the cancel again | Refused until a cancel is confirmed |
+
+The composer draws no notice for `cancel_failed`. Read `useAIStatus().status` and draw your own, for example a line near the composer with the message "We could not stop the response. Try again." The stop control itself is the retry.
+
+```tsx
+function CancelNotice() {
+  const { status } = useAIStatus()
+
+  return status === 'cancel_failed' ? (
+    <p role="alert">We could not stop the response. Try again.</p>
+  ) : null
+}
+```
 
 ## Attachments
 

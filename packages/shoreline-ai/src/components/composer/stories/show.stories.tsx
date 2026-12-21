@@ -1,4 +1,4 @@
-import { expect, userEvent, within } from '@storybook/test'
+import { expect, userEvent, waitFor, within } from '@storybook/test'
 import type { Meta, StoryObj } from '@storybook/react'
 
 import '@vtex/shoreline-ai/css'
@@ -272,6 +272,18 @@ const holdingTransport: StreamTransport = {
   },
 }
 
+/** Holds the run open, and the cancel waits for the backend forever. */
+const cancelingTransport: StreamTransport = {
+  ...holdingTransport,
+  cancelRun: () => new Promise<void>(() => {}),
+}
+
+/** Holds the run open, and the backend cannot confirm the cancel. */
+const cancelFailedTransport: StreamTransport = {
+  ...holdingTransport,
+  cancelRun: () => Promise.reject(new Error('Could not cancel')),
+}
+
 function LayoutComposer(props: {
   layout: AIComposerLayout
   placeholder?: string
@@ -328,6 +340,62 @@ export const StackedStreaming: Story = {
     await userEvent.click(canvas.getByRole('button', { name: /send/i }))
     await canvas.findByRole('button', { name: /stop/i })
     await typeDraft(canvasElement, 'Analyzing your store data...')
+  },
+}
+
+async function sendAndStop(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement)
+
+  await typeDraft(canvasElement, 'Hi')
+  await userEvent.click(canvas.getByRole('button', { name: /send/i }))
+  await userEvent.click(await canvas.findByRole('button', { name: /stop/i }))
+}
+
+/** The stop was sent and the backend has not confirmed it: the button is busy and disabled. */
+export const StackedCanceling: Story = {
+  decorators: [
+    (Story) => (
+      <MockRuntimeProvider transport={cancelingTransport}>
+        <Story />
+      </MockRuntimeProvider>
+    ),
+  ],
+  render: () => (
+    <LayoutComposer layout="stacked" placeholder="Type a message..." />
+  ),
+  play: async ({ canvasElement }) => {
+    await sendAndStop(canvasElement)
+
+    const stop = await within(canvasElement).findByRole('button', {
+      name: /stop/i,
+    })
+
+    await expect(stop).toBeDisabled()
+    await expect(stop).toHaveAttribute('aria-busy', 'true')
+  },
+}
+
+/** The backend could not confirm the cancel: the button is enabled, a click tries again. */
+export const StackedCancelFailed: Story = {
+  decorators: [
+    (Story) => (
+      <MockRuntimeProvider transport={cancelFailedTransport}>
+        <Story />
+      </MockRuntimeProvider>
+    ),
+  ],
+  render: () => (
+    <LayoutComposer layout="stacked" placeholder="Type a message..." />
+  ),
+  play: async ({ canvasElement }) => {
+    await sendAndStop(canvasElement)
+
+    const stop = await within(canvasElement).findByRole('button', {
+      name: /stop/i,
+    })
+
+    await waitFor(() => expect(stop).toBeEnabled())
+    await expect(stop).not.toHaveAttribute('aria-busy')
   },
 }
 
