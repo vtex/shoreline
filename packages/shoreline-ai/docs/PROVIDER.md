@@ -33,6 +33,8 @@
 | `debugMaxRuns` | `20` | Runs kept when `debugStream` is on |
 | `debugMaxSteps` | `1000` | Steps kept per run when `debugStream` is on |
 
+The provider also accepts the standard `div` props (`className`, `style`, `data-*`, `aria-*`) and a `ref`. They go to its wrapping `div`. That `div` has `display: contents`, so it does not take part in layout: its children lay out as if it was not there. Give a `className` or `style` that sets `display` only if you want the wrapper to be a box.
+
 ## `threads` adapter
 
 Pass an `AIThreadAdapter` to connect the provider to your server:

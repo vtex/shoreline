@@ -3,6 +3,7 @@
  */
 
 import {
+  type ComponentPropsWithoutRef,
   type ReactNode,
   forwardRef,
   useCallback,
@@ -122,14 +123,15 @@ export interface AIProviderOptions {
 }
 
 /**
- * Props of `AIProvider`. They are the same as `AIProviderOptions`, because
- * the provider takes no HTML attributes. The ref goes to its wrapping `div`.
+ * Props of `AIProvider`: `AIProviderOptions` plus the standard `div` props,
+ * which go to the wrapping `div`. The ref goes to the same `div`.
  *
  * @status experimental
  * @example
  * const props: AIProviderProps = { runtime, children: null }
  */
-export type AIProviderProps = AIProviderOptions
+export type AIProviderProps = AIProviderOptions &
+  Omit<ComponentPropsWithoutRef<'div'>, keyof AIProviderOptions>
 
 const EMPTY_TOOLKIT: AIToolkit = {}
 
@@ -144,6 +146,7 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
       onRunError,
       tools,
       onToolError,
+      ...divProps
     } = props
 
     const debugObserver = useStreamDebugObserver()
@@ -451,7 +454,7 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
         <AIThreadListContext.Provider value={threadList}>
           <AssistantRuntimeProvider runtime={getRuntimeCore(runtime).engine}>
             <AIToolsContext.Provider value={toolsValue}>
-              <div ref={ref} data-sl-ai-provider="">
+              <div {...divProps} ref={ref} data-sl-ai-provider="">
                 {children}
               </div>
             </AIToolsContext.Provider>

@@ -4,6 +4,7 @@ import {
   expect,
   it,
   render,
+  screen,
   waitFor,
 } from '@vtex/shoreline-test-utils'
 import { useMemo, useState } from 'react'
@@ -476,5 +477,36 @@ describe('AIProvider first message without a thread id', () => {
       expect(getApi(api).status.status).toBe('ready')
       expect(threadIds).toEqual(['conv-a'])
     })
+  })
+})
+
+describe('AIProvider wrapper props', () => {
+  it('forwards div props to the wrapper', () => {
+    function Wrapped() {
+      const built = useMemo(
+        () => createRuntimeBuilder().transport(REPLY_TRANSPORT).build(),
+        []
+      )
+      const runtime = useRuntime(built)
+
+      return (
+        <AIProvider
+          runtime={runtime}
+          className="app"
+          style={{ height: '100%' }}
+          data-testid="p"
+        >
+          <span />
+        </AIProvider>
+      )
+    }
+
+    render(<Wrapped />)
+
+    const wrapper = screen.getByTestId('p')
+
+    expect(wrapper).toHaveClass('app')
+    expect(wrapper).toHaveAttribute('style', 'height: 100%;')
+    expect(wrapper).toHaveAttribute('data-sl-ai-provider')
   })
 })
