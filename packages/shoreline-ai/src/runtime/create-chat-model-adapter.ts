@@ -13,7 +13,12 @@ import type {
 import type { AIMessagePart } from '../types/public'
 import { generateId } from '../utils/generate-id'
 import { readErrorCode } from '../utils/to-ai-thread-error'
-import type { BuiltRuntime, RuntimeRunInput, RuntimeSnapshot } from './types'
+import type {
+  BuiltRuntime,
+  RuntimeRunInput,
+  RuntimeSnapshot,
+  StreamTransport,
+} from './types'
 import type { RunEnd, RunStart } from './run-observer'
 import type { RuntimeChannel } from './runtime-core'
 import {
@@ -174,6 +179,154 @@ function textPart(text: string): AIMessagePart[] {
   return [{ type: 'text', text }]
 }
 
+/** What {@link streamTransportRun} needs to know about the run it reads. */
+export interface TransportRunContext {
+  /** Ends the run: the generator stops being read and is closed. */
+  signal: AbortSignal
+  /** Id of the run, which is the id of its assistant message. */
+  runId: string
+  threadId: string
+  /** Id of the message the run answers. */
+  userMessageId: string
+}
+
+/**
+ * Reads a transport generator for one run, live or resumed: tells the
+ * observers when it starts, every snapshot and how it ends, records it as the
+ * last run, and yields the updates of the assistant message. A throw of the
+ * generator ends the run as failed and keeps the parts already received; it
+ * is not rethrown. Returns how the run ended.
+ */
+export async function* streamTransportRun(
+  generator: AsyncGenerator<RuntimeSnapshot, RuntimeSnapshot>,
+  context: TransportRunContext,
+  channel: RuntimeChannel
+): AsyncGenerator<ChatModelRunResult, RunEnd> {
+  const { signal, runId, threadId, userMessageId } = context
+
+  const start: RunStart = {
+    runId,
+    threadId,
+    userMessageId,
+    startedAt: new Date().toISOString(),
+  }
+
+  channel.lastRun.current = { runId, threadId }
+
+  for (const observer of channel.observers) observer.onRunStart(start)
+
+  let lastEmittedParts: AIMessagePart[] | undefined
+  let lastMessageId: string | undefined
+  let emittedMessageId: string | undefined
+  let final: RuntimeSnapshot | undefined
+  let thrown: string | undefined
+  let thrownCode: string | undefined
+
+  /**
+   * Reports every snapshot and gives the update for the chat, or `null`
+   * when its parts are the array already shown. A failed final snapshot
+   * is always given, so the message ends as failed.
+   */
+  const emit = (step: TransportStep): ChatModelRunResult | null => {
+    const { snapshot, done } = step
+
+    for (const observer of channel.observers) {
+      observer.onSnapshot(runId, snapshot)
+    }
+
+    const failed = done && snapshot.status === 'error'
+    const parts =
+      failed && snapshot.parts.length === 0 && snapshot.errorMessage
+        ? textPart(snapshot.errorMessage)
+        : snapshot.parts
+
+    if (snapshot.messageId !== undefined) lastMessageId = snapshot.messageId
+
+    if (
+      parts === lastEmittedParts &&
+      lastMessageId === emittedMessageId &&
+      !failed
+    ) {
+      return null
+    }
+
+    lastEmittedParts = parts
+    emittedMessageId = lastMessageId
+
+    const metadata = toEngineMetadata(
+      lastMessageId === undefined ? undefined : { messageId: lastMessageId }
+    )
+
+    return {
+      ...(metadata && { metadata }),
+      content: mapAIMessagePartsToContentParts(parts, runId),
+      status: done
+        ? (mapStreamStatus(snapshot.status) ?? {
+            type: 'complete' as const,
+            reason: 'stop' as const,
+          })
+        : mapStreamStatus(snapshot.status),
+    }
+  }
+
+  try {
+    for await (const step of abortable(generator, signal)) {
+      const update = emit(step)
+
+      if (update) yield update
+
+      if (step.done) final = step.snapshot
+    }
+  } catch (error) {
+    thrown = toErrorMessage(error)
+    thrownCode = readErrorCode(error)
+
+    // Parts already received stay, as with a failed final snapshot.
+    const kept = lastEmittedParts?.length ? lastEmittedParts : undefined
+
+    yield {
+      content: mapAIMessagePartsToContentParts(kept ?? textPart(thrown), runId),
+      status: { type: 'incomplete' as const, reason: 'error' as const },
+    }
+  }
+
+  const end: RunEnd =
+    thrown !== undefined
+      ? {
+          status: 'error',
+          error: thrown,
+          ...(thrownCode !== undefined && { errorCode: thrownCode }),
+          cancelled: false,
+        }
+      : final
+        ? {
+            status: final.status ?? 'ready',
+            ...(final.status === 'error' && {
+              error: final.errorMessage ?? 'The run failed',
+              ...(final.errorCode !== undefined && {
+                errorCode: final.errorCode,
+              }),
+            }),
+            cancelled: false,
+          }
+        : { status: 'ready', cancelled: true }
+
+  for (const observer of channel.observers) observer.onRunEnd(runId, end)
+
+  return end
+}
+
+/**
+ * Calls `run` of the transport on the first read, so a transport that
+ * throws as it is called fails the run like one that throws while running.
+ */
+async function* deferRun(
+  transport: StreamTransport,
+  input: RuntimeRunInput
+): AsyncGenerator<RuntimeSnapshot, RuntimeSnapshot> {
+  return yield* transport.run(input)
+}
+
 export function createChatModelAdapterFromTransport(
   built: BuiltRuntime,
   channel: RuntimeChannel
@@ -193,120 +346,16 @@ export function createChatModelAdapterFromTransport(
         return
       }
 
-      const { runResponseId: runId, abortSignal } = input
-
-      const start: RunStart = {
-        runId,
-        threadId: input.threadId,
-        userMessageId: input.trigger.message.id,
-        startedAt: new Date().toISOString(),
-      }
-
-      for (const observer of channel.observers) observer.onRunStart(start)
-
-      let lastEmittedParts: AIMessagePart[] | undefined
-      let lastMessageId: string | undefined
-      let emittedMessageId: string | undefined
-      let final: RuntimeSnapshot | undefined
-      let thrown: string | undefined
-      let thrownCode: string | undefined
-
-      /**
-       * Reports every snapshot and gives the update for the chat, or `null`
-       * when its parts are the array already shown. A failed final snapshot
-       * is always given, so the message ends as failed.
-       */
-      const emit = (step: TransportStep): ChatModelRunResult | null => {
-        const { snapshot, done } = step
-
-        for (const observer of channel.observers) {
-          observer.onSnapshot(runId, snapshot)
-        }
-
-        const failed = done && snapshot.status === 'error'
-        const parts =
-          failed && snapshot.parts.length === 0 && snapshot.errorMessage
-            ? textPart(snapshot.errorMessage)
-            : snapshot.parts
-
-        if (snapshot.messageId !== undefined) lastMessageId = snapshot.messageId
-
-        if (
-          parts === lastEmittedParts &&
-          lastMessageId === emittedMessageId &&
-          !failed
-        ) {
-          return null
-        }
-
-        lastEmittedParts = parts
-        emittedMessageId = lastMessageId
-
-        const metadata = toEngineMetadata(
-          lastMessageId === undefined ? undefined : { messageId: lastMessageId }
-        )
-
-        return {
-          ...(metadata && { metadata }),
-          content: mapAIMessagePartsToContentParts(parts, runId),
-          status: done
-            ? (mapStreamStatus(snapshot.status) ?? {
-                type: 'complete' as const,
-                reason: 'stop' as const,
-              })
-            : mapStreamStatus(snapshot.status),
-        }
-      }
-
-      try {
-        for await (const step of abortable(
-          built.transport.run(input),
-          abortSignal
-        )) {
-          const update = emit(step)
-
-          if (update) yield update
-
-          if (step.done) final = step.snapshot
-        }
-      } catch (error) {
-        thrown = toErrorMessage(error)
-        thrownCode = readErrorCode(error)
-
-        // Parts already received stay, as with a failed final snapshot.
-        const kept = lastEmittedParts?.length ? lastEmittedParts : undefined
-
-        yield {
-          content: mapAIMessagePartsToContentParts(
-            kept ?? textPart(thrown),
-            runId
-          ),
-          status: { type: 'incomplete' as const, reason: 'error' as const },
-        }
-      }
-
-      const end: RunEnd =
-        thrown !== undefined
-          ? {
-              status: 'error',
-              error: thrown,
-              ...(thrownCode !== undefined && { errorCode: thrownCode }),
-              cancelled: false,
-            }
-          : final
-            ? {
-                status: final.status ?? 'ready',
-                ...(final.status === 'error' && {
-                  error: final.errorMessage ?? 'The run failed',
-                  ...(final.errorCode !== undefined && {
-                    errorCode: final.errorCode,
-                  }),
-                }),
-                cancelled: false,
-              }
-            : { status: 'ready', cancelled: true }
-
-      for (const observer of channel.observers) observer.onRunEnd(runId, end)
+      yield* streamTransportRun(
+        deferRun(built.transport, input),
+        {
+          signal: input.abortSignal,
+          runId: input.runResponseId,
+          threadId: input.threadId,
+          userMessageId: input.trigger.message.id,
+        },
+        channel
+      )
     },
   }
 }

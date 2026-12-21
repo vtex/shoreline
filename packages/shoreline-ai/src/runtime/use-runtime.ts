@@ -48,5 +48,8 @@ export function useRuntime(built: BuiltRuntime): AIRuntime {
       : undefined,
   })
 
-  return useMemo(() => createRuntimeCore(engine, channel), [engine, channel])
+  return useMemo(
+    () => createRuntimeCore(engine, channel, built.transport),
+    [engine, channel, built.transport]
+  )
 }

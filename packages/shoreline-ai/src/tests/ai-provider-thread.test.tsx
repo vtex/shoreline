@@ -39,7 +39,9 @@ vi.mock('@assistant-ui/react', async (importOriginal) => {
 function createRuntime(): AIRuntime {
   const engine = { thread: { reset: vi.fn(), cancelRun: vi.fn() } }
 
-  return createRuntimeCore(engine as never, createRuntimeChannel())
+  return createRuntimeCore(engine as never, createRuntimeChannel(), {
+    run: vi.fn(),
+  })
 }
 
 function resetOf(runtime: AIRuntime) {

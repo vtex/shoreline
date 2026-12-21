@@ -210,6 +210,11 @@ Keep `built` stable between renders (for example with `useMemo`), so the runtime
 ```ts
 interface StreamTransport {
   run(input: RuntimeRunInput): AsyncGenerator<RuntimeSnapshot, RuntimeSnapshot>
+  // Optional, see "Resume and cancel a run in the backend"
+  resumeRun?(
+    input: RuntimeResumeInput
+  ): Promise<AsyncGenerator<RuntimeSnapshot, RuntimeSnapshot> | null>
+  cancelRun?(input: RuntimeCancelInput): Promise<void>
 }
 
 interface RuntimeRunTrigger {
@@ -292,6 +297,28 @@ Returning a final snapshot with `status: 'error'` has the same result: if that s
 ### Cancel
 
 When the user stops a run (`stopGeneration`, the stop button) or switches thread, `abortSignal` aborts. The package stops pulling snapshots from your generator at once, even if your code ignores the signal, and closes it. Cancel is not an error: `status` does not become `'error'` and `onRunError` is not called.
+
+### Resume and cancel a run in the backend
+
+Both methods are optional. A transport without them keeps the behavior above.
+
+```ts
+interface RuntimeResumeInput {
+  threadId: string // the thread that was opened
+  abortSignal: AbortSignal // aborts when the result is no longer needed
+}
+
+interface RuntimeCancelInput {
+  threadId: string
+  runResponseId: string // id of the assistant message of the run
+  abortSignal: AbortSignal
+}
+```
+
+| Method | Purpose |
+|--------|---------|
+| `resumeRun` | Attaches to a run that is still going on in your backend, for example after a page reload. Return a generator with the same shape as `run`, or `null` when there is nothing to resume. The snapshots fill a new assistant message after the last message of the thread, and the thread is busy as for any run: the status, the stop button, the [failure](#failure) and [cancel](#cancel) rules are the same. The id of that message is made by the package, never taken from your backend: report your id as `messageId` in the snapshots |
+| `cancelRun` | Asks your backend to cancel the run. Resolve when the cancel is confirmed, reject when it cannot be confirmed. `runResponseId` is informational: if your backend cancels by its own run id, keep that id in the transport, keyed by `threadId` |
 
 ## `useRuntime`
 

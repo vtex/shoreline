@@ -8,6 +8,7 @@ import invariant from 'tiny-invariant'
 import type { AIRuntime } from '../types/runtime'
 import type { AttachmentErrorReason } from './bridge/attachment-bridge'
 import type { RunObserver } from './run-observer'
+import type { StreamTransport } from './types'
 
 /**
  * State shared by the adapters, the provider and the hooks. It is created
@@ -39,11 +40,18 @@ export interface RuntimeChannel {
   readonly messageMetadataListeners: Set<() => void>
   /** Bumped on each write to `messageMetadata`. */
   readonly messageMetadataVersion: { current: number }
+  /**
+   * The run that started last, live or resumed: its run id (the id of its
+   * assistant message) and its thread. `null` before the first run.
+   */
+  readonly lastRun: { current: { runId: string; threadId: string } | null }
 }
 
 /** The runtime returned by `useRuntime`. */
 export interface RuntimeCore extends AIRuntime, RuntimeChannel {
   readonly engine: AssistantRuntime
+  /** The transport the runtime was built with. */
+  readonly transport: StreamTransport
 }
 
 export function createRuntimeChannel(): RuntimeChannel {
@@ -55,14 +63,16 @@ export function createRuntimeChannel(): RuntimeChannel {
     messageMetadata: new Map(),
     messageMetadataListeners: new Set(),
     messageMetadataVersion: { current: 0 },
+    lastRun: { current: null },
   }
 }
 
 export function createRuntimeCore(
   engine: AssistantRuntime,
-  channel: RuntimeChannel
+  channel: RuntimeChannel,
+  transport: StreamTransport
 ): RuntimeCore {
-  return { __shorelineRuntime: true, engine, ...channel }
+  return { __shorelineRuntime: true, engine, transport, ...channel }
 }
 
 function isRuntimeCore(runtime: AIRuntime): runtime is RuntimeCore {

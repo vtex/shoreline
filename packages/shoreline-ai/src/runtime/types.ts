@@ -125,6 +125,65 @@ export interface RuntimeSnapshot {
  */
 export interface StreamTransport {
   run(input: RuntimeRunInput): AsyncGenerator<RuntimeSnapshot, RuntimeSnapshot>
+  /**
+   * Attaches to a run that is still going on in your backend, for example
+   * after the user reloads the page. Return a generator with the same shape
+   * as `run`, or `null` when there is nothing to resume. The snapshots fill a
+   * new assistant message, after the last message of the thread.
+   * @default undefined
+   */
+  resumeRun?(
+    input: RuntimeResumeInput
+  ): Promise<AsyncGenerator<RuntimeSnapshot, RuntimeSnapshot> | null>
+  /**
+   * Asks your backend to cancel the run. Resolve when the cancel is
+   * confirmed. Reject when it cannot be confirmed.
+   * @default undefined
+   */
+  cancelRun?(input: RuntimeCancelInput): Promise<void>
+}
+
+/**
+ * Input passed to {@link StreamTransport.resumeRun}.
+ *
+ * @status experimental
+ * @example
+ * async resumeRun({ threadId, abortSignal }) {
+ *   const run = await findRunInProgress(threadId, { signal: abortSignal })
+ *
+ *   return run ? readRun(run, abortSignal) : null
+ * }
+ */
+export interface RuntimeResumeInput {
+  /** Id of the thread that was opened. */
+  threadId: string
+  /**
+   * Aborts when the user sends, cancels, switches thread or the provider
+   * unmounts. Stop your request on it.
+   */
+  abortSignal: AbortSignal
+}
+
+/**
+ * Input passed to {@link StreamTransport.cancelRun}.
+ *
+ * @status experimental
+ * @example
+ * async cancelRun({ threadId, abortSignal }) {
+ *   await fetch(`/threads/${threadId}/cancel`, { method: 'POST', signal: abortSignal })
+ * }
+ */
+export interface RuntimeCancelInput {
+  /** Id of the thread whose run is cancelled. */
+  threadId: string
+  /**
+   * Id of the assistant message of the run, made by the package for a live
+   * run and for a resumed one. It is informational: if your backend cancels
+   * by its own run id, keep that id in the transport, keyed by `threadId`.
+   */
+  runResponseId: string
+  /** Aborts when the wait for the cancel is no longer needed. */
+  abortSignal: AbortSignal
 }
 
 /**

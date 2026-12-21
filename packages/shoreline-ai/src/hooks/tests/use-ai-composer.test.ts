@@ -40,7 +40,9 @@ vi.mock('@assistant-ui/react', () => ({
 
 vi.mock('../../components/provider/ai-context', () => ({
   useAIContextInternal: () => ({
-    runtime: createRuntimeCore({} as never, createRuntimeChannel()),
+    runtime: createRuntimeCore({} as never, createRuntimeChannel(), {
+      run: vi.fn(),
+    }),
     threadId: null,
     isOpeningThread: false,
     error: null,
