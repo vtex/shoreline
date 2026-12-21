@@ -29,6 +29,8 @@ export type {
   AIThreadErrorType,
   AIThreadAdapter,
   AIThreadRequestOptions,
+  AIThreadListOptions,
+  AIThreadPage,
   AIThreadListState,
 } from './types'
 

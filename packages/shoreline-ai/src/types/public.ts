@@ -216,6 +216,11 @@ export interface AIThreadData {
    * @default undefined
    */
   archived?: boolean
+  /**
+   * Data of your own, kept with the thread. The package never reads it.
+   * @default undefined
+   */
+  metadata?: Record<string, unknown>
 }
 
 /**

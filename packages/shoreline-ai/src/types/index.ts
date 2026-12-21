@@ -20,4 +20,10 @@ export type {
   AIThreadError,
   AIThreadErrorType,
 } from './public'
-export type { AIThreadAdapter, AIThreadListState } from './threads'
+export type {
+  AIThreadAdapter,
+  AIThreadListOptions,
+  AIThreadListState,
+  AIThreadPage,
+  AIThreadRequestOptions,
+} from './threads'

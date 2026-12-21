@@ -193,7 +193,16 @@ function RunStatus() {
 ## `useAIThreadList()`
 
 ```ts
-const { threads, isLoading, error, refresh, archiveThread } = useAIThreadList()
+const {
+  threads,
+  isLoading,
+  error,
+  hasMore,
+  isLoadingMore,
+  loadMore,
+  refresh,
+  archiveThread,
+} = useAIThreadList()
 ```
 
 Reads the thread list of the nearest [`<AIProvider>`](./PROVIDER.md) from its `threads` adapter. Without an adapter or without `threads.list`, `threads` is `[]`, `isLoading` is `false`, `error` is `null` and `refresh` does nothing.
@@ -203,10 +212,16 @@ Reads the thread list of the nearest [`<AIProvider>`](./PROVIDER.md) from its `t
 | `threads` | `AIThreadData[]`. Archived threads stay in the list with `archived: true`: filter them if you want to hide them |
 | `isLoading` | `true` while the list loads |
 | `error` | `AIThreadError \| null`. `{ type: 'thread_list', message }` when `list` rejects. `{ type: 'thread_archive', message }` when an archive fails |
-| `refresh` | Loads the list again. Calls made while a load is running share the same request |
+| `hasMore` | `true` when the last page came with a `nextCursor` |
+| `isLoadingMore` | `true` while `loadMore` runs |
+| `loadMore` | Loads the next page and appends it. Does nothing while a load, a `loadMore` or a `refresh` is running, or when `hasMore` is `false` |
+| `refresh` | Loads the first page again and resets the cursor. Calls made while a load is running share the same request. It cancels a `loadMore` in flight and drops its page |
 | `archiveThread` | Archives a thread by id |
 
 - The list loads once when the provider mounts. Call `refresh` to load it again, for example after you create a thread.
+- `threads.list` may return an array (one page, nothing more) or `{ threads, nextCursor }`. `loadMore` calls `list({ cursor: nextCursor })` and appends the page. The last page has no `nextCursor` (or `null`).
+- If `loadMore` rejects, `error` is `{ type: 'thread_list', message }` and the threads already loaded stay. `hasMore` stays `true`, so you can try again.
+- `AIThreadData.metadata` is data of your own: the package keeps it and never reads it.
 - `archiveThread(id)` is optimistic: the thread shows `archived: true` at once. If `archive` rejects, the thread goes back to its previous state, `error` is set and the promise rejects with the original error.
 - If the adapter has no `archive` method, `archiveThread` rejects with a clear message and the list does not change. It also rejects for an id that is not in the list.
 - Calling `archiveThread` again for the same id while it runs shares the same request.

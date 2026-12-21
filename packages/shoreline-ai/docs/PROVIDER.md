@@ -44,8 +44,17 @@ interface AIThreadRequestOptions {
   signal?: AbortSignal
 }
 
+interface AIThreadListOptions extends AIThreadRequestOptions {
+  cursor?: string
+}
+
+interface AIThreadPage {
+  threads: AIThreadData[]
+  nextCursor?: string | null
+}
+
 interface AIThreadAdapter {
-  list(options?: AIThreadRequestOptions): Promise<AIThreadData[]>
+  list(options?: AIThreadListOptions): Promise<AIThreadData[] | AIThreadPage>
   load?(threadId: string, options?: AIThreadRequestOptions): Promise<AIMessage[]>
   archive?(threadId: string, options?: AIThreadRequestOptions): Promise<void>
 }
@@ -53,7 +62,7 @@ interface AIThreadAdapter {
 
 | Method | Used for |
 |--------|----------|
-| `list` | Required. The threads shown by [`useAIThreadList`](./HOOKS.md#useaithreadlist) |
+| `list` | Required. The threads shown by [`useAIThreadList`](./HOOKS.md#useaithreadlist). Return an array for a single page, or `{ threads, nextCursor }` to page: `loadMore` calls it again with `{ cursor }` |
 | `load` | Optional. Returns the saved messages when a thread opens |
 | `archive` | Optional. Used by `archiveThread` of `useAIThreadList` |
 

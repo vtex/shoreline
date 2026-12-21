@@ -393,4 +393,144 @@ describe('useAIThreadList', () => {
     await waitFor(() => expect(status.status).toBe('ready'))
     expect(listRenders).toBe(before)
   })
+
+  describe('paging', () => {
+    const P1: AIThreadData[] = [THREADS[0]]
+    const P2: AIThreadData[] = [THREADS[1]]
+
+    it('an array result is one page', async () => {
+      const { result } = setup({ list: vi.fn().mockResolvedValue(THREADS) })
+
+      await waitFor(() => expect(result.current.list.threads).toEqual(THREADS))
+      expect(result.current.list.hasMore).toBe(false)
+      expect(result.current.list.isLoadingMore).toBe(false)
+    })
+
+    it('a page with nextCursor sets hasMore and loadMore appends the next page', async () => {
+      const list = vi
+        .fn()
+        .mockResolvedValueOnce({ threads: P1, nextCursor: 'c1' })
+        .mockResolvedValueOnce({ threads: P2, nextCursor: null })
+      const { result } = setup({ list })
+
+      await waitFor(() => expect(result.current.list.hasMore).toBe(true))
+      await act(async () => {
+        await result.current.list.loadMore()
+      })
+      expect(list).toHaveBeenCalledTimes(2)
+      expect(list.mock.calls[1][0]).toMatchObject({ cursor: 'c1' })
+      expect(result.current.list.threads).toEqual([...P1, ...P2])
+      expect(result.current.list.hasMore).toBe(false)
+      expect(result.current.list.isLoadingMore).toBe(false)
+    })
+
+    it('loadMore is a no-op while a load, a loadMore or a refresh is in flight', async () => {
+      const first = deferred<unknown>()
+      const more = deferred<unknown>()
+      const list = vi
+        .fn()
+        .mockReturnValueOnce(first.promise)
+        .mockReturnValueOnce(more.promise)
+        .mockReturnValueOnce(new Promise(() => {}))
+      const { result } = setup({ list })
+
+      // load in flight
+      await act(async () => {
+        await result.current.list.loadMore()
+      })
+      expect(list).toHaveBeenCalledTimes(1)
+
+      await act(async () => {
+        first.resolve({ threads: P1, nextCursor: 'c1' })
+      })
+      await waitFor(() => expect(result.current.list.hasMore).toBe(true))
+
+      // loadMore in flight
+      act(() => {
+        void result.current.list.loadMore()
+      })
+      expect(list).toHaveBeenCalledTimes(2)
+      expect(result.current.list.isLoadingMore).toBe(true)
+      await act(async () => {
+        await result.current.list.loadMore()
+      })
+      expect(list).toHaveBeenCalledTimes(2)
+      await act(async () => {
+        more.resolve({ threads: P2, nextCursor: 'c2' })
+      })
+      await waitFor(() => expect(result.current.list.isLoadingMore).toBe(false))
+
+      // refresh in flight
+      act(() => {
+        void result.current.list.refresh()
+      })
+      expect(list).toHaveBeenCalledTimes(3)
+      await act(async () => {
+        await result.current.list.loadMore()
+      })
+      expect(list).toHaveBeenCalledTimes(3)
+    })
+
+    it('a failed loadMore sets the thread_list error and keeps the loaded threads', async () => {
+      const list = vi
+        .fn()
+        .mockResolvedValueOnce({ threads: P1, nextCursor: 'c1' })
+        .mockRejectedValueOnce(new Error('boom'))
+      const { result } = setup({ list })
+
+      await waitFor(() => expect(result.current.list.hasMore).toBe(true))
+      await act(async () => {
+        await result.current.list.loadMore()
+      })
+      expect(result.current.list.error).toMatchObject({
+        type: 'thread_list',
+        message: 'boom',
+      })
+      expect(result.current.list.threads).toEqual(P1)
+      expect(result.current.list.hasMore).toBe(true)
+      expect(result.current.list.isLoadingMore).toBe(false)
+    })
+
+    it('refresh aborts an in-flight loadMore and a stale page never appends', async () => {
+      const more = deferred<unknown>()
+      const list = vi
+        .fn()
+        .mockResolvedValueOnce({ threads: P1, nextCursor: 'c1' })
+        .mockReturnValueOnce(more.promise)
+        .mockResolvedValueOnce({ threads: [THREADS[0]], nextCursor: null })
+      const { result } = setup({ list })
+
+      await waitFor(() => expect(result.current.list.hasMore).toBe(true))
+      act(() => {
+        void result.current.list.loadMore()
+      })
+
+      const signal = (list.mock.calls[1][0] as { signal: AbortSignal }).signal
+
+      await act(async () => {
+        await result.current.list.refresh()
+      })
+      expect(signal.aborted).toBe(true)
+      await act(async () => {
+        more.resolve({ threads: P2, nextCursor: 'c9' })
+      })
+      expect(result.current.list.threads).toEqual([THREADS[0]])
+      expect(result.current.list.hasMore).toBe(false)
+      expect(result.current.list.isLoadingMore).toBe(false)
+    })
+
+    it('thread metadata is kept', async () => {
+      const withMeta = [
+        { ...THREADS[0], metadata: { owner: 'ana', tags: ['x'] } },
+      ]
+      const { result } = setup({ list: vi.fn().mockResolvedValue(withMeta) })
+
+      await waitFor(() =>
+        expect(result.current.list.threads[0]?.metadata).toEqual({
+          owner: 'ana',
+          tags: ['x'],
+        })
+      )
+    })
+  })
 })
