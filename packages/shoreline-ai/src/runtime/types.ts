@@ -148,6 +148,26 @@ export interface PendingAttachment {
 }
 
 /**
+ * Where an attachment call happens. The second argument of
+ * {@link AttachmentHandler.add}, {@link AttachmentHandler.send} and
+ * {@link AttachmentHandler.remove}.
+ *
+ * @status experimental
+ * @example
+ * async *add(file, { threadId }) {
+ *   await upload(file, `/threads/${threadId}/files`)
+ *   yield { progress: 1, status: 'ready' }
+ * }
+ */
+export interface AttachmentContext {
+  /**
+   * Id of the thread the file belongs to. When no thread is open, a new one
+   * is created as the file is added, and `onThreadChange` reports it.
+   */
+  threadId: string
+}
+
+/**
  * One step of an upload, yielded by {@link AttachmentHandler.add}.
  *
  * @status experimental
@@ -220,17 +240,23 @@ export interface AttachmentHandler {
    * progress, then a `ready` state. Yield an `error` state to fail without
    * throwing. If it throws, the chip also shows an error.
    */
-  add(file: File): AsyncIterable<AttachmentUploadState>
+  add(
+    file: File,
+    context: AttachmentContext
+  ): AsyncIterable<AttachmentUploadState>
   /**
    * Called when the message is sent. Return the resource that the transport
    * receives in `trigger.message.parts`.
    */
-  send(pending: PendingAttachment): Promise<AIResourcePart>
+  send(
+    pending: PendingAttachment,
+    context: AttachmentContext
+  ): Promise<AIResourcePart>
   /**
    * Called when the user removes a file that was added and not yet sent.
    * Use it to delete the uploaded file.
    */
-  remove(pending: PendingAttachment): Promise<void>
+  remove(pending: PendingAttachment, context: AttachmentContext): Promise<void>
 }
 
 /**

@@ -318,9 +318,13 @@ interface AttachmentHandler {
   accept?: string // for example 'image/*,.pdf'. Default '*'
   maxSize?: number // bytes
   maxCount?: number // files in the composer at once
-  add(file: File): AsyncIterable<AttachmentUploadState>
-  send(pending: PendingAttachment): Promise<AIResourcePart>
-  remove(pending: PendingAttachment): Promise<void>
+  add(file: File, context: AttachmentContext): AsyncIterable<AttachmentUploadState>
+  send(pending: PendingAttachment, context: AttachmentContext): Promise<AIResourcePart>
+  remove(pending: PendingAttachment, context: AttachmentContext): Promise<void>
+}
+
+interface AttachmentContext {
+  threadId: string // thread the file belongs to
 }
 
 interface AttachmentUploadState {
@@ -364,7 +368,8 @@ How it works:
 3. **`send`** runs when the user sends the message. Return the resource of the uploaded file. It is not called for a file that failed: a failed file never blocks sending, and the message goes out without it (no `resource` part). See [COMPOSER.md](./COMPOSER.md#errors).
 4. The sent file reaches your transport as a part with `type: 'resource'` in `trigger.message.parts` (and in `messages`), with `uri`, `name`, `mimeType` and `size`.
 5. **`remove`** runs when the user removes a file that was added and not sent yet. Use it to delete the uploaded file.
-6. The package releases its own state for the file (the preview and the pending entry) when the message is sent, when the file is removed and when the upload fails. The reason of a failed file, used for the chip message, is kept until the file is removed or the message is sent.
+6. **`context`** is the second argument of `add`, `send` and `remove`: `{ threadId }`. A handler that ignores it stays valid. When no thread is open, a new one is created as the file is added, `onThreadChange` of [`<AIProvider>`](./PROVIDER.md) reports it, and `send` and `remove` get the same id.
+7. The package releases its own state for the file (the preview and the pending entry) when the message is sent, when the file is removed and when the upload fails. The reason of a failed file, used for the chip message, is kept until the file is removed or the message is sent.
 
 Resource parts of user messages stay in the history: they come back in `useAIThread().messages` and survive `loadThreadMessages`. A resource link in an assistant message (a `resource` part in a snapshot) shows as an image when `mimeType` starts with `image/` and as a file otherwise.
 

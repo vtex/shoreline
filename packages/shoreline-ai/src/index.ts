@@ -46,6 +46,7 @@ export type {
   RuntimeRunInput,
   RuntimeRunTrigger,
   RuntimeSnapshot,
+  AttachmentContext,
   AttachmentHandler,
   PendingAttachment,
   AttachmentUploadState,

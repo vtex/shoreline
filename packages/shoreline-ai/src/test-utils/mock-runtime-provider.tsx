@@ -19,6 +19,10 @@ export type MockRuntimeProviderProps = {
   transport?: StreamTransport
   /** Attachment handler used instead of the default mock one. Keep it stable. */
   attachments?: AttachmentHandler
+  /** Thread id passed to the provider. */
+  threadId?: string | null
+  /** Called when the provider changes the thread. */
+  onThreadChange?: (id: string | null) => void
   /** Called when a run fails. */
   onRunError?: (error: AIThreadError) => void
   /** Tool UIs passed to the provider. Keep it stable. */
@@ -43,6 +47,8 @@ export function MockRuntimeProvider(props: MockRuntimeProviderProps) {
     threads,
     transport,
     attachments,
+    threadId,
+    onThreadChange,
     onRunError,
     tools,
     onToolError,
@@ -64,6 +70,8 @@ export function MockRuntimeProvider(props: MockRuntimeProviderProps) {
     <AIProvider
       runtime={runtime}
       threads={threads}
+      threadId={threadId}
+      onThreadChange={onThreadChange}
       onRunError={onRunError}
       tools={tools}
       onToolError={onToolError}

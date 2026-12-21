@@ -37,7 +37,8 @@ export function useRuntime(built: BuiltRuntime): AIRuntime {
 
     return createAssistantAttachmentAdapter(
       built.attachmentHandler,
-      channel.attachmentErrors
+      channel.attachmentErrors,
+      channel.threadIdResolver
     )
   }, [built.attachmentHandler, channel])
 

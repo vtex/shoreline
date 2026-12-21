@@ -2,13 +2,18 @@
  * Bridges AttachmentHandler to the attachment adapter of the engine.
  */
 
+import invariant from 'tiny-invariant'
 import type {
   AttachmentAdapter,
   PendingAttachment as EnginePendingAttachment,
 } from '@assistant-ui/react'
 
 import { generateId } from '../../utils/generate-id'
-import type { AttachmentHandler, PendingAttachment } from '../types'
+import type {
+  AttachmentContext,
+  AttachmentHandler,
+  PendingAttachment,
+} from '../types'
 import { packExtras } from './part-extras'
 
 /** Why an attachment failed, so the chip can show a localized message. */
@@ -36,7 +41,8 @@ function getAttachmentType(file: File): 'image' | 'document' | 'file' {
  */
 export function createAssistantAttachmentAdapter(
   handler: AttachmentHandler,
-  errors: Map<string, AttachmentErrorReason>
+  errors: Map<string, AttachmentErrorReason>,
+  threadIdResolver: { current: (() => string) | null }
 ): AttachmentAdapter {
   const pendingMap = new Map<string, PendingAttachment>()
   const objectUrlByAttachmentId = new Map<string, string>()
@@ -52,6 +58,19 @@ export function createAssistantAttachmentAdapter(
     }
 
     pendingMap.delete(attachmentId)
+  }
+
+  // The resolver names the open thread, or creates one when none is open, so
+  // the id of `add` is the one `send` and `remove` get for the same thread.
+  function contextOf(): AttachmentContext {
+    const resolve = threadIdResolver.current
+
+    invariant(
+      resolve,
+      'useRuntime: an attachment needs the runtime inside an AIProvider'
+    )
+
+    return { threadId: resolve() }
   }
 
   function rejectionFor(file: File): AttachmentErrorReason | null {
@@ -112,7 +131,7 @@ export function createAssistantAttachmentAdapter(
       }
 
       try {
-        for await (const state of handler.add(file)) {
+        for await (const state of handler.add(file, contextOf())) {
           if (state.status === 'error') {
             release(id)
             yield failed({ code: 'upload-failed' }, state.error)
@@ -173,7 +192,7 @@ export function createAssistantAttachmentAdapter(
         throw new Error(`No pending attachment for ${attachment.id}`)
       }
 
-      const resource = await handler.send(pending)
+      const resource = await handler.send(pending, contextOf())
 
       release(attachment.id)
 
@@ -204,7 +223,7 @@ export function createAssistantAttachmentAdapter(
       errors.delete(attachment.id)
 
       if (pending) {
-        await handler.remove(pending)
+        await handler.remove(pending, contextOf())
       }
     },
   }

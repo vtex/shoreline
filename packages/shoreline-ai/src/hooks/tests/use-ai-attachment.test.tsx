@@ -17,10 +17,14 @@ import {
   AIComposerAttachments,
   AIComposerField,
   AIComposerFooter,
+  AIComposerInput,
+  AIComposerSend,
 } from '../../components/composer'
 import type {
+  AttachmentContext,
   AttachmentHandler,
   AttachmentUploadState,
+  PendingAttachment,
 } from '../../runtime/types'
 import { MockRuntimeProvider } from '../../test-utils'
 import type { AIAttachment } from '../../types/public'
@@ -205,6 +209,90 @@ describe('useAIAttachment', () => {
 
     expect(await screen.findByText('notes.txt:ready')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'again' })).toBeNull()
+  })
+
+  it('add, send and remove receive the thread id', async () => {
+    const user = userEvent.setup()
+    const add = vi.fn(async function* (
+      _file: File,
+      _context: AttachmentContext
+    ): AsyncIterable<AttachmentUploadState> {
+      yield { progress: 1, status: 'ready' }
+    })
+    const send = vi.fn(async (pending: PendingAttachment) => ({
+      type: 'resource' as const,
+      uri: `https://files.test/${pending.name}`,
+      name: pending.name,
+    }))
+    const remove = vi.fn(async () => {})
+    const handler = createHandler({ add, send, remove })
+
+    render(
+      <MockRuntimeProvider attachments={handler} threadId="t1">
+        <AIComposer>
+          <AIComposerField>
+            <AIComposerAttachments>{() => <Chip />}</AIComposerAttachments>
+            <AIComposerInput />
+            <AIComposerFooter>
+              <AIComposerAddAttachment />
+              <AIComposerSend />
+            </AIComposerFooter>
+          </AIComposerField>
+        </AIComposer>
+      </MockRuntimeProvider>
+    )
+    await pickFile(user, notes())
+    expect(await screen.findByText('notes.txt:ready')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'drop' }))
+    await waitFor(() => expect(remove).toHaveBeenCalledTimes(1))
+    await pickFile(user, notes())
+    expect(await screen.findByText('notes.txt:ready')).toBeInTheDocument()
+    await user.type(screen.getByRole('textbox'), 'hi')
+    await user.click(screen.getByRole('button', { name: /send/i }))
+    await waitFor(() => expect(send).toHaveBeenCalledTimes(1))
+
+    expect(add.mock.calls[0]?.[1]).toEqual({ threadId: 't1' })
+    expect(remove.mock.calls[0] as unknown[]).toEqual([
+      expect.objectContaining({ name: 'notes.txt' }),
+      { threadId: 't1' },
+    ])
+    expect(send.mock.calls[0]?.[1]).toEqual({ threadId: 't1' })
+  })
+
+  it('mints the id for a new thread when a file is added', async () => {
+    const user = userEvent.setup()
+    const add = vi.fn(async function* (
+      _file: File,
+      _context: AttachmentContext
+    ): AsyncIterable<AttachmentUploadState> {
+      yield { progress: 1, status: 'ready' }
+    })
+    const onThreadChange = vi.fn()
+
+    render(
+      <MockRuntimeProvider
+        attachments={createHandler({ add })}
+        onThreadChange={onThreadChange}
+      >
+        <AIComposer>
+          <AIComposerField>
+            <AIComposerFooter>
+              <AIComposerAddAttachment />
+            </AIComposerFooter>
+          </AIComposerField>
+        </AIComposer>
+      </MockRuntimeProvider>
+    )
+    await pickFile(user, notes())
+
+    await waitFor(() => expect(add).toHaveBeenCalledTimes(1))
+
+    const context = add.mock.calls[0]?.[1]
+
+    expect(typeof context?.threadId).toBe('string')
+    expect(context?.threadId).not.toBe('')
+    expect(onThreadChange).toHaveBeenCalledTimes(1)
+    expect(onThreadChange).toHaveBeenCalledWith(context?.threadId)
   })
 
   it('throws a clear error outside an attachment', () => {

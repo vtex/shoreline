@@ -57,7 +57,7 @@ function createAssistantAttachmentAdapter(
   handler: AttachmentHandler,
   errors = new Map<string, AttachmentErrorReason>()
 ) {
-  return createAdapter(handler, errors)
+  return createAdapter(handler, errors, { current: () => 't1' })
 }
 
 describe('createAssistantAttachmentAdapter', () => {
