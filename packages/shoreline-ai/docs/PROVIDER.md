@@ -13,7 +13,7 @@
   onThreadChange={setActiveThreadId}
   threads={threads}
   onRunError={(error) => toast(error.message)}
-  onRunEnd={() => refresh()}
+  onRunEnd={() => refreshRef.current?.()}
   tools={tools}
   onToolError={(error, info) => log(info.toolName, error)}
 >
@@ -97,20 +97,36 @@ Rules:
 
 ## `onRunEnd`
 
-`onRunEnd(end)` is called once when a run ends, for every outcome: completed, failed or cancelled. `end` is `{ threadId, status, cancelled, error? }`: `status` is `'ready'` or `'error'`, `cancelled` is true when the user or a thread switch stopped the run, and `error` is the same `{ type: 'run', message, code? }` that `onRunError` gets. It is called after `onRunError`. If your callback throws, the error is ignored and the run is not affected.
+`onRunEnd(end)` is called once when a run ends, for every outcome: completed, failed or cancelled. `end` is `{ threadId, status, cancelled, error? }`. `status` is typed `StreamStatus`, and the provider reports `'ready'` or `'error'` today. `cancelled` is true when the user or a thread switch stopped the run. `error` is the same `{ type: 'run', message, code? }` that `onRunError` gets, and is set only for a failed run that was not cancelled. `threadId` is the thread the run started on. It is called after `onRunError`. If your callback throws, the error is ignored and the run is not affected.
 
-The provider does not refresh the thread list by itself. A run can create or reorder a thread on your server, so refresh it when you need to:
+The provider does not refresh the thread list by itself. A run can create or reorder a thread on your server, so refresh it when you need to. `refresh` comes from `useAIThreadList`, which only works inside the provider, so bridge it to the component that renders the provider with a ref:
 
 ```tsx
-function Chat() {
+function RefreshBridge(props: { refreshRef: { current?: () => Promise<void> } }) {
   const { refresh } = useAIThreadList()
-  // ...
+
+  props.refreshRef.current = refresh
+
+  return null
 }
 
-<AIProvider runtime={runtime} threads={threads} onRunEnd={() => refresh()}>
-```
+function Chat() {
+  const refreshRef = useRef<() => Promise<void>>()
 
-`refresh` comes from `useAIThreadList`, so call it through a ref or a store when the provider and the hook live in different components.
+  return (
+    <AIProvider
+      runtime={runtime}
+      threads={threads}
+      onRunEnd={() => {
+        refreshRef.current?.()
+      }}
+    >
+      <RefreshBridge refreshRef={refreshRef} />
+      {children}
+    </AIProvider>
+  )
+}
+```
 
 ## Controlled and uncontrolled thread id
 

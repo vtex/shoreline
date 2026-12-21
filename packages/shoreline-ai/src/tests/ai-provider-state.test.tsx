@@ -290,6 +290,7 @@ describe('AIProvider onRunEnd', () => {
     const onRunEnd = vi.fn(() => {
       throw new Error('callback failed')
     })
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
 
     render(
       <Harness
@@ -303,8 +304,44 @@ describe('AIProvider onRunEnd', () => {
     act(() => getApi(api).thread.sendMessage({ text: 'hello' }))
     await waitFor(() => expect(onRunEnd).toHaveBeenCalledTimes(1))
     await waitFor(() => expect(getApi(api).status.status).toBe('error'))
-
     expect(getApi(api).status.error).toEqual({ type: 'run', message: 'boom' })
+
+    act(() => getApi(api).thread.sendMessage({ text: 'again' }))
+    await waitFor(() => expect(onRunEnd).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(getApi(api).status.status).toBe('error'))
+    expect(getApi(api).thread.messages).toHaveLength(4)
+    // The error must not escape the provider into the runtime.
+    expect(consoleError).not.toHaveBeenCalled()
+    consoleError.mockRestore()
+  })
+
+  it('reports a run cancelled by a thread switch with its own thread id', async () => {
+    const api: { current: Api | null } = { current: null }
+    const onRunEnd = vi.fn()
+    const transport: StreamTransport = {
+      async *run(input) {
+        yield {
+          parts: [{ type: 'text', text: 'partial' }],
+          status: 'streaming',
+        }
+        await new Promise<void>((resolve) => {
+          input.abortSignal.addEventListener('abort', () => resolve())
+        })
+      },
+    }
+
+    render(<Harness transport={transport} api={api} onRunEnd={onRunEnd} />)
+
+    act(() => getApi(api).thread.switchThread('conv-a'))
+    act(() => getApi(api).thread.sendMessage({ text: 'hello' }))
+    await waitFor(() => expect(getApi(api).status.status).toBe('streaming'))
+    act(() => getApi(api).thread.switchThread('conv-b'))
+    await waitFor(() => expect(onRunEnd).toHaveBeenCalledTimes(1))
+
+    expect(onRunEnd.mock.calls[0]?.[0]).toMatchObject({
+      threadId: 'conv-a',
+      cancelled: true,
+    })
   })
 })
 

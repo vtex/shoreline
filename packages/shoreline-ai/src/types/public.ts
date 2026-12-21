@@ -266,7 +266,7 @@ export interface AIThreadError {
 export interface AIRunEnd {
   /** Id of the thread the run belonged to. */
   threadId: string
-  /** Final status of the run: `'ready'` or `'error'`. */
+  /** Final status of the run. The provider reports `'ready'` or `'error'`. */
   status: StreamStatus
   /** True when the user or a thread switch stopped the run. */
   cancelled: boolean

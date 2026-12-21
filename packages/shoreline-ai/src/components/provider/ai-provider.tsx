@@ -418,7 +418,7 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
 
           try {
             onRunEndRef.current?.({
-              threadId: threadId ?? '',
+              threadId: threadId ?? activeThreadId.current ?? '',
               status: end.status,
               cancelled: end.cancelled,
               ...(failure && { error: failure }),
