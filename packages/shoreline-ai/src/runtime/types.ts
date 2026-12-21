@@ -126,17 +126,18 @@ export interface RuntimeSnapshot {
 export interface StreamTransport {
   run(input: RuntimeRunInput): AsyncGenerator<RuntimeSnapshot, RuntimeSnapshot>
   /**
-   * Attaches to a run that is still going on in your backend, for example
-   * after the user reloads the page. Return a generator with the same shape
-   * as `run`, or `null` when there is nothing to resume. The snapshots fill a
-   * new assistant message, after the last message of the thread.
+   * Called with the id of a thread that opens, to ask whether a run is still
+   * going on for it in your backend. Return a generator with the same shape
+   * as `run` to attach to that run, or `null` when there is none. The
+   * snapshots fill a new assistant message, after the last message of the
+   * thread.
    * @default undefined
    */
   resumeRun?(
     input: RuntimeResumeInput
   ): Promise<AsyncGenerator<RuntimeSnapshot, RuntimeSnapshot> | null>
   /**
-   * Asks your backend to cancel the run. Resolve when the cancel is
+   * Called to cancel a run in your backend. Resolve when the cancel is
    * confirmed. Reject when it cannot be confirmed.
    * @default undefined
    */

@@ -31,9 +31,11 @@ const HISTORY: AIMessage[] = [
   },
 ]
 
-const threads: AIThreadAdapter = {
-  list: async (): Promise<AIThreadData[]> => [],
-  load: async () => HISTORY,
+function threadsWith(history: AIMessage[]): AIThreadAdapter {
+  return {
+    list: async (): Promise<AIThreadData[]> => [],
+    load: async () => history,
+  }
 }
 
 function text(value: string): RuntimeSnapshot['parts'] {
@@ -59,8 +61,10 @@ function transportWith(
   }
 }
 
-/** Opens the thread `t1` with one user message and gives its runtime. */
-async function setup(transport: StreamTransport) {
+/** Opens the thread `t1` with `history` and gives its runtime. */
+async function setup(transport: StreamTransport, history = HISTORY) {
+  const threads = threadsWith(history)
+
   const holder: { runtime: AIRuntime | null } = { runtime: null }
 
   function Harness({ children }: { children: ReactNode }) {
@@ -85,7 +89,7 @@ async function setup(transport: StreamTransport) {
   )
 
   await waitFor(() =>
-    expect(rendered.result.current.thread.messages).toHaveLength(1)
+    expect(rendered.result.current.thread.messages).toHaveLength(history.length)
   )
 
   const runtime = holder.runtime as AIRuntime
@@ -313,7 +317,37 @@ describe('resumeThreadRun', () => {
     )
   })
 
-  it('a throwing generator ends the run as error with the received parts kept', async () => {
+  it("a final error snapshot returns 'ended'", async () => {
+    const transport = transportWith(async () =>
+      (async function* () {
+        yield { parts: text('half'), status: 'streaming' as const }
+
+        return {
+          parts: text('half'),
+          status: 'error' as const,
+          errorMessage: 'bad gateway',
+        }
+      })()
+    )
+    const { runtime, result } = await setup(transport)
+
+    let outcome: Promise<string> = Promise.resolve('')
+
+    await act(async () => {
+      outcome = resumeThreadRun(runtime, {
+        threadId: 't1',
+        abortSignal: new AbortController().signal,
+      })
+      await outcome
+    })
+
+    await expect(outcome).resolves.toBe('ended')
+    await waitFor(() =>
+      expect(result.current.status.error?.message).toBe('bad gateway')
+    )
+  })
+
+  it("a throwing generator returns 'failed' with the received parts kept", async () => {
     const transport = transportWith(async () =>
       (async function* () {
         yield { parts: text('half'), status: 'streaming' as const }
@@ -332,7 +366,7 @@ describe('resumeThreadRun', () => {
       await outcome
     })
 
-    await expect(outcome).resolves.toBe('ended')
+    await expect(outcome).resolves.toBe('failed')
     expect(textOf(lastMessage(result.current.thread.messages))).toBe('half')
     expect(lastStatus(runtime)).toEqual(
       expect.objectContaining({ type: 'incomplete', reason: 'error' })
@@ -387,5 +421,135 @@ describe('resumeThreadRun', () => {
 
     expect(outcome).toBe('aborted')
     expect(result.current.thread.messages).toHaveLength(1)
+  })
+
+  it('attaches the resumed message after the last message of the thread', async () => {
+    const history: AIMessage[] = [
+      ...HISTORY,
+      {
+        id: 'asst-0',
+        role: 'assistant',
+        createdAt: '2026-01-01T00:00:01Z',
+        parts: [{ type: 'text', text: 'earlier answer' }],
+      },
+    ]
+    const transport = transportWith(async () =>
+      // biome-ignore lint/correctness/useYield: ends right away
+      (async function* () {
+        return { parts: text('resumed'), status: 'ready' as const }
+      })()
+    )
+    const { runtime, result } = await setup(transport, history)
+
+    await act(async () => {
+      await resumeThreadRun(runtime, {
+        threadId: 't1',
+        abortSignal: new AbortController().signal,
+      })
+    })
+
+    const { engine } = getRuntimeCore(runtime)
+    const messages = engine.thread.getState().messages
+    const resumed = messages[messages.length - 1]
+
+    expect(result.current.thread.messages.map(textOf)).toEqual([
+      'hello',
+      'earlier answer',
+      'resumed',
+    ])
+    expect(engine.thread.getMessageById(resumed.id).getState().parentId).toBe(
+      'asst-0'
+    )
+  })
+
+  it('does not resume while a live run owns the thread', async () => {
+    let releaseProbe: () => void = () => {}
+    const probe = new Promise<void>((resolve) => {
+      releaseProbe = resolve
+    })
+    let releaseRun: () => void = () => {}
+    const live = new Promise<void>((resolve) => {
+      releaseRun = resolve
+    })
+    const resumed = (async function* () {
+      yield { parts: text('resumed'), status: 'streaming' as const }
+
+      return { parts: text('resumed'), status: 'ready' as const }
+    })()
+    const close = vi.spyOn(resumed, 'return')
+    const transport: StreamTransport = {
+      async *run() {
+        yield { parts: text('live'), status: 'streaming' }
+        await live
+
+        return { parts: text('live done'), status: 'ready' }
+      },
+      async resumeRun() {
+        await probe
+
+        return resumed
+      },
+    }
+    const { runtime, result, observer } = await setup(transport)
+
+    let outcome: Promise<string> = Promise.resolve('')
+
+    act(() => {
+      outcome = resumeThreadRun(runtime, {
+        threadId: 't1',
+        abortSignal: new AbortController().signal,
+      })
+    })
+    act(() => {
+      result.current.thread.sendMessage({ text: 'again' })
+    })
+    await waitFor(() =>
+      expect(textOf(lastMessage(result.current.thread.messages))).toBe('live')
+    )
+
+    await act(async () => {
+      releaseProbe()
+      await outcome
+    })
+
+    await expect(outcome).resolves.toBe('aborted')
+    expect(close).toHaveBeenCalled()
+    expect(observer.onRunStart).toHaveBeenCalledTimes(1)
+
+    await act(async () => {
+      releaseRun()
+    })
+    await waitFor(() => expect(result.current.status.status).toBe('ready'))
+    expect(result.current.thread.messages.map(textOf)).toEqual([
+      'hello',
+      'again',
+      'live done',
+    ])
+  })
+
+  it('a late abort does not relabel a run that already ended', async () => {
+    const controller = new AbortController()
+    const transport = transportWith(async () =>
+      // biome-ignore lint/correctness/useYield: ends right away
+      (async function* () {
+        return { parts: text('done'), status: 'ready' as const }
+      })()
+    )
+    const { runtime, observer } = await setup(transport)
+
+    vi.mocked(observer.onRunEnd).mockImplementation(() => controller.abort())
+
+    let outcome: Promise<string> = Promise.resolve('')
+
+    await act(async () => {
+      outcome = resumeThreadRun(runtime, {
+        threadId: 't1',
+        abortSignal: controller.signal,
+      })
+      await outcome
+    })
+
+    await expect(outcome).resolves.toBe('ended')
+    expect(lastStatus(runtime)?.type).toBe('complete')
   })
 })

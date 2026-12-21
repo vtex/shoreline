@@ -9,18 +9,24 @@ import type {
 
 import type { AIRuntime } from '../types/runtime'
 import { generateId } from '../utils/generate-id'
-import { streamTransportRun } from './create-chat-model-adapter'
-import type { RunEnd } from './run-observer'
+import {
+  streamTransportRun,
+  type TransportRunResult,
+} from './create-chat-model-adapter'
 import { getRuntimeCore } from './runtime-core'
 import type { RuntimeResumeInput, RuntimeSnapshot } from './types'
 
 /**
- * How {@link resumeThreadRun} settled: `'none'` when there was nothing to
- * resume, `'ended'` when the resumed run ended by itself (a final snapshot or
- * a throw), `'aborted'` when it was stopped before (the signal, a cancel or a
- * thread switch).
+ * How {@link resumeThreadRun} settled:
+ * - `'none'`: there was nothing to resume.
+ * - `'ended'`: the generator returned a final snapshot (`ready` or `error`).
+ * - `'failed'`: the generator threw. The run ended as failed with the parts
+ *   already received kept.
+ * - `'aborted'`: the run was stopped before it ended (the signal, a user
+ *   stop, a thread switch), the thread was already running, or the stream
+ *   was never read.
  */
-export type ResumeOutcome = 'none' | 'ended' | 'aborted'
+export type ResumeOutcome = 'none' | 'ended' | 'failed' | 'aborted'
 
 /** A signal that aborts when any of `signals` aborts. Call `dispose` after use. */
 function anySignal(signals: AbortSignal[]): {
@@ -59,7 +65,8 @@ function closeUnread(
  * the snapshots fill a new assistant message after the last message, and the
  * observers follow it as any run. The assistant message id is made by the
  * runtime. A generator that throws ends the run as failed (parts kept) and
- * resolves `'ended'`. Rejects when `resumeRun` of the transport rejects.
+ * resolves `'failed'`. Nothing is resumed while the thread is already
+ * running. Rejects only when `resumeRun` of the transport rejects.
  */
 export async function resumeThreadRun(
   runtime: AIRuntime,
@@ -84,12 +91,21 @@ export async function resumeThreadRun(
   }
 
   const thread = engine.thread
+
+  // A run that started during the probe (a send, an edit, a reload) owns
+  // the thread: two runs at once would break it.
+  if (thread.getState().isRunning) {
+    closeUnread(generator)
+
+    return 'aborted'
+  }
+
   const messages = thread.getState().messages
   const parentId = messages[messages.length - 1]?.id ?? null
   const userMessageId =
     [...messages].reverse().find((message) => message.role === 'user')?.id ?? ''
   let read = false
-  let end: RunEnd | undefined
+  let result: TransportRunResult | undefined
 
   async function* stream(
     options: ChatModelRunOptions
@@ -99,7 +115,7 @@ export async function resumeThreadRun(
     const stop = anySignal([options.abortSignal, input.abortSignal])
 
     try {
-      end = yield* streamTransportRun(
+      result = yield* streamTransportRun(
         generator,
         {
           signal: stop.signal,
@@ -114,8 +130,13 @@ export async function resumeThreadRun(
     }
 
     // The engine marks the message cancelled when its own signal aborts;
-    // an abort that only came from `input` is marked here.
-    if (input.abortSignal.aborted && !options.abortSignal.aborted) {
+    // an abort that only came from `input` is marked here. A run that ended
+    // by itself keeps its status, even if the signal aborts afterwards.
+    if (
+      result?.end.cancelled &&
+      input.abortSignal.aborted &&
+      !options.abortSignal.aborted
+    ) {
       yield { status: { type: 'incomplete', reason: 'cancelled' } }
     }
   }
@@ -127,5 +148,7 @@ export async function resumeThreadRun(
     if (!read) closeUnread(generator)
   }
 
-  return end?.cancelled === false ? 'ended' : 'aborted'
+  if (!result || result.end.cancelled) return 'aborted'
+
+  return result.threw ? 'failed' : 'ended'
 }

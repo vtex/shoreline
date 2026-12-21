@@ -190,6 +190,14 @@ export interface TransportRunContext {
   userMessageId: string
 }
 
+/** How a run read by {@link streamTransportRun} ended. */
+export interface TransportRunResult {
+  /** The end the observers received. */
+  end: RunEnd
+  /** True when the generator threw instead of returning a final snapshot. */
+  threw: boolean
+}
+
 /**
  * Reads a transport generator for one run, live or resumed: tells the
  * observers when it starts, every snapshot and how it ends, records it as the
@@ -201,7 +209,7 @@ export async function* streamTransportRun(
   generator: AsyncGenerator<RuntimeSnapshot, RuntimeSnapshot>,
   context: TransportRunContext,
   channel: RuntimeChannel
-): AsyncGenerator<ChatModelRunResult, RunEnd> {
+): AsyncGenerator<ChatModelRunResult, TransportRunResult> {
   const { signal, runId, threadId, userMessageId } = context
 
   const start: RunStart = {
@@ -313,7 +321,7 @@ export async function* streamTransportRun(
 
   for (const observer of channel.observers) observer.onRunEnd(runId, end)
 
-  return end
+  return { end, threw: thrown !== undefined }
 }
 
 /**

@@ -317,8 +317,8 @@ interface RuntimeCancelInput {
 
 | Method | Purpose |
 |--------|---------|
-| `resumeRun` | Attaches to a run that is still going on in your backend, for example after a page reload. Return a generator with the same shape as `run`, or `null` when there is nothing to resume. The snapshots fill a new assistant message after the last message of the thread, and the thread is busy as for any run: the status, the stop button, the [failure](#failure) and [cancel](#cancel) rules are the same. The id of that message is made by the package, never taken from your backend: report your id as `messageId` in the snapshots |
-| `cancelRun` | Asks your backend to cancel the run. Resolve when the cancel is confirmed, reject when it cannot be confirmed. `runResponseId` is informational: if your backend cancels by its own run id, keep that id in the transport, keyed by `threadId` |
+| `resumeRun` | Called with the id of a thread that opens, to ask whether a run is still going on for it in your backend. Return a generator with the same shape as `run` to attach to that run, or `null` when there is none. The snapshots fill a new assistant message after the last message of the thread, and the run follows the [failure](#failure) and [cancel](#cancel) rules of `run`. The id of that message is made by the package, never taken from your backend: report your id as `messageId` in the snapshots. Nothing is attached while another run is in progress in the thread |
+| `cancelRun` | Called to cancel a run in your backend. Resolve when the cancel is confirmed, reject when it cannot be confirmed. `runResponseId` is informational: if your backend cancels by its own run id, keep that id in the transport, keyed by `threadId` |
 
 ## `useRuntime`
 
