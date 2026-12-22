@@ -15,7 +15,8 @@ import type { AIComposerInputProps } from './types'
  *
  * Escape stops the run the same way as the stop button: when the transport
  * implements `cancelRun` it asks the backend to cancel and waits for the
- * answer. Pass `cancelOnEscape={false}` to turn it off.
+ * answer. To keep Escape for something else, call `event.preventDefault()`
+ * in your `onKeyDown`.
  *
  * @status experimental
  * @example
@@ -36,7 +37,6 @@ export const AIComposerInput = forwardRef<
     rows = 1,
     autoFocus = false,
     asChild = false,
-    cancelOnEscape = true,
     className,
     onKeyDown,
     ...htmlProps
@@ -55,7 +55,6 @@ export const AIComposerInput = forwardRef<
 
     if (
       event.defaultPrevented ||
-      !cancelOnEscape ||
       event.key !== 'Escape' ||
       event.nativeEvent.isComposing ||
       !aui.thread.source
@@ -65,17 +64,11 @@ export const AIComposerInput = forwardRef<
 
     const { cancel } = getRuntimeCore(runtime)
 
-    if (aui.thread.getState().isRunning || cancel.getPhase() !== 'idle') {
-      event.preventDefault()
-      stopGeneration()
-      return
-    }
+    // An idle thread has nothing to stop: Escape keeps its default.
+    if (!aui.thread.getState().isRunning && cancel.getPhase() === 'idle') return
 
-    // A send that has not started a run yet is cancelled as before.
-    if (aui.composer.getState().canCancel) {
-      event.preventDefault()
-      aui.composer.cancel()
-    }
+    event.preventDefault()
+    stopGeneration()
   }
 
   return (
@@ -90,6 +83,8 @@ export const AIComposerInput = forwardRef<
         data-sl-textarea-input
         data-resizable={false}
         {...htmlProps}
+        // The input's own Escape would stop the run without the backend:
+        // it stays off, Escape is handled above.
         cancelOnEscape={false}
         onKeyDown={handleKeyDown}
       />

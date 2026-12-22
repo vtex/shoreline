@@ -321,7 +321,6 @@ Only `AIComposer` accepts `messages`; child components read from context.
 | `rows` | `1` | Visible row count |
 | `autoFocus` | `false` | Focus on mount |
 | `asChild` | `false` | Render the child as the textarea, to attach a combobox |
-| `cancelOnEscape` | `true` | Escape in the input stops the run, the same way as the stop button |
 
 ### `AIComposerAddAttachment`
 
@@ -370,7 +369,18 @@ No `onRemove` prop — removal is handled by the chip’s control and the runtim
 | Streaming | `AIComposerCancel` or `AIComposerAction` | Stop control (`useAIStatus().isStreaming`) |
 | Canceling / cancel failed | `AIComposerCancel` or `AIComposerAction` | Stop control, busy or retry (see below) |
 
-`stopGeneration()` from `useAIThread()` has the same effect as the cancel button: a click on `AIComposerCancel` calls it. Escape in `AIComposerInput` during a run calls it too, so with `cancelRun` on the transport Escape also waits for the backend to confirm the cancel; pass `cancelOnEscape={false}` to turn Escape off.
+`stopGeneration()` from `useAIThread()` has the same effect as the cancel button: a click on `AIComposerCancel` calls it. Escape in `AIComposerInput` during a run calls it too, so with `cancelRun` on the transport Escape also waits for the backend to confirm the cancel. While the thread is idle, Escape does nothing. To keep Escape for something else, such as closing a menu, call `event.preventDefault()` in your `onKeyDown`: the input then does not stop the run.
+
+```tsx
+<AIComposerInput
+  onKeyDown={(event) => {
+    if (event.key === 'Escape' && menuOpen) {
+      event.preventDefault()
+      closeMenu()
+    }
+  }}
+/>
+```
 
 When the transport implements `cancelRun` (see [RUNTIME.md](./RUNTIME.md#cancel)), the stop control has two more states. `AIComposerAction` keeps showing it, because `isLoading` is `true` in both:
 

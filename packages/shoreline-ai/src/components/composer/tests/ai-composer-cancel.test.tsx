@@ -2,6 +2,7 @@ import {
   act,
   describe,
   expect,
+  fireEvent,
   it,
   render,
   screen,
@@ -9,7 +10,7 @@ import {
   waitFor,
 } from '@vtex/shoreline-test-utils'
 import { LocaleProvider } from '@vtex/shoreline'
-import { Profiler, createRef, memo } from 'react'
+import { Profiler, createRef, memo, type KeyboardEvent } from 'react'
 import { vi } from 'vitest'
 
 import { MockRuntimeProvider } from '../../../test-utils'
@@ -58,14 +59,14 @@ function setup(
     withCancelRun?: boolean
     cancelButton?: boolean
     prevent?: boolean
-    cancelOnEscape?: boolean
+    onInputKeyDown?: (event: KeyboardEvent<HTMLTextAreaElement>) => void
   } = {}
 ) {
   const {
     withCancelRun = true,
     cancelButton = false,
     prevent = false,
-    cancelOnEscape,
+    onInputKeyDown,
   } = options
   const calls: Array<ReturnType<typeof deferred<void>>> = []
   const cancelRun = vi.fn((_input: RuntimeCancelInput) => {
@@ -97,9 +98,7 @@ function setup(
         <Probe />
         <AIComposer>
           <AIComposerField>
-            <AIComposerInput
-              {...(cancelOnEscape !== undefined && { cancelOnEscape })}
-            />
+            <AIComposerInput onKeyDown={onInputKeyDown} />
             <AIComposerFooter>
               <AIComposerActions>
                 {cancelButton ? (
@@ -287,9 +286,12 @@ describe('AIComposerCancel', () => {
     )
   })
 
-  it('with cancelOnEscape={false} Escape in the input does nothing', async () => {
+  it('a consumer onKeyDown that prevents the default keeps Escape from stopping the run', async () => {
     const user = userEvent.setup()
-    const { cancelRun, start } = setup({ cancelOnEscape: false })
+    const onInputKeyDown = vi.fn((event: KeyboardEvent) => {
+      if (event.key === 'Escape') event.preventDefault()
+    })
+    const { cancelRun, start } = setup({ onInputKeyDown })
 
     await start()
     await user.click(screen.getByRole('textbox'))
@@ -298,8 +300,40 @@ describe('AIComposerCancel', () => {
       await new Promise((resolve) => setTimeout(resolve, 20))
     })
 
+    expect(onInputKeyDown).toHaveBeenCalled()
     expect(cancelRun).not.toHaveBeenCalled()
     expect(screen.getByTestId('status')).toHaveTextContent('streaming')
+  })
+
+  it('Escape during an IME composition does not stop the run', async () => {
+    const { cancelRun, start } = setup()
+
+    await start()
+
+    const notPrevented = fireEvent.keyDown(screen.getByRole('textbox'), {
+      key: 'Escape',
+      isComposing: true,
+    })
+
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20))
+    })
+
+    expect(notPrevented).toBe(true)
+    expect(cancelRun).not.toHaveBeenCalled()
+    expect(screen.getByTestId('status')).toHaveTextContent('streaming')
+  })
+
+  it('Escape while the thread is idle does nothing special', async () => {
+    const { cancelRun } = setup()
+
+    const notPrevented = fireEvent.keyDown(screen.getByRole('textbox'), {
+      key: 'Escape',
+    })
+
+    expect(notPrevented).toBe(true)
+    expect(cancelRun).not.toHaveBeenCalled()
+    expect(screen.getByTestId('status')).toHaveTextContent('idle')
   })
 
   it('does not re-render while streamed messages change', async () => {
