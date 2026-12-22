@@ -161,8 +161,11 @@ export interface RuntimeResumeInput {
   /** Id of the thread that was opened. */
   threadId: string
   /**
-   * Aborts when the user sends, cancels, switches thread or the provider
-   * unmounts. Stop your request on it.
+   * Aborts when the result is no longer needed: when the user sends,
+   * switches thread or the provider unmounts while the probe is pending,
+   * and once the resumed run is over (the user stops it or sends over it,
+   * it fails, or it ends by itself). Stop your request and close your
+   * connection on it.
    */
   abortSignal: AbortSignal
 }

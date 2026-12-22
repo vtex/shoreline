@@ -607,9 +607,12 @@ describe('AIProvider confirmed cancel', () => {
   it('a resumed run can be cancelled the same way', async () => {
     const { calls, cancelRun } = cancelCalls()
     const load = vi.fn(async () => HISTORY)
-    const resumeRun = vi.fn(async (input: RuntimeResumeInput) =>
-      endless('Resumed', input.abortSignal)
-    )
+    const resumeSignals: AbortSignal[] = []
+    const resumeRun = vi.fn(async (input: RuntimeResumeInput) => {
+      resumeSignals.push(input.abortSignal)
+
+      return endless('Resumed', input.abortSignal)
+    })
     const threads: AIThreadAdapter = {
       list: async (): Promise<AIThreadData[]> => [],
       load,
@@ -638,6 +641,11 @@ describe('AIProvider confirmed cancel', () => {
       runResponseId: resumed?.id,
       abortSignal: expect.any(AbortSignal),
     })
+
+    // The transport's own connection closes on the stop, before the
+    // backend confirms the cancel.
+    await waitFor(() => expect(resumeSignals[0]?.aborted).toBe(true))
+    expect(result.current.status.status).toBe('canceling')
 
     await act(async () => {
       calls[0]?.settle.resolve()

@@ -328,8 +328,11 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
           !controller.signal.aborted &&
           activeThreadId.current === id
 
+        // The resumed run is over (and its reload, if any): its signal aborts
+        // so a transport tied to it closes its connection. Idempotent.
         const settle = () => {
           if (resumeProbe.current === probe) resumeProbe.current = null
+          controller.abort()
         }
 
         const run = async () => {

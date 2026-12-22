@@ -206,9 +206,12 @@ describe('AIProvider resumes a run when a thread opens', () => {
       .fn<Load>()
       .mockResolvedValueOnce(HISTORY)
       .mockResolvedValueOnce(SAVED)
-    const resumeRun = vi.fn(async () =>
-      resumedRun('Hel', gate.promise, 'Hello')
-    )
+    const signals: AbortSignal[] = []
+    const resumeRun = vi.fn(async (input: RuntimeResumeInput) => {
+      signals.push(input.abortSignal)
+
+      return resumedRun('Hel', gate.promise, 'Hello')
+    })
     const { result } = setup({ resumeRun, threads: threadsWith(load) })
 
     act(() => {
@@ -230,6 +233,8 @@ describe('AIProvider resumes a run when a thread opens', () => {
 
     expect(load).toHaveBeenCalledTimes(2)
     expect(load).toHaveBeenLastCalledWith('t1', expect.anything())
+    // The resumed run is over: its signal aborts.
+    expect(signals[0].aborted).toBe(true)
     expect(result.current.thread.messages.map((message) => message.id)).toEqual(
       ['user-1', 'asst-saved']
     )
@@ -238,9 +243,12 @@ describe('AIProvider resumes a run when a thread opens', () => {
 
   it('does not reload when the resumed run is aborted by a cancel', async () => {
     const load = vi.fn(async () => HISTORY)
-    const resumeRun = vi.fn(async (input: RuntimeResumeInput) =>
-      endlessRun('partial', input)
-    )
+    const signals: AbortSignal[] = []
+    const resumeRun = vi.fn(async (input: RuntimeResumeInput) => {
+      signals.push(input.abortSignal)
+
+      return endlessRun('partial', input)
+    })
     const { result } = setup({ resumeRun, threads: threadsWith(load) })
 
     act(() => {
@@ -254,6 +262,7 @@ describe('AIProvider resumes a run when a thread opens', () => {
     await waitFor(() => expect(result.current.status.isLoading).toBe(false))
     await flush()
 
+    expect(signals[0].aborted).toBe(true)
     expect(load).toHaveBeenCalledTimes(1)
     expect(result.current.thread.messages.map(textOf)).toEqual([
       'hello',
@@ -296,12 +305,15 @@ describe('AIProvider resumes a run when a thread opens', () => {
 
   it('does not reload when the resumed run fails', async () => {
     const load = vi.fn(async () => HISTORY)
-    const resumeRun = vi.fn(async () =>
-      (async function* () {
+    const signals: AbortSignal[] = []
+    const resumeRun = vi.fn(async (input: RuntimeResumeInput) => {
+      signals.push(input.abortSignal)
+
+      return (async function* () {
         yield { parts: text('half'), status: 'streaming' as const }
         throw new Error('stream lost')
       })()
-    )
+    })
     const { result } = setup({ resumeRun, threads: threadsWith(load) })
 
     act(() => {
@@ -310,6 +322,7 @@ describe('AIProvider resumes a run when a thread opens', () => {
     await waitFor(() => expect(result.current.status.status).toBe('error'))
     await flush()
 
+    expect(signals[0].aborted).toBe(true)
     expect(load).toHaveBeenCalledTimes(1)
     expect(result.current.thread.messages.map(textOf)).toEqual([
       'hello',
@@ -476,8 +489,18 @@ describe('AIProvider resumes a run when a thread opens', () => {
   })
 
   it('resumes under StrictMode after the unmount aborted the first probe', async () => {
+    // One entry per resumed run that was read, true when its signal was
+    // live then. The signal of the read run aborts later, when it is over.
+    const live: boolean[] = []
     const resumeRun = vi.fn(async (input: RuntimeResumeInput) =>
-      input.abortSignal.aborted ? null : resumedRun('Hi', Promise.resolve())
+      input.abortSignal.aborted
+        ? null
+        : (async function* () {
+            live.push(!input.abortSignal.aborted)
+            yield { parts: text('Hi'), status: 'streaming' as const }
+
+            return { parts: text('Hi'), status: 'ready' as const }
+          })()
     )
     const { result } = setup({
       resumeRun,
@@ -489,9 +512,8 @@ describe('AIProvider resumes a run when a thread opens', () => {
     await waitFor(() =>
       expect(result.current.thread.messages.map(textOf)).toEqual(['Hi'])
     )
-    expect(
-      resumeRun.mock.calls.filter(([input]) => !input.abortSignal.aborted)
-    ).toHaveLength(1)
+    expect(resumeRun).toHaveBeenCalledTimes(2)
+    expect(live).toEqual([true])
   })
 
   it('shows submitted until the resumed run sends content, then streaming', async () => {
@@ -649,9 +671,12 @@ describe('AIProvider resumes a run when a thread opens', () => {
       .fn<Load>()
       .mockResolvedValueOnce(HISTORY)
       .mockResolvedValue(SAVED)
-    const resumeRun = vi.fn(async () =>
-      resumedRun('Hel', gate.promise, 'Hello')
-    )
+    const signals: AbortSignal[] = []
+    const resumeRun = vi.fn(async (input: RuntimeResumeInput) => {
+      signals.push(input.abortSignal)
+
+      return resumedRun('Hel', gate.promise, 'Hello')
+    })
     const { result } = setup({ resumeRun, threads: threadsWith(load) })
 
     act(() => {
@@ -665,6 +690,8 @@ describe('AIProvider resumes a run when a thread opens', () => {
     await waitFor(() =>
       expect(result.current.thread.messages.map(textOf)).toContain('again')
     )
+    // The send ends the resumed run, so its signal aborts.
+    await waitFor(() => expect(signals[0].aborted).toBe(true))
 
     await act(async () => {
       gate.resolve()
