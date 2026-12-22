@@ -251,10 +251,6 @@ describe('resumeThreadRun', () => {
     expect(last?.id).not.toBe('backend-1')
     expect(last?.id).not.toBe('user-1')
     expect(last?.metadata?.messageId).toBe('backend-1')
-    expect(getRuntimeCore(runtime).lastRun.current).toEqual({
-      runId,
-      threadId: 't1',
-    })
   })
 
   it("aborting the signal ends the run and returns 'aborted'", async () => {

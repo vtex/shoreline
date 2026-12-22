@@ -736,7 +736,7 @@ const AIProviderInner = forwardRef<HTMLDivElement, AIProviderProps>(
 
           const runEnd: AIRunEnd = {
             threadId: threadId ?? activeThreadId.current ?? '',
-            status: end.status,
+            status: end.status === 'error' ? 'error' : 'ready',
             cancelled: end.cancelled,
             ...(failure && { error: failure }),
           }

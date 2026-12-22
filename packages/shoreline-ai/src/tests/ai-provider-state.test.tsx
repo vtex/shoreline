@@ -8,7 +8,7 @@ import {
   waitFor,
 } from '@vtex/shoreline-test-utils'
 import { useMemo, useState } from 'react'
-import { vi } from 'vitest'
+import { expectTypeOf, vi } from 'vitest'
 
 import { AIProvider } from '../components/provider/ai-provider'
 import { useAIComposer } from '../hooks/use-ai-composer'
@@ -224,6 +224,40 @@ describe('AIProvider onRunEnd', () => {
       status: 'ready',
       cancelled: false,
     })
+  })
+
+  it("reports a final snapshot that is not 'error' as 'ready'", async () => {
+    const api: { current: Api | null } = { current: null }
+    const onRunEnd = vi.fn()
+    const transport: StreamTransport = {
+      async *run() {
+        yield { parts: [{ type: 'text', text: 'Hi' }], status: 'streaming' }
+
+        return { parts: [{ type: 'text', text: 'Hi' }], status: 'streaming' }
+      },
+    }
+
+    render(
+      <Harness
+        transport={transport}
+        api={api}
+        threadId="conv-a"
+        onRunEnd={onRunEnd}
+      />
+    )
+
+    act(() => getApi(api).thread.sendMessage({ text: 'hello' }))
+    await waitFor(() => expect(onRunEnd).toHaveBeenCalledTimes(1))
+
+    expect(onRunEnd).toHaveBeenCalledWith({
+      threadId: 'conv-a',
+      status: 'ready',
+      cancelled: false,
+    })
+  })
+
+  it("types status as 'ready' | 'error'", () => {
+    expectTypeOf<AIRunEnd['status']>().toEqualTypeOf<'ready' | 'error'>()
   })
 
   it('reports a failed run with the run error', async () => {

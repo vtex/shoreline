@@ -42,6 +42,7 @@ export interface AIThreadListOptions extends AIThreadRequestOptions {
  * const page: AIThreadPage = { threads: [], nextCursor: 'c1' }
  */
 export interface AIThreadPage {
+  /** The threads of this page, in the order the list shows them. */
   threads: AIThreadData[]
   /**
    * Cursor of the next page. Leave it out or pass `null` on the last page.

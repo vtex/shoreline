@@ -309,7 +309,7 @@ With `cancelRun`, a stop from the user also asks your backend to cancel the run,
 
 While the cancel waits, the partial assistant message stays as the last snapshot left it and `isLoading` is `true`. A new `stopGeneration` while `'canceling'` does not call `cancelRun` again. `abortSignal` of `cancelRun` aborts when the user switches or creates a thread or the provider unmounts; the new thread starts with its own status and a late result of `cancelRun` is ignored. Switching thread stops the run in the browser only: it never calls `cancelRun`. `onRunEnd` of [`<AIProvider>`](./PROVIDER.md) is called once with `cancelled: true`, when the cancel is confirmed or when a thread switch ends the wait, and not while `'cancel_failed'` waits for a retry. See [HOOKS.md](./HOOKS.md#confirmed-cancel).
 
-`'canceling'` and `'cancel_failed'` are `StreamStatus` values that appear only when the transport implements `cancelRun`. An exhaustive `switch` on `StreamStatus` needs the two cases.
+`'canceling'` and `'cancel_failed'` are `StreamStatus` values that appear only when the transport implements `cancelRun`. An exhaustive `switch` on `StreamStatus` needs the two cases. See the [upgrade notes](./PROVIDER.md#upgrade-notes) for the other changes that come with the cancel.
 
 ### Resume and cancel a run in the backend
 
@@ -360,6 +360,8 @@ const runtime = useRuntime(built)
 ```
 
 Returns an `AIRuntime` for `<AIProvider runtime={runtime}>`. `AIRuntime` is opaque: its contents are not part of the public API. Thread operations (switch, create, load, stop) are available only through the hooks in [HOOKS.md](./HOOKS.md).
+
+Keep `built` stable (for example with `useMemo`, as in the quick start). A new `built` gives a new runtime: a cancel that waits for `cancelRun` or a resumed run that is attached is dropped without being reported.
 
 ## Hydrate history
 
@@ -428,7 +430,7 @@ How it works:
 3. **`send`** runs when the user sends the message. Return the resource of the uploaded file. It is not called for a file that failed: a failed file never blocks sending, and the message goes out without it (no `resource` part). See [COMPOSER.md](./COMPOSER.md#errors).
 4. The sent file reaches your transport as a part with `type: 'resource'` in `trigger.message.parts` (and in `messages`), with `uri`, `name`, `mimeType` and `size`.
 5. **`remove`** runs when the user removes a file that was added and not sent yet. Use it to delete the uploaded file.
-6. **`context`** is the second argument of `add`, `send` and `remove`: `{ threadId }`. A handler that ignores it stays valid. When no thread is open, a new one is created as the file is added, `onThreadChange` of [`<AIProvider>`](./PROVIDER.md) reports it, and `send` and `remove` get the same id.
+6. **`context`** is the second argument of `add`, `send` and `remove`: `{ threadId }`. A handler that ignores it stays valid. When no thread is open, a new one is created as the file is added, `onThreadChange` of [`<AIProvider>`](./PROVIDER.md) reports it, and `send` and `remove` get the same id. `send` and `remove` always get the id recorded at `add`: a file added on thread `'A'` and sent after the user switched to `'B'` gives `send` `{ threadId: 'A' }`, while the run input of that message says `threadId: 'B'`.
 7. The package releases its own state for the file (the preview and the pending entry) when the message is sent, when the file is removed and when the upload fails. The reason of a failed file, used for the chip message, is kept until the file is removed or the message is sent.
 
 Resource parts of user messages stay in the history: they come back in `useAIThread().messages` and survive `loadThreadMessages`. A resource link in an assistant message (a `resource` part in a snapshot) shows as an image when `mimeType` starts with `image/` and as a file otherwise.

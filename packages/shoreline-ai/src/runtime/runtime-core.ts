@@ -42,11 +42,6 @@ export interface RuntimeChannel {
   /** Bumped on each write to `messageMetadata`. */
   readonly messageMetadataVersion: { current: number }
   /**
-   * The run that started last, live or resumed: its run id (the id of its
-   * assistant message) and its thread. `null` before the first run.
-   */
-  readonly lastRun: { current: { runId: string; threadId: string } | null }
-  /**
    * The phase of a cancel that waits for `cancelRun` of the transport.
    * Written by the provider, read by `useAIStatus` and the send paths.
    */
@@ -69,7 +64,6 @@ export function createRuntimeChannel(): RuntimeChannel {
     messageMetadata: new Map(),
     messageMetadataListeners: new Set(),
     messageMetadataVersion: { current: 0 },
-    lastRun: { current: null },
     cancel: createCancelStore(),
   }
 }

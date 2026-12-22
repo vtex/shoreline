@@ -37,6 +37,13 @@
 
 The provider also accepts the standard `div` props (`className`, `style`, `data-*`, `aria-*`) and a `ref`. They go to its wrapping `div`. That `div` has `display: contents`, so it does not take part in layout: its children lay out as if it was not there. Give a `className` or `style` that sets `display` only if you want the wrapper to be a box.
 
+### Upgrade notes
+
+- The wrapping `div` (`[data-sl-ai-provider]`) is `display: contents` now. Styles that sized it, and code that measured it through its `ref`, no longer work: the element has no box. To get the old behavior back, give it a `display`, for example `style={{ display: 'block' }}` or a `className` that sets one.
+- `AIComposerCancel`, and Escape in `AIComposerInput`, go through `stopGeneration` now, so with `cancelRun` on the transport they wait for the backend to confirm the cancel (see [COMPOSER.md](./COMPOSER.md#send-and-stop)).
+- The composer and `sendMessage` refuse to send while a cancel is not confirmed (`'canceling'` or `'cancel_failed'`).
+- `StreamStatus` has two more values, `'canceling'` and `'cancel_failed'`: see [RUNTIME.md](./RUNTIME.md#cancel).
+
 ## `threads` adapter
 
 Pass an `AIThreadAdapter` to connect the provider to your server:
@@ -88,7 +95,7 @@ Rules:
 - **Keep the adapter stable between renders** (for example with `useMemo` or a module constant). Create it once per provider.
 - Provide only the methods your backend supports. When `archive` is missing, `archiveThread` rejects with a clear error. When `load` is missing, a thread opens empty.
 - The provider calls `load` when you call `switchThread`, and when a controlled `threadId` prop changes to an id the provider did not send (see [Controlled and uncontrolled](#controlled-and-uncontrolled-thread-id)). The messages it returns replace the thread. While it runs, `useAIThread().isOpeningThread` is `true`. If it rejects, `useAIThread().error` is `{ type: 'thread_open', message }`. When you switch again before it resolves, the late result is ignored.
-- Every method gets an optional `{ signal }`. The provider aborts the `load` signal when you switch to another thread and on unmount, and the `list` and `archive` signals on unmount. Pass it to `fetch` to cancel the request. A late result of an aborted call is ignored, and its rejection does not set an error.
+- Every method gets an optional `{ signal }`. The provider aborts the `load` signal when you switch to another thread and on unmount, and the `list` and `archive` signals on unmount. Pass it to `fetch` to cancel the request. A late result of an aborted call is ignored, and its rejection does not set an error. An `archiveThread` whose call is aborted by the unmount resolves, without an error.
 - `list` loads once when the provider mounts, and again when you call `refresh` from `useAIThreadList`. An adapter that appears after the provider mounted is not loaded by itself: call `refresh`.
 
 ### Resuming a run when a thread opens
@@ -101,7 +108,7 @@ When the transport has `resumeRun`, the provider asks it for a run still going o
 
 ## `onRunEnd`
 
-`onRunEnd(end)` is called once when a run ends, for every outcome: completed, failed or cancelled. `end` is `{ threadId, status, cancelled, error? }`. `status` is typed `StreamStatus`, and the provider reports `'ready'` or `'error'` today. `cancelled` is true when the user or a thread switch stopped the run. `error` is the same `{ type: 'run', message, code? }` that `onRunError` gets, and is set only for a failed run that was not cancelled. `threadId` is the thread the run started on. When the transport implements `cancelRun`, a run the user stops ends when the backend confirms the cancel, or when a thread switch ends the wait; it is not reported while the cancel waits for a retry (see [RUNTIME.md](./RUNTIME.md#cancel)). It is called after `onRunError`. If your callback throws, the error is ignored and the run is not affected.
+`onRunEnd(end)` is called once when a run ends, for every outcome: completed, failed or cancelled. `end` is `{ threadId, status, cancelled, error? }`. `status` is `'error'` when the run failed and `'ready'` otherwise, also for a cancelled run. `cancelled` is true when the user or a thread switch stopped the run. `error` is the same `{ type: 'run', message, code? }` that `onRunError` gets, and is set only for a failed run that was not cancelled. `threadId` is the thread the run started on. When the transport implements `cancelRun`, a run the user stops ends when the backend confirms the cancel, or when a thread switch ends the wait; it is not reported while the cancel waits for a retry (see [RUNTIME.md](./RUNTIME.md#cancel)). It is called after `onRunError`. If your callback throws, the error is ignored and the run is not affected.
 
 The provider does not refresh the thread list by itself. A run can create or reorder a thread on your server, so refresh it when you need to. `refresh` comes from `useAIThreadList`, which only works inside the provider, so bridge it to the component that renders the provider with a ref:
 
@@ -144,6 +151,8 @@ The provider owns the thread id and creates new ids in the browser. Every thread
 | First message with no thread open | No: the message and its run stay | No | Yes, before the run reaches the transport |
 | Controlled only: the parent sets `threadId` to an id the provider did not send | Yes | Yes | No |
 
+`switchThread(id)` to the thread that is already open stops the run in the browser only: it does not call `cancelRun` and does not call `resumeRun` again.
+
 - **Controlled:** pass `threadId` and update it in `onThreadChange`. When you pass back the id the provider sent, nothing else happens: the change is already done. Any other new value of the prop opens that thread, also from `null` to a first id. The id passed on mount is loaded without clearing anything.
 - **Uncontrolled:** omit `threadId`. The provider keeps the id and still calls `onThreadChange`.
 
@@ -180,7 +189,7 @@ Each `<AIProvider>` is an independent instance. You can place two side by side o
 
 - A hook or a component reads the **nearest** provider above it. There is no inheritance: an inner provider cannot read the outer one.
 - The thread id, the messages, the canvas, the run error, the thread list and the debug records are all per provider. A run in one provider does not change the status of another.
-- Each provider needs its own runtime from its own `useRuntime` call. Do not share one runtime between two providers.
+- Each provider needs its own runtime from its own `useRuntime` call. Do not share one runtime between two providers. If two providers share one anyway, a stop from the provider whose active thread is not the thread of the run is a plain local stop: it does not call `cancelRun`.
 - **Shadowing pitfall:** inside an inner provider, `useAIThread`, `useAIStatus`, `useAIStreamDebug` and the rest always talk to the inner provider. Code that should talk to the outer one must be rendered outside the inner provider. This includes `debugStream`: the inner provider does not show the runs of the outer one, even when the outer one has it on.
 - One provider has one active thread. It does not run several threads at once.
 

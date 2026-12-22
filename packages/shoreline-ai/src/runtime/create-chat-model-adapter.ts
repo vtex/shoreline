@@ -200,10 +200,10 @@ export interface TransportRunResult {
 
 /**
  * Reads a transport generator for one run, live or resumed: tells the
- * observers when it starts, every snapshot and how it ends, records it as the
- * last run, and yields the updates of the assistant message. A throw of the
- * generator ends the run as failed and keeps the parts already received; it
- * is not rethrown. Returns how the run ended.
+ * observers when it starts, every snapshot and how it ends, and yields the
+ * updates of the assistant message. A throw of the generator ends the run as
+ * failed and keeps the parts already received; it is not rethrown. Returns
+ * how the run ended.
  */
 export async function* streamTransportRun(
   generator: AsyncGenerator<RuntimeSnapshot, RuntimeSnapshot>,
@@ -218,8 +218,6 @@ export async function* streamTransportRun(
     userMessageId,
     startedAt: new Date().toISOString(),
   }
-
-  channel.lastRun.current = { runId, threadId }
 
   for (const observer of channel.observers) observer.onRunStart(start)
 
