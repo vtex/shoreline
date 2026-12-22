@@ -200,6 +200,15 @@ const files = [
       '../shoreline-ai/src/components/messages/types.ts'
     ),
   })),
+  ...['ai-canvas', 'ai-canvas-trigger', 'ai-tool-fallback'].map((file) => {
+    const path = join(
+      dirname(''),
+      `../shoreline-ai/src/components/tool-ui/${file}.tsx`
+    )
+
+    // The options type lives in the file of the component.
+    return { file: path, types: path }
+  }),
   ...[
     ['ai-markdown'],
     ['ai-markdown-provider'],

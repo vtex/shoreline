@@ -1,0 +1,52 @@
+# AICanvasTrigger
+
+<ComponentDescription>The button a canvas tool shows in the message. It is the default trigger of every tool with mode canvas. Use it inside your own trigger to add a description or an icon and keep its behavior.</ComponentDescription>
+
+```tsx
+function OrderTrigger(props: AIToolUITriggerProps<{ orderId?: string }>) {
+  const { args, label, isLoading, openCanvas } = props
+
+  return (
+    <AICanvasTrigger
+      label={label}
+      description={args.orderId}
+      isLoading={isLoading}
+      onClick={openCanvas}
+    />
+  )
+}
+
+const tools = defineAIToolkit({
+  order_details: {
+    mode: 'canvas',
+    label: 'Order details',
+    trigger: OrderTrigger,
+    render: OrderDetails,
+  },
+})
+```
+
+<Preview name="ai-canvas-trigger" />
+
+A `trigger` receives the call (`args`, `result`, `status`, `toolName`, `toolCallId`), the `label` of the tool, `isLoading`, `openCanvas()` and `actions`. While a lazy `trigger` loads, or when it throws, the message shows the default trigger in its loading state, or the fallback.
+
+## Optional props
+
+<PropsDocs name="ai-canvas-trigger" />
+
+## Accessibility
+
+- It is a `button`. When `label` is a string, its name is `Open <label>`; otherwise it is `Open canvas`.
+
+## Styling
+
+The trigger ships no styles of its own: style it through its attributes.
+
+| Attribute | Region |
+|-----------|--------|
+| `[data-sl-ai-canvas-trigger]` | The button. Has `data-loading` while `isLoading` is `true` |
+| `[data-sl-ai-canvas-trigger-icon]` | The icon, when set |
+| `[data-sl-ai-canvas-trigger-content]` | The label and the description |
+| `[data-sl-ai-canvas-trigger-label]` | The label |
+| `[data-sl-ai-canvas-trigger-description]` | The description, when set |
+| `[data-sl-ai-canvas-trigger-loading]` | The loading mark, while `isLoading` is `true` |

@@ -1,0 +1,61 @@
+# AICanvas
+
+<ComponentDescription>The region where the tool UI of a canvas tool renders. Place it in your layout, usually beside the thread. It is only a container: it draws no header and no close control.</ComponentDescription>
+
+```tsx
+const tools = defineAIToolkit({
+  sales_report: { mode: 'canvas', label: 'Sales report', render: SalesReport },
+})
+
+<AIProvider runtime={runtime} tools={tools}>
+  <Flex>
+    <AIThread>{/* ... */}</AIThread>
+    <AICanvas />
+  </Flex>
+</AIProvider>
+```
+
+A call of a canvas tool shows an [AICanvasTrigger](/components/ai-tools/ai-canvas-trigger) in the message. Pressing it opens the call in `AICanvas`. Press **Sales report** in the example:
+
+<Preview name="ai-tools-canvas" />
+
+## Header and close
+
+`AICanvas` draws no header and no close button. The tool UI brings its own, and closes the canvas with `actions.closeCanvas()`:
+
+```tsx
+function SalesReport(props: AIToolUIRenderProps<{ title?: string }>) {
+  const { args, actions } = props
+
+  return (
+    <>
+      <Flex align="center" justify="space-between">
+        <Heading level={3}>{args.title ?? 'Sales'}</Heading>
+        <IconButton label="Close" variant="tertiary" onClick={actions.closeCanvas}>
+          <IconXSmall />
+        </IconButton>
+      </Flex>
+      {/* the report */}
+    </>
+  )
+}
+```
+
+Without `<AICanvas />` under the provider, the trigger still shows, but pressing it opens nothing. While the canvas is closed, or when the open tool is not in the toolkit, `AICanvas` renders nothing. Switching or starting a thread closes it. The other rules, such as `defaultOpen`, are in the [Tools guide](/guides/shoreline-ai-tools#canvas-rules).
+
+## Optional props
+
+<PropsDocs name="ai-canvas" />
+
+## Accessibility
+
+- The canvas is a `complementary` landmark named `Canvas: <label>`, where `<label>` is the `label` of the tool in the toolkit, or its name.
+- The close control belongs to your tool UI: give it an accessible name, such as the `label` of `IconButton`.
+
+## Styling
+
+| Attribute | Region |
+|-----------|--------|
+| `[data-sl-ai-canvas]` | The canvas. A flex column that hides its overflow |
+| `[data-sl-ai-canvas-body]` | The body that holds the tool UI. It fills the canvas and hides its overflow, so a tool UI that needs a scroll brings its own |
+| `[data-sl-ai-tool-loading]` | The spinner shown while a lazy tool UI loads |

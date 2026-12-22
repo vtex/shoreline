@@ -1,0 +1,39 @@
+# AIToolFallback
+
+<ComponentDescription>Shows a tool call with no UI of its own: its name, its status, its arguments and its output. You rarely render it yourself: the messages and the tool boundary use it for you.</ComponentDescription>
+
+```tsx
+<AIToolFallback
+  toolName="search_orders"
+  args={{ query: 'late' }}
+  status="running"
+/>
+```
+
+<Preview name="ai-tool-fallback" />
+
+## Where it shows
+
+- **A tool UI that throws.** The slot of that tool (the widget, the trigger or the canvas body) shows `AIToolFallback` with the status `error` and a generic message, `toolError` in the messages catalog. The rest of the chat stays, and the error goes to `onToolError` of `AIProvider`. See [Slow and broken tools](/guides/shoreline-ai-tools#slow-and-broken-tools).
+- **A tool that is not in the toolkit**, when it is drawn outside the reasoning panel. Inside the panel it is a reasoning step; see [AIReasoning](/components/ai-reasoning).
+
+## Required props
+
+<PropsDocs name="ai-tool-fallback" required />
+
+## Optional props
+
+<PropsDocs name="ai-tool-fallback" />
+
+## Styling
+
+The fallback ships no styles of its own: style it through its attributes.
+
+| Attribute | Region |
+|-----------|--------|
+| `[data-sl-ai-tool-fallback]` | The container. `data-status` holds the status of the call |
+| `[data-sl-ai-tool-fallback-header]` | The name and the status |
+| `[data-sl-ai-tool-fallback-name]` | The name of the tool |
+| `[data-sl-ai-tool-fallback-status]` | The status |
+| `[data-sl-ai-tool-fallback-args]` | The arguments, as JSON, in a closed `details` |
+| `[data-sl-ai-tool-fallback-output]` | The output, in an open `details`, when set |

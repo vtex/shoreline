@@ -5,16 +5,56 @@
 
 import { type ReactNode, forwardRef, createElement } from 'react'
 
+/**
+ * @status experimental
+ * @example
+ * <AICanvasTrigger label="Sales report" onClick={openCanvas} />
+ */
 export interface AICanvasTriggerOptions {
+  /**
+   * Main text of the trigger. A string also names the button
+   * (`Open <label>`).
+   * @default undefined
+   */
   label?: ReactNode
+  /**
+   * Second line of text, under the label.
+   * @default undefined
+   */
   description?: ReactNode
+  /**
+   * Icon shown before the text.
+   * @default undefined
+   */
   icon?: ReactNode
+  /**
+   * Shows the loading state, while the call runs or its UI loads.
+   * @default false
+   */
   isLoading?: boolean
+  /**
+   * Called when the trigger is pressed. Pass `openCanvas` from the trigger
+   * props.
+   * @default undefined
+   */
   onClick?: () => void
 }
 
+/**
+ * @status experimental
+ * @example
+ * const props: AICanvasTriggerProps = { label: 'Sales report' }
+ */
 export type AICanvasTriggerProps = AICanvasTriggerOptions
 
+/**
+ * The button a canvas tool shows in the message. It is the default trigger;
+ * use it inside your own `trigger` to keep its look.
+ *
+ * @status experimental
+ * @example
+ * <AICanvasTrigger label={label} isLoading={isLoading} onClick={openCanvas} />
+ */
 export const AICanvasTrigger = forwardRef<
   HTMLButtonElement,
   AICanvasTriggerProps

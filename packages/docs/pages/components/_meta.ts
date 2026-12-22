@@ -70,5 +70,6 @@ export default {
   'ai-reasoning': 'AIReasoning',
   'ai-thinking-indicator': 'AIThinkingIndicator',
   'ai-thread': 'AIThread',
+  'ai-tools': 'AITools',
   'ai-working-mark': 'AIWorkingMark',
 }

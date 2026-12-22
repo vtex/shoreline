@@ -25,12 +25,36 @@ interface LiveCall {
   running: boolean
 }
 
+/**
+ * @status experimental
+ * @example
+ * <AICanvas />
+ */
 export interface AICanvasOptions {
+  /**
+   * Content to render in place of the tool UI of the open call. Rendered
+   * only while the canvas is open.
+   * @default undefined
+   */
   children?: ReactNode
 }
 
+/**
+ * @status experimental
+ * @example
+ * const props: AICanvasProps = {}
+ */
 export type AICanvasProps = AICanvasOptions
 
+/**
+ * The region where the tool UI of a canvas tool renders. Place it in your
+ * layout, usually beside the thread. It draws no header and no close
+ * control: the tool UI brings its own and calls `actions.closeCanvas()`.
+ *
+ * @status experimental
+ * @example
+ * <AICanvas />
+ */
 export const AICanvas = forwardRef<HTMLDivElement, AICanvasProps>(
   function AICanvas(props, ref) {
     const { children } = props
