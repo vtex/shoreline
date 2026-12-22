@@ -519,6 +519,54 @@ describe('useAIThreadList', () => {
       expect(result.current.list.isLoadingMore).toBe(false)
     })
 
+    it('two loadMore calls back to back request the next cursor each time', async () => {
+      const P3: AIThreadData[] = [
+        { id: 'c', title: 'Third', createdAt: '2026-01-03' },
+      ]
+      const list = vi
+        .fn()
+        .mockResolvedValueOnce({ threads: P1, nextCursor: 'c1' })
+        .mockResolvedValueOnce({ threads: P2, nextCursor: 'c2' })
+        .mockResolvedValueOnce({ threads: P3, nextCursor: null })
+      const { result } = setup({ list })
+
+      await waitFor(() => expect(result.current.list.hasMore).toBe(true))
+
+      const { loadMore } = result.current.list
+
+      await act(async () => {
+        await loadMore()
+        await loadMore()
+      })
+
+      expect(list).toHaveBeenCalledTimes(3)
+      expect(list.mock.calls[1][0]).toMatchObject({ cursor: 'c1' })
+      expect(list.mock.calls[2][0]).toMatchObject({ cursor: 'c2' })
+      expect(result.current.list.threads).toEqual([...P1, ...P2, ...P3])
+      expect(result.current.list.hasMore).toBe(false)
+    })
+
+    it('refresh then loadMore requests the cursor of the refreshed list', async () => {
+      const list = vi
+        .fn()
+        .mockResolvedValueOnce({ threads: P1, nextCursor: 'old' })
+        .mockResolvedValueOnce({ threads: P1, nextCursor: 'new' })
+        .mockResolvedValueOnce({ threads: P2, nextCursor: null })
+      const { result } = setup({ list })
+
+      await waitFor(() => expect(result.current.list.hasMore).toBe(true))
+
+      const { refresh, loadMore } = result.current.list
+
+      await act(async () => {
+        await refresh().then(loadMore)
+      })
+
+      expect(list).toHaveBeenCalledTimes(3)
+      expect(list.mock.calls[2][0]).toMatchObject({ cursor: 'new' })
+      expect(result.current.list.threads).toEqual([...P1, ...P2])
+    })
+
     it('thread metadata is kept', async () => {
       const withMeta = [
         { ...THREADS[0], metadata: { owner: 'ana', tags: ['x'] } },

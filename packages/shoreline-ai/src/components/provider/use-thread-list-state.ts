@@ -112,8 +112,10 @@ export function useThreadListState(
   const listRequest = useRef<Promise<void> | null>(null)
   const moreRequest = useRef<Promise<void> | null>(null)
   const moreController = useRef<AbortController | null>(null)
+  // Written where a page is dispatched, not during render: a `loadMore`
+  // right after a `refresh` or a `loadMore` resolves, before React renders,
+  // must read the new cursor.
   const nextCursorRef = useRef(state.nextCursor)
-  nextCursorRef.current = state.nextCursor
   const archiveRequests = useRef(new Map<string, Promise<void>>())
   // Aborts the `list` and `archive` calls in flight on unmount.
   const controllers = useRef(new Set<AbortController>())
@@ -139,7 +141,11 @@ export function useThreadListState(
       .call(adapterRef.current, { signal: controller.signal })
       .then((result) => {
         if (controller.signal.aborted) return
-        dispatch({ type: 'load_done', ...toPage(result) })
+
+        const page = toPage(result)
+
+        nextCursorRef.current = page.nextCursor
+        dispatch({ type: 'load_done', ...page })
       })
       .catch((cause) => {
         if (controller.signal.aborted) return
@@ -176,7 +182,11 @@ export function useThreadListState(
       .call(adapterRef.current, { cursor, signal: controller.signal })
       .then((result) => {
         if (controller.signal.aborted) return
-        dispatch({ type: 'more_done', ...toPage(result) })
+
+        const page = toPage(result)
+
+        nextCursorRef.current = page.nextCursor
+        dispatch({ type: 'more_done', ...page })
       })
       .catch((cause) => {
         if (controller.signal.aborted) return
