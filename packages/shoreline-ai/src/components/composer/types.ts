@@ -62,6 +62,12 @@ export interface AIComposerInputOptions {
    * @default false
    */
   asChild?: boolean
+  /**
+   * Stops the run when the user presses Escape in the input, the same way
+   * as the stop button.
+   * @default true
+   */
+  cancelOnEscape?: boolean
 }
 
 export type AIComposerInputProps = AIComposerInputOptions &

@@ -58,12 +58,14 @@ function setup(
     withCancelRun?: boolean
     cancelButton?: boolean
     prevent?: boolean
+    cancelOnEscape?: boolean
   } = {}
 ) {
   const {
     withCancelRun = true,
     cancelButton = false,
     prevent = false,
+    cancelOnEscape,
   } = options
   const calls: Array<ReturnType<typeof deferred<void>>> = []
   const cancelRun = vi.fn((_input: RuntimeCancelInput) => {
@@ -95,7 +97,9 @@ function setup(
         <Probe />
         <AIComposer>
           <AIComposerField>
-            <AIComposerInput />
+            <AIComposerInput
+              {...(cancelOnEscape !== undefined && { cancelOnEscape })}
+            />
             <AIComposerFooter>
               <AIComposerActions>
                 {cancelButton ? (
@@ -247,6 +251,53 @@ describe('AIComposerCancel', () => {
     await user.click(stopButton())
 
     expect(onClick).toHaveBeenCalledTimes(1)
+    expect(cancelRun).not.toHaveBeenCalled()
+    expect(screen.getByTestId('status')).toHaveTextContent('streaming')
+  })
+
+  it('Escape in the input during a run goes through the confirmed cancel', async () => {
+    const user = userEvent.setup()
+    const { cancelRun, start } = setup()
+
+    await start()
+    await user.click(screen.getByRole('textbox'))
+    await user.keyboard('{Escape}')
+
+    await waitFor(() =>
+      expect(screen.getByTestId('status')).toHaveTextContent('canceling')
+    )
+    expect(cancelRun).toHaveBeenCalledTimes(1)
+
+    await user.keyboard('{Escape}')
+
+    expect(cancelRun).toHaveBeenCalledTimes(1)
+    expect(screen.getByTestId('status')).toHaveTextContent('canceling')
+  })
+
+  it('without cancelRun Escape in the input ends the run at once', async () => {
+    const user = userEvent.setup()
+    const { start } = setup({ withCancelRun: false })
+
+    await start()
+    await user.click(screen.getByRole('textbox'))
+    await user.keyboard('{Escape}')
+
+    await waitFor(() =>
+      expect(screen.getByTestId('status')).toHaveTextContent('ready')
+    )
+  })
+
+  it('with cancelOnEscape={false} Escape in the input does nothing', async () => {
+    const user = userEvent.setup()
+    const { cancelRun, start } = setup({ cancelOnEscape: false })
+
+    await start()
+    await user.click(screen.getByRole('textbox'))
+    await user.keyboard('{Escape}')
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20))
+    })
+
     expect(cancelRun).not.toHaveBeenCalled()
     expect(screen.getByTestId('status')).toHaveTextContent('streaming')
   })

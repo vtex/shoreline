@@ -14,6 +14,7 @@ import { SEND_METADATA_KEY } from '../runtime/bridge/message-metadata'
 import { getRuntimeCore } from '../runtime/runtime-core'
 import { mapAIMessageInputToContent } from '../runtime/map-message-input'
 import type { AIMessage, AIMessageInput, AIThreadError } from '../types/public'
+import { useStopGeneration } from './use-stop-generation'
 
 /**
  * Returns the messages of the active thread and the actions to send, stop,
@@ -50,7 +51,6 @@ export function useAIThread(): {
     threadId,
     openThread: switchThread,
     startThread: createThread,
-    stopRun,
     retryCancel,
     runtime,
     isOpeningThread,
@@ -111,11 +111,7 @@ export function useAIThread(): {
     [aui, cancel]
   )
 
-  const stopGeneration = useCallback(() => {
-    if (!aui.thread.source) return
-
-    stopRun()
-  }, [aui, stopRun])
+  const stopGeneration = useStopGeneration()
 
   const loadMessages = useCallback(
     (history: AIMessage[]) => {
