@@ -9,7 +9,7 @@ import {
   waitFor,
 } from '@vtex/shoreline-test-utils'
 import { LocaleProvider } from '@vtex/shoreline'
-import { createRef } from 'react'
+import { Profiler, createRef, memo } from 'react'
 import { vi } from 'vitest'
 
 import { MockRuntimeProvider } from '../../../test-utils'
@@ -300,5 +300,81 @@ describe('AIComposerCancel', () => {
 
     expect(cancelRun).not.toHaveBeenCalled()
     expect(screen.getByTestId('status')).toHaveTextContent('streaming')
+  })
+
+  it('does not re-render while streamed messages change', async () => {
+    const gate = deferred<void>()
+    const transport: StreamTransport = {
+      async *run(input) {
+        yield { parts: [{ type: 'text', text: 'Hel' }], status: 'streaming' }
+        await gate.promise
+        yield { parts: [{ type: 'text', text: 'Hello' }], status: 'streaming' }
+        yield {
+          parts: [{ type: 'text', text: 'Hello there' }],
+          status: 'streaming',
+        }
+        await new Promise<void>((resolve) => {
+          input.abortSignal.addEventListener('abort', () => resolve())
+        })
+
+        return { parts: [], status: 'ready' }
+      },
+    }
+    const onRender = vi.fn()
+    let thread: ReturnType<typeof useAIThread> | undefined
+
+    function Probe() {
+      thread = useAIThread()
+
+      return (
+        <output data-testid="text">
+          {thread.messages
+            .flatMap((message) =>
+              message.parts.map((part) => ('text' in part ? part.text : ''))
+            )
+            .join('')}
+        </output>
+      )
+    }
+
+    // memo keeps the parents out: only the button's own subscriptions count.
+    const Isolated = memo(function Isolated() {
+      return (
+        <Profiler id="cancel" onRender={onRender}>
+          <AIComposerCancel />
+        </Profiler>
+      )
+    })
+
+    render(
+      <LocaleProvider locale="en-US">
+        <MockRuntimeProvider transport={transport}>
+          <Probe />
+          <AIComposer>
+            <Isolated />
+          </AIComposer>
+        </MockRuntimeProvider>
+      </LocaleProvider>
+    )
+
+    act(() => {
+      thread?.sendMessage({ text: 'hi' })
+    })
+    await waitFor(() =>
+      expect(screen.getByTestId('text')).toHaveTextContent('hiHel')
+    )
+    await waitFor(() => expect(stopButton()).toBeEnabled())
+
+    const renders = onRender.mock.calls.length
+
+    await act(async () => {
+      gate.resolve()
+    })
+    await waitFor(() =>
+      expect(screen.getByTestId('text')).toHaveTextContent('hiHello there')
+    )
+
+    expect(onRender).toHaveBeenCalledTimes(renders)
+    expect(stopButton()).toBeEnabled()
   })
 })
