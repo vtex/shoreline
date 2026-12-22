@@ -25,6 +25,7 @@ import type {
   AttachmentHandler,
   AttachmentUploadState,
   PendingAttachment,
+  StreamTransport,
 } from '../../runtime/types'
 import { MockRuntimeProvider } from '../../test-utils'
 import type { AIAttachment } from '../../types/public'
@@ -309,11 +310,21 @@ describe('useAIAttachment', () => {
       name: pending.name,
     }))
     const remove = vi.fn(async () => {})
+    const runThreadIds: string[] = []
+    const transport: StreamTransport = {
+      async *run(input) {
+        runThreadIds.push(input.threadId)
+        yield { parts: [], status: 'streaming' }
+
+        return { parts: [{ type: 'text', text: 'ok' }], status: 'ready' }
+      },
+    }
     const onThreadChange = vi.fn()
     const handler = createHandler({ add, send, remove })
     const tree = (threadId: string) => (
       <MockRuntimeProvider
         attachments={handler}
+        transport={transport}
         threadId={threadId}
         onThreadChange={onThreadChange}
       >
@@ -331,27 +342,39 @@ describe('useAIAttachment', () => {
     )
     const { rerender } = render(tree('t1'))
 
-    await pickFile(user, notes())
-    expect(await screen.findByText('notes.txt:ready')).toBeInTheDocument()
+    await pickFile(user, new File(['a'], 'a.txt', { type: 'text/plain' }))
+    expect(await screen.findByText('a.txt:ready')).toBeInTheDocument()
+    await pickFile(user, new File(['b'], 'b.txt', { type: 'text/plain' }))
+    expect(await screen.findByText('b.txt:ready')).toBeInTheDocument()
+    expect(add.mock.calls.map(([, context]) => context)).toEqual([
+      { threadId: 't1' },
+      { threadId: 't1' },
+    ])
 
-    // The attachment survives only if the composer keeps it; the contract
-    // under test is that the handler never sees another id for it.
+    // The composer keeps its draft and its files across the switch.
     rerender(tree('t2'))
     onThreadChange.mockClear()
+    expect(screen.getByText('a.txt:ready')).toBeInTheDocument()
+    expect(screen.getByText('b.txt:ready')).toBeInTheDocument()
 
-    const drop = screen.queryByRole('button', { name: 'drop' })
+    await user.click(screen.getAllByRole('button', { name: 'drop' })[0])
+    await waitFor(() => expect(remove).toHaveBeenCalledTimes(1))
 
-    expect(drop).not.toBeNull()
+    await user.type(screen.getByRole('textbox'), 'hi')
+    await user.click(screen.getByRole('button', { name: /send/i }))
+    await waitFor(() => expect(send).toHaveBeenCalledTimes(1))
+    await waitFor(() => expect(runThreadIds).toHaveLength(1))
 
-    if (drop) {
-      await user.click(drop)
-      await waitFor(() => expect(remove).toHaveBeenCalledTimes(1))
-      expect(remove.mock.calls[0] as unknown[]).toEqual([
-        expect.anything(),
-        { threadId: 't1' },
-      ])
-    }
-
+    expect(remove.mock.calls[0] as unknown[]).toEqual([
+      expect.objectContaining({ name: 'a.txt' }),
+      { threadId: 't1' },
+    ])
+    expect(send.mock.calls[0] as unknown[]).toEqual([
+      expect.objectContaining({ name: 'b.txt' }),
+      { threadId: 't1' },
+    ])
+    // The run itself belongs to the thread that is open now.
+    expect(runThreadIds).toEqual(['t2'])
     expect(onThreadChange).not.toHaveBeenCalled()
   })
 

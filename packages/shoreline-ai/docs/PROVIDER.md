@@ -115,7 +115,7 @@ function RefreshBridge(props: { refreshRef: { current?: () => Promise<void> } })
 }
 
 function Chat() {
-  const refreshRef = useRef<() => Promise<void>>()
+  const refreshRef = useRef<(() => Promise<void>) | undefined>(undefined)
 
   return (
     <AIProvider

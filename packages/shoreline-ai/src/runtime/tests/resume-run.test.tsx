@@ -398,6 +398,35 @@ describe('resumeThreadRun', () => {
     })
   })
 
+  it('a throwing generator keeps the messageId reported before the throw', async () => {
+    const transport = transportWith(async () =>
+      (async function* () {
+        yield {
+          parts: text('half'),
+          status: 'streaming' as const,
+          messageId: 'backend-1',
+        }
+        throw new Error('stream lost')
+      })()
+    )
+    const { runtime, result } = await setup(transport)
+
+    await act(async () => {
+      await resumeThreadRun(runtime, {
+        threadId: 't1',
+        abortSignal: new AbortController().signal,
+      })
+    })
+
+    const last = lastMessage(result.current.thread.messages)
+
+    expect(textOf(last)).toBe('half')
+    expect(lastStatus(runtime)).toEqual(
+      expect.objectContaining({ type: 'incomplete', reason: 'error' })
+    )
+    expect(last?.metadata?.messageId).toBe('backend-1')
+  })
+
   it('rejects when resumeRun rejects', async () => {
     const transport = transportWith(async () => {
       throw new Error('probe failed')

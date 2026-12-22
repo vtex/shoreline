@@ -344,11 +344,14 @@ export const StackedStreaming: Story = {
   },
 }
 
-/** Prints the status, so a play function can wait for the state it checks. */
+/**
+ * Exposes the status in a hidden element's `data-status`, so a play function
+ * can wait for the state it checks without debug text in the snapshot.
+ */
 function StatusProbe() {
   const { status } = useAIStatus()
 
-  return <output data-testid="ai-status">{status}</output>
+  return <span data-testid="ai-status" data-status={status} hidden />
 }
 
 async function sendAndStop(canvasElement: HTMLElement) {
@@ -379,7 +382,10 @@ export const StackedCanceling: Story = {
 
     await sendAndStop(canvasElement)
     await waitFor(() =>
-      expect(canvas.getByTestId('ai-status')).toHaveTextContent('canceling')
+      expect(canvas.getByTestId('ai-status')).toHaveAttribute(
+        'data-status',
+        'canceling'
+      )
     )
 
     const stop = canvas.getByRole('button', { name: /stop/i })
@@ -409,7 +415,10 @@ export const StackedCancelFailed: Story = {
 
     await sendAndStop(canvasElement)
     await waitFor(() =>
-      expect(canvas.getByTestId('ai-status')).toHaveTextContent('cancel_failed')
+      expect(canvas.getByTestId('ai-status')).toHaveAttribute(
+        'data-status',
+        'cancel_failed'
+      )
     )
 
     const stop = canvas.getByRole('button', { name: /stop/i })
