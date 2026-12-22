@@ -177,7 +177,7 @@ describe('AIComposerCancel', () => {
     )
 
     expect(stopButton()).toBeEnabled()
-    expect(stopButton()).not.toHaveAttribute('aria-busy')
+    expect(stopButton()).toHaveAttribute('aria-busy', 'false')
 
     await user.click(stopButton())
 
@@ -197,6 +197,7 @@ describe('AIComposerCancel', () => {
       expect(screen.getByTestId('status')).toHaveTextContent('canceling')
     )
     expect(document.querySelector('[data-sl-ai-composer-cancel]')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /send/i })).toBeNull()
 
     await act(async () => {
       calls[0].reject(new Error('down'))
@@ -205,6 +206,17 @@ describe('AIComposerCancel', () => {
       expect(screen.getByTestId('status')).toHaveTextContent('cancel_failed')
     )
     expect(document.querySelector('[data-sl-ai-composer-cancel]')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /send/i })).toBeNull()
+  })
+
+  it('a standalone cancel button is disabled while idle and enabled while streaming', async () => {
+    const { start } = setup({ cancelButton: true })
+
+    expect(stopButton()).toBeDisabled()
+
+    await start()
+
+    expect(stopButton()).toBeEnabled()
   })
 
   it('composes a user onClick with the built-in one and forwards the ref', async () => {
@@ -219,6 +231,9 @@ describe('AIComposerCancel', () => {
 
     expect(onClick).toHaveBeenCalledTimes(1)
     await waitFor(() => expect(cancelRun).toHaveBeenCalledTimes(1))
+    expect(onClick.mock.invocationCallOrder[0]).toBeLessThan(
+      cancelRun.mock.invocationCallOrder[0]
+    )
   })
 
   it('does not stop when the user onClick prevents the default', async () => {

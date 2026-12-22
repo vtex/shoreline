@@ -20,6 +20,7 @@ import {
   AIComposerSkeleton,
   type AIComposerLayout,
 } from '../index'
+import { useAIStatus } from '../../../hooks/use-ai-status'
 import { MockRuntimeProvider } from '../../../test-utils'
 import { StoryAgentPill } from './agent-pill'
 import { InitiativeCard } from './initiative-card'
@@ -343,6 +344,13 @@ export const StackedStreaming: Story = {
   },
 }
 
+/** Prints the status, so a play function can wait for the state it checks. */
+function StatusProbe() {
+  const { status } = useAIStatus()
+
+  return <output data-testid="ai-status">{status}</output>
+}
+
 async function sendAndStop(canvasElement: HTMLElement) {
   const canvas = within(canvasElement)
 
@@ -361,14 +369,20 @@ export const StackedCanceling: Story = {
     ),
   ],
   render: () => (
-    <LayoutComposer layout="stacked" placeholder="Type a message..." />
+    <>
+      <StatusProbe />
+      <LayoutComposer layout="stacked" placeholder="Type a message..." />
+    </>
   ),
   play: async ({ canvasElement }) => {
-    await sendAndStop(canvasElement)
+    const canvas = within(canvasElement)
 
-    const stop = await within(canvasElement).findByRole('button', {
-      name: /stop/i,
-    })
+    await sendAndStop(canvasElement)
+    await waitFor(() =>
+      expect(canvas.getByTestId('ai-status')).toHaveTextContent('canceling')
+    )
+
+    const stop = canvas.getByRole('button', { name: /stop/i })
 
     await expect(stop).toBeDisabled()
     await expect(stop).toHaveAttribute('aria-busy', 'true')
@@ -385,17 +399,23 @@ export const StackedCancelFailed: Story = {
     ),
   ],
   render: () => (
-    <LayoutComposer layout="stacked" placeholder="Type a message..." />
+    <>
+      <StatusProbe />
+      <LayoutComposer layout="stacked" placeholder="Type a message..." />
+    </>
   ),
   play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+
     await sendAndStop(canvasElement)
+    await waitFor(() =>
+      expect(canvas.getByTestId('ai-status')).toHaveTextContent('cancel_failed')
+    )
 
-    const stop = await within(canvasElement).findByRole('button', {
-      name: /stop/i,
-    })
+    const stop = canvas.getByRole('button', { name: /stop/i })
 
-    await waitFor(() => expect(stop).toBeEnabled())
-    await expect(stop).not.toHaveAttribute('aria-busy')
+    await expect(stop).toBeEnabled()
+    await expect(stop).toHaveAttribute('aria-busy', 'false')
   },
 }
 

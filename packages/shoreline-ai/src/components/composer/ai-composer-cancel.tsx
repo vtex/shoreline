@@ -8,9 +8,10 @@ import { useComposerMessagesContext } from './composer-messages-context'
 import type { AIComposerCancelProps } from './types'
 
 /**
- * Stop button for an in-flight assistant run. A click calls
+ * Stop button for an in-flight assistant run. It is disabled while no run is
+ * active. A click calls
  * `stopGeneration`, so when the transport implements `cancelRun` the button is
- * disabled (`aria-busy`) while the status is `'canceling'` and stays enabled in
+ * disabled and shows a loading state (`aria-busy`) while the status is `'canceling'` and stays enabled in
  * `'cancel_failed'`, where a click tries the cancel again.
  *
  * @status experimental
@@ -22,7 +23,7 @@ export const AIComposerCancel = forwardRef<
   const { onClick, disabled, ...rest } = props
   const getMessage = useComposerMessagesContext()
   const { stopGeneration } = useAIThread()
-  const { status } = useAIStatus()
+  const { status, isLoading } = useAIStatus()
   const canceling = status === 'canceling'
 
   return (
@@ -31,8 +32,8 @@ export const AIComposerCancel = forwardRef<
       ref={ref}
       label={getMessage('cancel')}
       variant="secondary"
-      disabled={disabled || canceling}
-      aria-busy={canceling || undefined}
+      loading={canceling}
+      disabled={disabled || !isLoading}
       data-sl-ai-composer-cancel
       onClick={(event) => {
         onClick?.(event)
