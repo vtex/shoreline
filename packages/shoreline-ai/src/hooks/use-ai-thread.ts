@@ -78,6 +78,8 @@ export function useAIThread(): {
       },
       [messageMetadataListeners]
     ),
+    () => messageMetadataVersion.current,
+    // The same value on the server, so a server render does not fail.
     () => messageMetadataVersion.current
   )
 
