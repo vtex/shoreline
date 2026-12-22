@@ -9,7 +9,7 @@ import { ShorelineAIArchitectureDiagram } from '../../components/flow-diagram'
 
 `@vtex/shoreline-ai` gives you React components and hooks for an AI chat: the thread, the messages and the composer. You bring the backend as a small object called a stream transport. The package does the rest.
 
-This page gives the big picture. [Runtime](/guides/shoreline-ai-runtime) explains how a run works and [Debug](/guides/shoreline-ai-debug) shows how to inspect it.
+This page gives the big picture. [Runtime](/guides/shoreline-ai-runtime) explains how a run works, [Tools](/guides/shoreline-ai-tools) shows how to draw tool calls as your own components, and [Debug](/guides/shoreline-ai-debug) shows how to inspect a run.
 
 ## How the pieces fit
 
@@ -100,6 +100,7 @@ export function MinimalChat() {
 | Show what the chat is doing | `useAIStatus`, `useAIThread` | [Runtime](/guides/shoreline-ai-runtime) |
 | List and archive threads | `useAIThreadList` | [Runtime](/guides/shoreline-ai-runtime) |
 | Let users attach files | `AttachmentHandler`, `useAIAttachment`, `useAIResources` | [Runtime](/guides/shoreline-ai-runtime) |
+| Draw tool calls as your own UI | `defineAIToolkit`, `tools`, `AICanvas` | [Tools](/guides/shoreline-ai-tools) |
 | See what your transport sends | `debugStream`, `AIStreamDebugPanel` | [Debug](/guides/shoreline-ai-debug) |
 
 ## Known limits

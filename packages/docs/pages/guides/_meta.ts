@@ -41,5 +41,6 @@ export default {
   },
   'shoreline-ai': 'Overview',
   'shoreline-ai-runtime': 'Runtime',
+  'shoreline-ai-tools': 'Tools',
   'shoreline-ai-debug': 'Debug',
 }

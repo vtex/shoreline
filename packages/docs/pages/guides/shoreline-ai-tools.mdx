@@ -1,0 +1,220 @@
+# Tools
+
+import { Callout } from 'nextra/components'
+
+<Callout type="warning" emoji="⚠️">
+  **Experimental.** `@vtex/shoreline-ai` is not published yet and its API can change.
+</Callout>
+
+Your backend calls tools while it answers: it checks stock, searches orders, builds a chart. By default a tool call shows up as a step of the reasoning panel. To draw a call as your own React component, describe it in a **toolkit** and pass the toolkit to `<AIProvider>`. This page explains the toolkit, the two ways a tool can render, and what happens when a tool UI is slow or breaks. For every prop and edge case, read `TOOL-UI.md` in the package.
+
+## The toolkit
+
+A toolkit maps a tool name from your backend to how its calls render. `defineAIToolkit` types the object and returns it unchanged.
+
+```tsx
+import {
+  AIProvider,
+  defineAIToolkit,
+  type AIToolUIRenderProps,
+} from '@vtex/shoreline-ai'
+
+function CheckStock(
+  props: AIToolUIRenderProps<{ sku: string }, { units: number }>
+) {
+  const { args, result, status } = props
+
+  return (
+    <p>
+      Stock of {args.sku}:{' '}
+      {status === 'complete' ? `${result?.units} units` : 'checking...'}
+    </p>
+  )
+}
+
+// Build the toolkit once, outside the component.
+const tools = defineAIToolkit({
+  check_stock: { render: CheckStock },
+})
+
+function Chat() {
+  return (
+    <AIProvider
+      runtime={runtime}
+      tools={tools}
+      onToolError={(error, info) => log(info.toolName, error)}
+    >
+      {children}
+    </AIProvider>
+  )
+}
+```
+
+There is no global registry. The toolkit lives and ends with its provider, so two providers can render the same tool name in different ways.
+
+<Callout type="warning">
+  Build the toolkit once, at module level or in a `useMemo` with stable inputs. A toolkit created on every render makes the messages regroup their parts on every render. It works, but it should be the exception.
+</Callout>
+
+| Option | Default | Purpose |
+|--------|---------|---------|
+| `render` | required | The component that renders the tool call |
+| `mode` | `'widget'` | `'widget'` renders inside the message. `'canvas'` shows a trigger in the message and the component in `<AICanvas>` |
+| `label` | `undefined` | The text of the default canvas trigger. Falls back to the tool name |
+| `trigger` | Built-in | Canvas mode: your own control in the message, in place of the default trigger |
+| `defaultOpen` | `false` | Canvas mode: open the canvas when the call appears. See [Canvas rules](#canvas-rules) |
+
+`<AIProvider>` takes two props for tools:
+
+| Prop | Default | Purpose |
+|------|---------|---------|
+| `tools` | `undefined` | The toolkit. Keep the reference stable |
+| `onToolError` | `undefined` | `(error, { toolName, toolCallId })`. Called when a tool UI throws while it renders |
+
+A tool in the toolkit renders at message level, outside the reasoning panel. A tool that is not in the toolkit goes to the reasoning steps. When such a call is drawn outside the reasoning panel, for example with a custom grouping, it uses [AIToolFallback](/components/ai-tools/ai-tool-fallback).
+
+## Props of a tool UI
+
+`render` receives `AIToolUIRenderProps<TArgs, TResult>`:
+
+| Prop | Description |
+|------|-------------|
+| `args` | The arguments of the call |
+| `result` | The result of the tool. Not set until the tool ends |
+| `status` | `'running'`, `'complete'` or `'error'` |
+| `toolName` | The name of the tool |
+| `toolCallId` | The id of the call |
+| `isError` | `true` when `status` is `'error'` |
+| `metadata` | Extra data sent with the call |
+| `actions` | What the UI can do. See [Actions](#actions) |
+
+`trigger` receives `AIToolUITriggerProps`: `args`, `result`, `status`, `toolName`, `toolCallId`, `label`, `isLoading`, `openCanvas()` and `actions`.
+
+While a call starts, its args can still be empty or partial, so read them defensively (`args.options ?? []`).
+
+### Actions
+
+| Action | Purpose |
+|--------|---------|
+| `sendMessage(input)` | Sends a message to the thread, as if the user typed it |
+| `openCanvas(target?)` | Opens the canvas. Without a target it shows the current call. A target is `{ toolName, toolCallId?, args?, result?, status? }` |
+| `closeCanvas()` | Closes the canvas |
+
+```tsx
+function Choice(props: AIToolUIRenderProps<{ options: string[] }>) {
+  const { args, actions } = props
+
+  return (
+    <Flex gap="$space-2">
+      {(args.options ?? []).map((option) => (
+        <Button
+          key={option}
+          onClick={() => actions.sendMessage({ text: option })}
+        >
+          {option}
+        </Button>
+      ))}
+    </Flex>
+  )
+}
+```
+
+The result of a tool comes from your backend. A tool UI does not answer the tool: to give the model the choice of the user, send a message.
+
+## Widget or canvas
+
+- **Widget** (`mode: 'widget'`, the default) draws the tool UI inside the message, where the call happened. Use it for small results: a stock count, a status, a few choices. The [tool widgets example](/components/ai-messages#tool-widgets) shows one.
+- **Canvas** (`mode: 'canvas'`) draws a trigger inside the message and the tool UI in `<AICanvas>`, a region you place in your layout, usually beside the thread. Use it for large results: a chart, a table, a form.
+
+```tsx
+const tools = defineAIToolkit({
+  sales_chart: { mode: 'canvas', label: 'Sales chart', render: SalesChart },
+})
+
+<AIProvider runtime={runtime} tools={tools}>
+  <Flex>
+    <AIThread>{/* ... */}</AIThread>
+    <AICanvas />
+  </Flex>
+</AIProvider>
+```
+
+<Callout type="warning">
+  A canvas tool needs an `<AICanvas />` mounted under the same provider. Without it, the trigger still shows in the message, but pressing it opens nothing.
+</Callout>
+
+`AICanvas` is only a container: it marks where the tool UI renders and draws no header and no close button. Your tool UI owns its header, and closes the canvas with `actions.closeCanvas()`:
+
+```tsx
+import { Flex, Heading, IconButton, IconXSmall } from '@vtex/shoreline'
+
+function SalesChart(props: AIToolUIRenderProps<{ title?: string }>) {
+  const { args, actions } = props
+
+  return (
+    <>
+      <Flex align="center" justify="space-between">
+        <Heading level={3}>{args.title ?? 'Sales'}</Heading>
+        <IconButton label="Close" variant="tertiary" onClick={actions.closeCanvas}>
+          <IconXSmall />
+        </IconButton>
+      </Flex>
+      {/* the chart */}
+    </>
+  )
+}
+```
+
+The [AICanvas](/components/ai-tools/ai-canvas) page runs this pattern.
+
+### Canvas rules
+
+- **Live call.** The canvas looks the call up by `toolCallId` in the thread, so it follows the call from `running` to `complete`.
+- **Call not in the thread.** If you open the canvas for a call the thread does not have, for example from a URL, it uses the `args`, `result` and `status` of the target you passed. The status defaults to `'complete'`.
+- **Unknown tool.** A target whose `toolName` is not in the toolkit renders nothing.
+- **`defaultOpen`.** The decision is made once, when the call first appears:
+  - it opens only while a run is active;
+  - a call loaded from history never opens;
+  - a call you closed is not reopened;
+  - when several calls appear, the latest one wins and replaces the open canvas.
+- **Thread change.** Switching or starting a thread closes the canvas.
+
+You can also drive the canvas from your app:
+
+```tsx
+const { canvas, openCanvas, closeCanvas } = useAIContext()
+
+openCanvas({ toolName: 'sales_chart', toolCallId: 'call_1' })
+```
+
+The canvas state is `{ open, toolCallId, toolName, args?, result?, status? }`.
+
+## Slow and broken tools
+
+Every slot of a tool UI (the widget, the trigger and the canvas body) is wrapped in a boundary, so one slow or broken tool never breaks the message list.
+
+- **Loading.** `render` and `trigger` can be `React.lazy` components. While the code loads, the widget and the canvas body show a small spinner, and the trigger shows the default trigger in its loading state. The label of the spinner is `toolLoading` in the messages catalog.
+- **Errors.** If a tool UI throws, people see [AIToolFallback](/components/ai-tools/ai-tool-fallback) with the status `error` and a generic message (`toolError` in the messages catalog) in that slot only. The rest of the chat stays. The error itself goes to `onToolError`, once per failure: a tool that keeps throwing while its args stream is reported once, and a tool that recovers and fails again is reported again.
+- **Recovery.** The slot tries the tool again when its `args` or `status` change, so a tool that throws on the first streaming frame renders once the args it needs arrive. It also resets when the `toolCallId` changes.
+
+```tsx
+import { lazy } from 'react'
+
+// One `lazy` per tool, at module level.
+const SalesChart = lazy(() => import('./sales-chart'))
+
+const tools = defineAIToolkit({
+  sales_chart: { mode: 'canvas', label: 'Sales chart', render: SalesChart },
+})
+```
+
+<Callout type="warning">
+  Create each `lazy` once, at module level. A new `lazy()` on every render remounts the slot of that tool and loses its state.
+</Callout>
+
+## Related
+
+- [AITools](/components/ai-tools): the canvas, the trigger and the fallback, with live examples
+- [AIMessages](/components/ai-messages#tool-widgets): a tool widget inside a message
+- [Runtime](/guides/shoreline-ai-runtime): how tool parts reach the messages
+- [Shoreline AI overview](/guides/shoreline-ai)
