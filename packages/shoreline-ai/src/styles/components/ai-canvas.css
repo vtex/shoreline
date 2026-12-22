@@ -11,9 +11,7 @@
     min-height: 0;
     overflow: hidden;
   }
-}
 
-@layer sl-components {
   [data-sl-ai-tool-loading] {
     display: flex;
     align-items: center;
