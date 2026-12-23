@@ -1,0 +1,23 @@
+# AIMarkdownStrong
+
+<ComponentDescription>Bold text of markdown.</ComponentDescription>
+
+```tsx
+<AIMarkdownStrong>past due</AIMarkdownStrong>
+```
+
+Inside a paragraph, a list item or a quote, bold text uses `--sl-ai-markdown-strong-font` (default `var(--sl-text-emphasis-font)`). Inside a heading it uses the font of the heading. Inside a reasoning step it defaults to `caption1`.
+
+## Optional props
+
+<PropsDocs name="ai-markdown-strong" />
+
+`AIMarkdownStrong` accepts the props of `strong` and forwards its `ref` to it. It also accepts `node`, the syntax tree node that the renderer passes. It is never put in the DOM.
+
+## Styling
+
+| Attribute | Region |
+|-----------|--------|
+| `[data-sl-ai-markdown-strong]` | The bold text |
+
+The variables that change it are in [AIMarkdown](/components/ai-markdown#css-variables).

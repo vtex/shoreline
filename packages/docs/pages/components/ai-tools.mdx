@@ -1,0 +1,43 @@
+# AITools
+
+import { Callout } from 'nextra/components'
+
+<Callout type="warning" emoji="⚠️">
+  **Experimental.** `@vtex/shoreline-ai` is not published yet and its API can change.
+</Callout>
+
+<ComponentDescription>The pieces that draw the tool calls of your backend as your own React components. You describe each tool in a toolkit with defineAIToolkit and pass it to AIProvider. A tool renders inside the message as a widget, or opens in a canvas beside the thread.</ComponentDescription>
+
+```tsx
+import { AIProvider, defineAIToolkit } from '@vtex/shoreline-ai'
+
+// Build the toolkit once, outside the component.
+const tools = defineAIToolkit({
+  check_stock: { render: CheckStock },
+  sales_report: { mode: 'canvas', label: 'Sales report', render: SalesReport },
+})
+
+<AIProvider runtime={runtime} tools={tools}>
+  {children}
+</AIProvider>
+```
+
+A widget tool draws its UI where the call happened, in the message:
+
+<Preview name="ai-messages-tool-ui" />
+
+<Callout type="info">
+  The examples run with a mock runtime and a conversation loaded when the example opens. The [Tools guide](/guides/shoreline-ai-tools) explains the toolkit, the props of a tool UI, the canvas rules and what happens when a tool UI is slow or throws.
+</Callout>
+
+| Component | What it is |
+|-----------|-----------|
+| [AICanvas](/components/ai-tools/ai-canvas) | The region where a canvas tool renders. It draws no header |
+| [AICanvasTrigger](/components/ai-tools/ai-canvas-trigger) | The button a canvas tool shows in the message |
+| [AIToolFallback](/components/ai-tools/ai-tool-fallback) | A tool call with no UI of its own, and what a tool UI that throws shows |
+
+## Related
+
+- [Tools guide](/guides/shoreline-ai-tools)
+- [AIMessages](/components/ai-messages#tool-widgets): where tool widgets render
+- [AIReasoning](/components/ai-reasoning): where tools that are not in the toolkit go

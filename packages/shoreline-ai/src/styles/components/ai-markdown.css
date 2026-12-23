@@ -1,0 +1,517 @@
+@layer sl-components {
+  [data-sl-ai-markdown] {
+    display: block;
+    color: var(--sl-ai-markdown-color, var(--sl-fg-base));
+    overflow-wrap: anywhere;
+  }
+
+  /* Text and Heading set their font from data-variant; these selectors are
+     more specific than theirs and keep the same token as the default. */
+  [data-sl-ai-markdown] [data-sl-ai-markdown-text][data-sl-text] {
+    margin: 0 0 var(--sl-ai-markdown-block-gap, var(--sl-space-4));
+    max-width: var(--sl-ai-markdown-max-width, none);
+    color: inherit;
+    font: var(--sl-ai-markdown-text-font, var(--sl-text-body-font));
+    letter-spacing: var(
+      --sl-ai-markdown-text-letter-spacing,
+      var(--sl-text-body-letter-spacing)
+    );
+    white-space: pre-wrap;
+  }
+
+  /* The content of a list item is a Shoreline Text too: same font variables
+     as a paragraph, no margin (the list gap spaces the items). */
+  [data-sl-ai-markdown] [data-sl-ai-markdown-list-item-content][data-sl-text] {
+    color: inherit;
+    font: var(--sl-ai-markdown-text-font, var(--sl-text-body-font));
+    letter-spacing: var(
+      --sl-ai-markdown-text-letter-spacing,
+      var(--sl-text-body-letter-spacing)
+    );
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-heading][data-sl-heading] {
+    margin: var(--sl-ai-markdown-heading-space-top, var(--sl-space-6)) 0
+      var(--sl-ai-markdown-heading-space-bottom, var(--sl-space-2));
+    max-width: var(--sl-ai-markdown-max-width, none);
+    font: var(--sl-ai-markdown-heading-font, var(--sl-text-display-3-font));
+    letter-spacing: var(
+      --sl-ai-markdown-heading-letter-spacing,
+      var(--sl-text-display-3-letter-spacing)
+    );
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-heading][data-level="1"] {
+    font: var(
+      --sl-ai-markdown-heading-1-font,
+      var(--sl-ai-markdown-heading-font, var(--sl-text-display-3-font))
+    );
+    letter-spacing: var(
+      --sl-ai-markdown-heading-1-letter-spacing,
+      var(
+        --sl-ai-markdown-heading-letter-spacing,
+        var(--sl-text-display-3-letter-spacing)
+      )
+    );
+    margin-block-start: var(
+      --sl-ai-markdown-heading-1-space-top,
+      var(--sl-ai-markdown-heading-space-top, var(--sl-space-10))
+    );
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-heading][data-level="2"] {
+    font: var(
+      --sl-ai-markdown-heading-2-font,
+      var(--sl-ai-markdown-heading-font, var(--sl-text-display-3-font))
+    );
+    letter-spacing: var(
+      --sl-ai-markdown-heading-2-letter-spacing,
+      var(
+        --sl-ai-markdown-heading-letter-spacing,
+        var(--sl-text-display-3-letter-spacing)
+      )
+    );
+    margin-block-start: var(
+      --sl-ai-markdown-heading-2-space-top,
+      var(--sl-ai-markdown-heading-space-top, var(--sl-space-8))
+    );
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-heading][data-level="3"] {
+    font: var(
+      --sl-ai-markdown-heading-3-font,
+      var(--sl-ai-markdown-heading-font, var(--sl-text-display-3-font))
+    );
+    letter-spacing: var(
+      --sl-ai-markdown-heading-3-letter-spacing,
+      var(
+        --sl-ai-markdown-heading-letter-spacing,
+        var(--sl-text-display-3-letter-spacing)
+      )
+    );
+    margin-block-start: var(
+      --sl-ai-markdown-heading-3-space-top,
+      var(--sl-ai-markdown-heading-space-top, var(--sl-space-6))
+    );
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-heading][data-level="4"] {
+    font: var(
+      --sl-ai-markdown-heading-4-font,
+      var(--sl-ai-markdown-heading-font, var(--sl-text-display-3-font))
+    );
+    letter-spacing: var(
+      --sl-ai-markdown-heading-4-letter-spacing,
+      var(
+        --sl-ai-markdown-heading-letter-spacing,
+        var(--sl-text-display-3-letter-spacing)
+      )
+    );
+    margin-block-start: var(
+      --sl-ai-markdown-heading-4-space-top,
+      var(--sl-ai-markdown-heading-space-top, var(--sl-space-6))
+    );
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-heading][data-level="5"] {
+    font: var(
+      --sl-ai-markdown-heading-5-font,
+      var(--sl-ai-markdown-heading-font, var(--sl-text-display-3-font))
+    );
+    letter-spacing: var(
+      --sl-ai-markdown-heading-5-letter-spacing,
+      var(
+        --sl-ai-markdown-heading-letter-spacing,
+        var(--sl-text-display-3-letter-spacing)
+      )
+    );
+    margin-block-start: var(
+      --sl-ai-markdown-heading-5-space-top,
+      var(--sl-ai-markdown-heading-space-top, var(--sl-space-6))
+    );
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-heading][data-level="6"] {
+    font: var(
+      --sl-ai-markdown-heading-6-font,
+      var(--sl-ai-markdown-heading-font, var(--sl-text-display-3-font))
+    );
+    letter-spacing: var(
+      --sl-ai-markdown-heading-6-letter-spacing,
+      var(
+        --sl-ai-markdown-heading-letter-spacing,
+        var(--sl-text-display-3-letter-spacing)
+      )
+    );
+    margin-block-start: var(
+      --sl-ai-markdown-heading-6-space-top,
+      var(--sl-ai-markdown-heading-space-top, var(--sl-space-10))
+    );
+  }
+
+  [data-sl-ai-markdown]
+    :where(
+      [data-sl-ai-markdown-text],
+      [data-sl-ai-markdown-list-item],
+      [data-sl-ai-markdown-blockquote]
+    )
+    [data-sl-ai-markdown-strong] {
+    font: var(--sl-ai-markdown-strong-font, var(--sl-text-emphasis-font));
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-link] {
+    display: inline;
+    overflow-wrap: anywhere;
+  }
+
+  /*
+   * A link is the accent color with no underline; it is underlined on hover.
+   * The size
+   * follows the text around it (a heading, a smaller paragraph): some themes
+   * set a whole `font` shorthand on [data-sl-link] (horizon: emphasis, 14px),
+   * so size, line height and letter spacing are keywords, and the weight is
+   * left to the theme's Link. Both themes pin color states on [data-sl-link]
+   * (:hover, :focus, :visited, :visited:hover, :visited:focus, up to three
+   * attributes/pseudo-classes). The state rules below carry one more
+   * pseudo-class than any of them. :focus-visible is not touched, so the
+   * theme's focus ring stays.
+   */
+  [data-sl-ai-markdown] [data-sl-ai-markdown-link][data-sl-link] {
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+    color: var(--sl-ai-markdown-link-color, var(--sl-fg-accent));
+    text-decoration: none;
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-link][data-sl-link]:visited {
+    color: var(--sl-ai-markdown-link-color, var(--sl-fg-accent));
+    text-decoration: none;
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-link][data-sl-link]:hover,
+  [data-sl-ai-markdown] [data-sl-ai-markdown-link][data-sl-link]:focus {
+    color: var(--sl-ai-markdown-link-color, var(--sl-fg-accent-hover));
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-link][data-sl-link]:hover {
+    text-decoration: underline;
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-blockquote] {
+    border-inline-start: var(--sl-border-base);
+    border-inline-start-width: var(
+      --sl-ai-markdown-blockquote-border-width,
+      0.1875rem
+    );
+    padding: var(--sl-space-2) var(--sl-space-4);
+    margin: var(--sl-ai-markdown-block-gap-tight, var(--sl-space-2)) 0;
+    max-width: var(--sl-ai-markdown-max-width, none);
+    color: var(--sl-fg-base-soft);
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-list] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sl-ai-markdown-list-gap, var(--sl-space-2));
+    margin-block: var(--sl-ai-markdown-block-gap-tight, var(--sl-space-2));
+    padding-inline-start: var(--sl-ai-markdown-list-indent, var(--sl-space-6));
+    max-width: var(--sl-ai-markdown-max-width, none);
+    /* ::marker inherits the list font; the item text gets its own from Text. */
+    font: var(--sl-ai-markdown-text-font, var(--sl-text-body-font));
+    letter-spacing: var(
+      --sl-ai-markdown-text-letter-spacing,
+      var(--sl-text-body-letter-spacing)
+    );
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-list][data-type="ordered"] {
+    list-style-type: decimal;
+  }
+
+  /* Markers by depth: disc, circle, then square for every deeper level. A
+     task list keeps its marker, as the design shows. */
+  [data-sl-ai-markdown] [data-sl-ai-markdown-list][data-type="unordered"] {
+    list-style-type: disc;
+  }
+
+  [data-sl-ai-markdown]
+    [data-sl-ai-markdown-list]
+    [data-sl-ai-markdown-list][data-type="unordered"] {
+    list-style-type: circle;
+  }
+
+  [data-sl-ai-markdown]
+    [data-sl-ai-markdown-list]
+    [data-sl-ai-markdown-list]
+    [data-sl-ai-markdown-list][data-type="unordered"] {
+    list-style-type: square;
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-list] [data-sl-ai-markdown-list] {
+    padding-inline-start: var(--sl-space-5);
+    margin-block: var(--sl-space-2) 0;
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-list-item] {
+    padding-inline-start: var(--sl-space-1);
+    margin: 0;
+  }
+
+  /*
+   * A paragraph that ends a list item has no bottom margin, so the list gap
+   * is the only space between items. :nth-last-child(1) is :last-child; it
+   * keeps the edge reset the only rule that uses :last-child.
+   */
+  [data-sl-ai-markdown]
+    [data-sl-ai-markdown-list-item]
+    [data-sl-ai-markdown-text]:nth-last-child(1) {
+    margin-block-end: 0;
+  }
+
+  /*
+   * The task checkbox. The markdown attribute lands on the hidden input, so
+   * the rules target the Shoreline root of a task item (a flex block). It
+   * becomes an inline box in the text flow: after the list marker, vertically
+   * centered on the first line, with space-2 before the text. Later lines
+   * start under the checkbox, as normal inline text does. The markdown source
+   * leaves a space after the checkbox, which adds to the gap.
+   */
+  [data-sl-ai-markdown]
+    [data-sl-ai-markdown-list-item][data-task]
+    [data-sl-checkbox] {
+    display: inline-flex;
+    vertical-align: middle;
+    margin-inline-end: var(--sl-space-2);
+  }
+
+  /*
+   * The box of the checkbox: its radius is half of --sl-radius-1 (a small,
+   * almost square box; --sl-radius-1 is 8px in horizon, which looks round on
+   * 20px). The element that carries the radius is the input box, whose
+   * Shoreline rule is [data-sl-checkbox-input].
+   */
+  [data-sl-ai-markdown]
+    [data-sl-ai-markdown-list-item][data-task]
+    [data-sl-checkbox]
+    [data-sl-checkbox-input] {
+    border-radius: var(
+      --sl-ai-markdown-task-checkbox-radius,
+      calc(var(--sl-radius-1) / 2)
+    );
+  }
+
+  /*
+   * Tables. The Shoreline table is a grid; inside the scroll wrapper it sizes
+   * to its content so a wide table scrolls. The cell selectors carry both the
+   * markdown and the Shoreline attribute to win over Shoreline's own font.
+   * Every cell is regular weight in the text font; the header differs only
+   * by its soft color.
+   */
+  [data-sl-ai-markdown] [data-sl-ai-markdown-table] {
+    overflow-x: auto;
+    margin-block: var(--sl-ai-markdown-block-gap-tight, var(--sl-space-2));
+    max-width: 100%;
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-table] [data-sl-table] {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  [data-sl-ai-markdown]
+    [data-sl-ai-markdown-table]
+    [data-sl-ai-markdown-table-header-cell][data-sl-table-header-cell] {
+    white-space: normal;
+    color: var(--sl-ai-markdown-color, var(--sl-fg-base-soft));
+    font: var(--sl-ai-markdown-text-font, var(--sl-text-body-font));
+    letter-spacing: var(
+      --sl-ai-markdown-text-letter-spacing,
+      var(--sl-text-body-letter-spacing)
+    );
+  }
+
+  [data-sl-ai-markdown]
+    [data-sl-ai-markdown-table]
+    [data-sl-ai-markdown-table-cell][data-sl-table-cell] {
+    white-space: normal;
+    color: var(--sl-ai-markdown-color, var(--sl-fg-base));
+    font: var(--sl-ai-markdown-text-font, var(--sl-text-body-font));
+    letter-spacing: var(
+      --sl-ai-markdown-text-letter-spacing,
+      var(--sl-text-body-letter-spacing)
+    );
+  }
+
+  /*
+   * The 20rem cap is the width of the text, not of the cell: the cell is the
+   * grid item that carries the border and background, so it always fills its
+   * (possibly stretched) track.
+   */
+  [data-sl-ai-markdown]
+    [data-sl-ai-markdown-table]
+    [data-sl-ai-markdown-table-cell-content] {
+    max-width: 20rem;
+    min-width: 0;
+    white-space: normal;
+  }
+
+  [data-sl-ai-markdown]
+    [data-sl-ai-markdown-table]
+    [data-sl-ai-markdown-table-header-cell][data-align="center"],
+  [data-sl-ai-markdown]
+    [data-sl-ai-markdown-table]
+    [data-sl-ai-markdown-table-cell][data-align="center"] {
+    justify-content: center;
+    text-align: center;
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-divider] {
+    margin-block: var(--sl-ai-markdown-divider-space, var(--sl-space-2));
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-image] {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-block: var(--sl-ai-markdown-block-gap-tight, var(--sl-space-2));
+    border-radius: var(--sl-radius-1);
+  }
+
+  /*
+   * Code. The monospace stack of the code block is the one literal that has
+   * no token. `font` is a shorthand and resets the family, so the family is
+   * set after it.
+   * Inline code is not monospace: its font is the sans family of the theme's
+   * caption-2, so it sits in the text; the family variable is for blocks.
+   */
+  [data-sl-ai-markdown] [data-sl-ai-markdown-inline-code] {
+    font: var(--sl-text-caption-2-font);
+    background: var(--sl-ai-markdown-code-bg, var(--sl-bg-base-soft));
+    color: var(--sl-fg-base-soft);
+    padding: var(--sl-space-05) var(--sl-space-1);
+    margin-inline: var(--sl-space-05);
+    border-radius: var(--sl-radius-1);
+  }
+
+  /*
+   * Inline code inside any pre, whoever rendered it (a consumer `pre`
+   * override included), inherits instead of getting the inline look. The
+   * extra weight over the inline rule above is the `pre` type selector.
+   */
+  [data-sl-ai-markdown] pre [data-sl-ai-markdown-inline-code] {
+    font: inherit;
+    background: none;
+    color: inherit;
+    padding: 0;
+    margin-inline: 0;
+    border-radius: 0;
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-code-block] {
+    position: relative;
+    margin-block: var(--sl-ai-markdown-block-gap-tight, var(--sl-space-2));
+    max-width: 100%;
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-code-block] pre {
+    margin: 0;
+    font: var(--sl-text-body-font);
+    font-family: var(
+      --sl-ai-markdown-code-font-family,
+      ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      Consolas,
+      monospace
+    );
+    background: var(--sl-ai-markdown-code-bg, var(--sl-bg-base-soft));
+    color: var(--sl-fg-base);
+    padding: var(--sl-space-4);
+    border-radius: var(--sl-radius-1);
+    overflow: auto;
+    max-height: var(--sl-ai-markdown-code-block-max-height, 40rem);
+    tab-size: 2;
+    white-space: pre;
+  }
+
+  /* The block styles its own code: no inline look inside it. */
+  [data-sl-ai-markdown] [data-sl-ai-markdown-code-block] code {
+    font: inherit;
+    background: none;
+    color: inherit;
+    padding: 0;
+    margin-inline: 0;
+    border-radius: 0;
+  }
+
+  [data-sl-ai-markdown] [data-sl-ai-markdown-code-block-copy] {
+    position: absolute;
+    inset-block-start: var(--sl-space-2);
+    inset-inline-end: var(--sl-space-2);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  [data-sl-ai-markdown]
+    [data-sl-ai-markdown-code-block]:hover
+    [data-sl-ai-markdown-code-block-copy],
+  [data-sl-ai-markdown]
+    [data-sl-ai-markdown-code-block]:focus-within
+    [data-sl-ai-markdown-code-block-copy],
+  [data-sl-ai-markdown] [data-sl-ai-markdown-code-block-copy]:focus-visible {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    [data-sl-ai-markdown] [data-sl-ai-markdown-code-block-copy] {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-sl-ai-markdown] [data-sl-ai-markdown-code-block-copy] {
+      transition: none;
+    }
+  }
+
+  /*
+   * Nested edges. The root reset below reaches only direct children of the
+   * root. A blockquote holds only blocks: its first block has no top margin
+   * and its last block no bottom margin. The content of a list item may
+   * start with bare text, which :nth-child(1) cannot see, so a block after
+   * that text (a nested list, code block, table, image, divider) must keep
+   * its top margin: only the last block of the content loses its bottom
+   * margin. :nth-child(1) / :nth-last-child(1) stand for :first-child /
+   * :last-child, repeated to outweigh every element margin rule and the
+   * scoped margin rules of ai-reasoning.css.
+   */
+  [data-sl-ai-markdown]
+    [data-sl-ai-markdown-blockquote]
+    > :nth-child(1):nth-child(1):nth-child(1):nth-child(1) {
+    margin-block-start: 0;
+  }
+
+  [data-sl-ai-markdown]
+    [data-sl-ai-markdown-blockquote]
+    > :nth-last-child(1):nth-last-child(1):nth-last-child(1):nth-last-child(1),
+  [data-sl-ai-markdown]
+    [data-sl-ai-markdown-list-item-content]
+    > :nth-last-child(1):nth-last-child(1):nth-last-child(1):nth-last-child(1) {
+    margin-block-end: 0;
+  }
+
+  /*
+   * Edge reset. Keep this block last. The repeated pseudo-class raises the
+   * specificity to (0,4,0), above every element margin rule, so the first
+   * child has no top margin and the last child no bottom margin whichever
+   * element it is, including elements added later.
+   */
+  [data-sl-ai-markdown] > :first-child:first-child:first-child {
+    margin-block-start: 0;
+  }
+
+  [data-sl-ai-markdown] > :last-child:last-child:last-child {
+    margin-block-end: 0;
+  }
+}

@@ -54,6 +54,13 @@ module.exports = {
               '../packages/shoreline/src/index.ts'
             ),
           },
+          {
+            find: '@vtex/shoreline-ai/css',
+            replacement: resolve(
+              __dirname,
+              '../packages/shoreline-ai/src/styles/index.css'
+            ),
+          },
         ],
       },
     }
